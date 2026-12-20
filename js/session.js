@@ -216,9 +216,8 @@ async function wrapUp(stage, p, ctx) {
     h('div.card.party', h('h2.title', 'Session complete!'),
       h('div.wrap-row', h('div' + (grew ? '.grow-anim' : '.bob'), { html: birdSVG(r.petStage, r.wearing, { size: 170 }) }),
         h('div', h('div.statline', `⭐ ${p.stars} stars today · ${r.stars} in all`), h('div.statline', `🔥 Streak: ${r.streak} day${r.streak === 1 ? '' : 's'}`),
-          h('ul.praise', lines.map((l) => h('li', l)))))),
-    newBadges.length ? h('div.card', h('b', 'New badge' + (newBadges.length > 1 ? 's' : '') + ': '), newBadges.map((b) => h('span.badge.got.inline', b.icon + ' ' + b.name))) : null,
-  );
+          h('ul.praise', lines.map((l) => h('li', l)))))));
+  if (newBadges.length) stage.appendChild(h('div.card', h('b', 'New badge' + (newBadges.length > 1 ? 's' : '') + ': '), newBadges.map((b) => h('span.badge.got.inline', b.icon + ' ' + b.name))));
   say(lines[0] + (grew ? ' Your bird has grown!' : ''));
   const syncNote = h('p.small', 'Saving your progress…');
   const done = h('button.btn.btn-primary.btn-lg', { type: 'button' }, 'Back to home');

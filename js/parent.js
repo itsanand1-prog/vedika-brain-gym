@@ -12,7 +12,8 @@ export function parentApp(root, back) {
   clear(root);
   const wrap = h('div.screen-in');
   root.appendChild(wrap);
-  wrap.append(h('div.brandrow', h('div.brand.small', SITE_NAME + ' · Parent')), DEMO ? demoBanner() : null);
+  wrap.append(h('div.brandrow', h('div.brand.small', SITE_NAME + ' · Parent')));
+  if (DEMO) wrap.appendChild(demoBanner());
   const box = h('div');
   wrap.appendChild(box);
   pinPad(box, {

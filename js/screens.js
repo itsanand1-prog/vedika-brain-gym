@@ -38,7 +38,9 @@ export function loginScreen(root, { onChild, onParent }) {
   clear(root);
   const wrap = h('div.screen-in');
   root.appendChild(wrap);
-  wrap.append(h('div.brandrow', h('div.brand', SITE_NAME)), DEMO ? demoBanner() : null, h('div.bob.center', { html: birdSVG(2, {}, { size: 140 }) }));
+  wrap.append(h('div.brandrow', h('div.brand', SITE_NAME)));
+  if (DEMO) wrap.appendChild(demoBanner());
+  wrap.appendChild(h('div.bob.center', { html: birdSVG(2, {}, { size: 140 }) }));
   const box = h('div');
   wrap.appendChild(box);
   pinPad(box, {
