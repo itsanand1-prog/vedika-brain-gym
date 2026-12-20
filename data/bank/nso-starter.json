@@ -1,0 +1,1770 @@
+[
+{
+"id": "nso-sci-001",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.plants",
+"cls": 4,
+"diff": 1,
+"q": "Which part of a plant makes food for the plant?",
+"opts": [
+"Root",
+"Leaf",
+"Flower",
+"Stem"
+],
+"ans": 1,
+"exp": "Leaves make food using sunlight, water and air. This is called photosynthesis."
+},
+{
+"id": "nso-sci-002",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.plants",
+"cls": 4,
+"diff": 2,
+"q": "What do plants take in from the air to make their food?",
+"opts": [
+"Carbon dioxide",
+"Nitrogen",
+"Oxygen",
+"Water vapour"
+],
+"ans": 0,
+"exp": "Plants use carbon dioxide from the air, water and sunlight to make food, and give out oxygen."
+},
+{
+"id": "nso-sci-003",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.plants",
+"cls": 4,
+"diff": 2,
+"q": "Which green substance in leaves helps them make food?",
+"opts": [
+"Sap",
+"Chlorophyll",
+"Starch",
+"Pollen"
+],
+"ans": 1,
+"exp": "Chlorophyll gives leaves their green colour and traps sunlight for making food."
+},
+{
+"id": "nso-sci-004",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.plants",
+"cls": 3,
+"diff": 1,
+"q": "Which part of the plant holds it firmly in the soil?",
+"opts": [
+"Fruit",
+"Flower",
+"Root",
+"Leaf"
+],
+"ans": 2,
+"exp": "Roots fix the plant in the soil and take in water and minerals."
+},
+{
+"id": "nso-sci-005",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.plants",
+"cls": 4,
+"diff": 2,
+"q": "Which of these plants has a weak stem and climbs using tendrils?",
+"opts": [
+"Rose bush",
+"Banyan tree",
+"Pea plant",
+"Mango tree"
+],
+"ans": 2,
+"exp": "Climbers such as the pea plant have weak stems and hold on to supports with tendrils."
+},
+{
+"id": "nso-sci-006",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.plants",
+"cls": 4,
+"diff": 2,
+"q": "We eat the stem of which plant?",
+"opts": [
+"Spinach",
+"Carrot",
+"Radish",
+"Potato"
+],
+"ans": 3,
+"exp": "A potato is an underground stem. Carrot and radish are roots; spinach is leaves."
+},
+{
+"id": "nso-sci-007",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.plants",
+"cls": 4,
+"diff": 3,
+"q": "Which of these is an underground stem and not a root?",
+"opts": [
+"Ginger",
+"Carrot",
+"Beetroot",
+"Sweet potato"
+],
+"ans": 0,
+"exp": "Ginger is a stem that grows underground. Carrot, beetroot and sweet potato are roots that store food."
+},
+{
+"id": "nso-sci-008",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.plants",
+"cls": 4,
+"diff": 2,
+"q": "Cactus leaves are changed into spines. How does this help the cactus?",
+"opts": [
+"It makes more food",
+"It grows faster",
+"It loses less water",
+"It attracts insects"
+],
+"ans": 2,
+"exp": "Spines have very little surface, so the cactus loses less water in the hot desert."
+},
+{
+"id": "nso-sci-009",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.plants",
+"cls": 4,
+"diff": 3,
+"q": "Water lily leaves are broad and flat with a waxy top. Why?",
+"opts": [
+"To store food underwater",
+"To catch insects",
+"To make the plant heavy",
+"To float and keep water off the top"
+],
+"ans": 3,
+"exp": "Broad flat leaves help the water lily float; the waxy coat stops water from sticking to the top."
+},
+{
+"id": "nso-sci-010",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.plants",
+"cls": 3,
+"diff": 1,
+"q": "Seeds of which plant are spread by the wind?",
+"opts": [
+"Coconut",
+"Pea",
+"Cotton",
+"Mango"
+],
+"ans": 2,
+"exp": "Cotton seeds are light and have fine hairs, so the wind carries them."
+},
+{
+"id": "nso-sci-011",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.plants",
+"cls": 4,
+"diff": 3,
+"q": "Which seed is mainly spread by water?",
+"opts": [
+"Maple",
+"Coconut",
+"Xanthium",
+"Mango"
+],
+"ans": 1,
+"exp": "The coconut has a light, fibrous husk that floats, so water carries it."
+},
+{
+"id": "nso-sci-012",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.plants",
+"cls": 4,
+"diff": 2,
+"q": "Which plant traps and eats insects?",
+"opts": [
+"Tulsi",
+"Mustard",
+"Pitcher plant",
+"Neem"
+],
+"ans": 2,
+"exp": "The pitcher plant traps insects in its pitcher-shaped leaf to get extra nutrients."
+},
+{
+"id": "nso-sci-013",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.plants",
+"cls": 3,
+"diff": 1,
+"q": "A small plant with a soft, green stem that stands upright is called a",
+"opts": [
+"Shrub",
+"Herb",
+"Creeper",
+"Tree"
+],
+"ans": 1,
+"exp": "Herbs are small upright plants with soft, green stems, like mint and coriander. Creepers have weak stems that spread on the ground."
+},
+{
+"id": "nso-sci-014",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.plants",
+"cls": 4,
+"diff": 3,
+"q": "Through which tiny openings in leaves do gases go in and out?",
+"opts": [
+"Veins",
+"Petals",
+"Root hairs",
+"Stomata"
+],
+"ans": 3,
+"exp": "Stomata are tiny pores, mostly on the underside of leaves, that let gases and water vapour pass."
+},
+{
+"id": "nso-sci-015",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.animals",
+"cls": 4,
+"diff": 1,
+"q": "Which animal eats only plants?",
+"opts": [
+"Crow",
+"Bear",
+"Cow",
+"Lion"
+],
+"ans": 2,
+"exp": "A cow is a herbivore. A lion is a carnivore; crows and bears eat both plants and animals."
+},
+{
+"id": "nso-sci-016",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.animals",
+"cls": 4,
+"diff": 2,
+"q": "Which of these animals is an omnivore?",
+"opts": [
+"Bear",
+"Deer",
+"Tiger",
+"Goat"
+],
+"ans": 0,
+"exp": "An omnivore eats both plants and animals. Bears eat fruits, honey, fish and small animals."
+},
+{
+"id": "nso-sci-017",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.animals",
+"cls": 4,
+"diff": 2,
+"q": "How does a fish breathe in water?",
+"opts": [
+"Through its skin only",
+"Through lungs",
+"Through fins",
+"Through gills"
+],
+"ans": 3,
+"exp": "Fish take in oxygen dissolved in water using their gills."
+},
+{
+"id": "nso-sci-018",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.animals",
+"cls": 4,
+"diff": 3,
+"q": "Which animal breathes through its moist skin?",
+"opts": [
+"Sparrow",
+"Earthworm",
+"Shark",
+"Cat"
+],
+"ans": 1,
+"exp": "An earthworm has no lungs or gills; oxygen passes in through its moist skin."
+},
+{
+"id": "nso-sci-019",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.animals",
+"cls": 4,
+"diff": 2,
+"q": "Which animal gives birth to young ones and does not lay eggs?",
+"opts": [
+"Dog",
+"Hen",
+"Frog",
+"Snake"
+],
+"ans": 0,
+"exp": "Dogs are mammals and give birth to young ones. Hens, snakes and frogs lay eggs."
+},
+{
+"id": "nso-sci-020",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.animals",
+"cls": 4,
+"diff": 3,
+"q": "A whale lives in the sea. How does it breathe?",
+"opts": [
+"Through its skin",
+"Through its fins",
+"With gills",
+"With lungs, coming up for air"
+],
+"ans": 3,
+"exp": "A whale is a mammal. It breathes air with lungs through a blowhole on top of its head."
+},
+{
+"id": "nso-sci-021",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.animals",
+"cls": 4,
+"diff": 2,
+"q": "Which animal goes into a long sleep through the cold winter (hibernates)?",
+"opts": [
+"Bear",
+"Camel",
+"Horse",
+"Parrot"
+],
+"ans": 0,
+"exp": "Bears in cold places sleep in dens through winter, living on fat stored in their bodies."
+},
+{
+"id": "nso-sci-022",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.animals",
+"cls": 4,
+"diff": 2,
+"q": "Which feature helps a camel live in the desert?",
+"opts": [
+"Thick fur on its legs only",
+"Wide padded feet",
+"Gills",
+"Webbed feet"
+],
+"ans": 1,
+"exp": "Wide padded feet stop the camel from sinking into hot sand."
+},
+{
+"id": "nso-sci-023",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.animals",
+"cls": 4,
+"diff": 3,
+"q": "Which of these animals is a reptile?",
+"opts": [
+"Salamander",
+"Frog",
+"Lizard",
+"Toad"
+],
+"ans": 2,
+"exp": "Lizards are reptiles with dry, scaly skin. Frogs, salamanders and toads are amphibians."
+},
+{
+"id": "nso-sci-024",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.animals",
+"cls": 4,
+"diff": 2,
+"q": "Animals that live both on land and in water are called",
+"opts": [
+"Mammals",
+"Amphibians",
+"Insects",
+"Reptiles"
+],
+"ans": 1,
+"exp": "Amphibians, such as frogs, can live on land and in water."
+},
+{
+"id": "nso-sci-025",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.animals",
+"cls": 3,
+"diff": 1,
+"q": "How many legs does an insect have?",
+"opts": [
+"Ten",
+"Eight",
+"Four",
+"Six"
+],
+"ans": 3,
+"exp": "All insects have six legs. Spiders have eight legs and are not insects."
+},
+{
+"id": "nso-sci-026",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.animals",
+"cls": 4,
+"diff": 3,
+"q": "Which of these is NOT an insect?",
+"opts": [
+"Housefly",
+"Butterfly",
+"Ant",
+"Spider"
+],
+"ans": 3,
+"exp": "A spider has eight legs and two body parts, so it is not an insect."
+},
+{
+"id": "nso-sci-027",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.animals",
+"cls": 4,
+"diff": 2,
+"q": "Ants find their way back to food by following",
+"opts": [
+"The sound of other ants",
+"Lights in the ground",
+"A smell trail left by other ants",
+"The wind"
+],
+"ans": 2,
+"exp": "Ants leave a chemical smell trail that other ants follow."
+},
+{
+"id": "nso-sci-028",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.animals",
+"cls": 4,
+"diff": 3,
+"q": "What is the young one of a frog called?",
+"opts": [
+"Kid",
+"Larva of a fly",
+"Tadpole",
+"Cub"
+],
+"ans": 2,
+"exp": "A frog lays eggs in water; tadpoles hatch, grow legs and become frogs."
+},
+{
+"id": "nso-sci-029",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.animals",
+"cls": 3,
+"diff": 1,
+"q": "Which animal is kept for its wool?",
+"opts": [
+"Hen",
+"Cow",
+"Horse",
+"Sheep"
+],
+"ans": 3,
+"exp": "Sheep are reared for wool, which is made into yarn and warm clothes."
+},
+{
+"id": "nso-sci-030",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.animals",
+"cls": 4,
+"diff": 3,
+"q": "Which animal changes the colour of its skin to match its surroundings?",
+"opts": [
+"Giraffe",
+"Elephant",
+"Chameleon",
+"Zebra"
+],
+"ans": 2,
+"exp": "A chameleon changes colour, which helps it hide from enemies and prey."
+},
+{
+"id": "nso-sci-031",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.birds",
+"cls": 3,
+"diff": 1,
+"q": "Which bird cannot fly?",
+"opts": [
+"Eagle",
+"Ostrich",
+"Pigeon",
+"Sparrow"
+],
+"ans": 1,
+"exp": "Ostriches are too heavy to fly, but they run very fast."
+},
+{
+"id": "nso-sci-032",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.birds",
+"cls": 3,
+"diff": 2,
+"q": "A woodpecker has a strong, pointed beak. What does it use it for?",
+"opts": [
+"Cracking nuts",
+"Tearing meat",
+"Sucking nectar",
+"Making holes in tree bark"
+],
+"ans": 3,
+"exp": "A woodpecker drills into bark to find insects and to make nest holes."
+},
+{
+"id": "nso-sci-033",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.birds",
+"cls": 3,
+"diff": 2,
+"q": "Ducks have webbed feet. These help them to",
+"opts": [
+"Climb trees",
+"Swim",
+"Walk on hot sand",
+"Catch prey"
+],
+"ans": 1,
+"exp": "Webbed feet work like paddles to push the duck through water."
+},
+{
+"id": "nso-sci-034",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.birds",
+"cls": 3,
+"diff": 2,
+"q": "Which bird has a long, thin beak to suck nectar from flowers?",
+"opts": [
+"Sunbird",
+"Vulture",
+"Duck",
+"Parrot"
+],
+"ans": 0,
+"exp": "Sunbirds (and hummingbirds) use long thin beaks to reach nectar inside flowers."
+},
+{
+"id": "nso-sci-035",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.birds",
+"cls": 3,
+"diff": 2,
+"q": "Which bird builds a hanging nest by weaving grass and leaves?",
+"opts": [
+"Weaver bird",
+"Crow",
+"Owl",
+"Koel"
+],
+"ans": 0,
+"exp": "The weaver bird weaves strips of grass into a hanging nest."
+},
+{
+"id": "nso-sci-036",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.birds",
+"cls": 3,
+"diff": 3,
+"q": "Which bird lays its eggs in the nest of a crow?",
+"opts": [
+"Koel",
+"Peacock",
+"Sparrow",
+"Pigeon"
+],
+"ans": 0,
+"exp": "The koel does not build a nest. It lays its eggs in a crow's nest."
+},
+{
+"id": "nso-sci-037",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.birds",
+"cls": 3,
+"diff": 2,
+"q": "An eagle has sharp, curved claws called",
+"opts": [
+"Webs",
+"Fins",
+"Hooves",
+"Talons"
+],
+"ans": 3,
+"exp": "Talons help eagles and owls grip and carry their prey."
+},
+{
+"id": "nso-sci-038",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.food",
+"cls": 4,
+"diff": 1,
+"q": "Which food gives us the most energy?",
+"opts": [
+"Salt",
+"Rice",
+"Spinach",
+"Water"
+],
+"ans": 1,
+"exp": "Rice is rich in carbohydrates, which give the body energy."
+},
+{
+"id": "nso-sci-039",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.food",
+"cls": 4,
+"diff": 2,
+"q": "Which nutrient helps our body grow and repair itself?",
+"opts": [
+"Fats",
+"Roughage",
+"Proteins",
+"Water"
+],
+"ans": 2,
+"exp": "Proteins are body-building foods, found in pulses, milk, eggs and fish."
+},
+{
+"id": "nso-sci-040",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.food",
+"cls": 4,
+"diff": 2,
+"q": "Lack of vitamin C can cause which disease?",
+"opts": [
+"Scurvy",
+"Rickets",
+"Goitre",
+"Night blindness"
+],
+"ans": 0,
+"exp": "Scurvy causes bleeding gums. Citrus fruits like oranges and amla are rich in vitamin C."
+},
+{
+"id": "nso-sci-041",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.food",
+"cls": 4,
+"diff": 3,
+"q": "Which vitamin does our skin make in sunlight?",
+"opts": [
+"Vitamin C",
+"Vitamin A",
+"Vitamin D",
+"Vitamin B"
+],
+"ans": 2,
+"exp": "Skin makes vitamin D in sunlight. Vitamin D helps keep bones strong."
+},
+{
+"id": "nso-sci-042",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.food",
+"cls": 4,
+"diff": 2,
+"q": "Where does digestion of food begin?",
+"opts": [
+"Small intestine",
+"Stomach",
+"Mouth",
+"Large intestine"
+],
+"ans": 2,
+"exp": "Digestion begins in the mouth: teeth break food and saliva starts to change it."
+},
+{
+"id": "nso-sci-043",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.food",
+"cls": 4,
+"diff": 3,
+"q": "Where is most digested food absorbed into the blood?",
+"opts": [
+"Food pipe",
+"Stomach",
+"Mouth",
+"Small intestine"
+],
+"ans": 3,
+"exp": "The small intestine is long and folded, and absorbs most of the digested food."
+},
+{
+"id": "nso-sci-044",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.food",
+"cls": 4,
+"diff": 2,
+"q": "Fibre (roughage) in our food mainly helps us to",
+"opts": [
+"Build strong muscles",
+"See in the dark",
+"Get rid of waste easily",
+"Grow taller"
+],
+"ans": 2,
+"exp": "Roughage helps food move through the gut and prevents constipation."
+},
+{
+"id": "nso-sci-045",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.food",
+"cls": 4,
+"diff": 2,
+"q": "Which way of keeping food stops it from spoiling by drying it in the sun?",
+"opts": [
+"Freezing",
+"Boiling",
+"Canning",
+"Sun-drying"
+],
+"ans": 3,
+"exp": "Removing water by sun-drying stops germs from growing, as with dried mango and papad."
+},
+{
+"id": "nso-sci-046",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.food",
+"cls": 4,
+"diff": 3,
+"q": "Which teeth are used for tearing food?",
+"opts": [
+"Canines",
+"Incisors",
+"Premolars only",
+"Molars"
+],
+"ans": 0,
+"exp": "Canines are pointed and tear food. Incisors cut; molars grind."
+},
+{
+"id": "nso-sci-047",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.food",
+"cls": 4,
+"diff": 2,
+"q": "How many milk teeth does a child usually have?",
+"opts": [
+"16",
+"20",
+"28",
+"32"
+],
+"ans": 1,
+"exp": "Children have 20 milk teeth. Adults have up to 32 permanent teeth."
+},
+{
+"id": "nso-sci-048",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.food",
+"cls": 4,
+"diff": 3,
+"q": "Which of these foods is rich in fat?",
+"opts": [
+"Lemon",
+"Butter",
+"Cabbage",
+"Cucumber"
+],
+"ans": 1,
+"exp": "Butter, ghee and oil are rich in fat, which gives energy and is stored in the body."
+},
+{
+"id": "nso-sci-049",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.needs",
+"cls": 4,
+"diff": 2,
+"q": "Which clothes keep us coolest in hot summers?",
+"opts": [
+"Tight nylon clothes",
+"Leather jackets",
+"Woollen clothes",
+"Loose cotton clothes"
+],
+"ans": 3,
+"exp": "Cotton absorbs sweat and loose clothes let air move, so we stay cool."
+},
+{
+"id": "nso-sci-050",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.needs",
+"cls": 4,
+"diff": 2,
+"q": "Why do houses in hilly areas with heavy rain have sloping roofs?",
+"opts": [
+"To keep the house dark",
+"To keep birds away",
+"So that rain water and snow slide off",
+"To save bricks"
+],
+"ans": 2,
+"exp": "Sloping roofs let rain and snow slide off instead of collecting on top."
+},
+{
+"id": "nso-sci-051",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.needs",
+"cls": 3,
+"diff": 2,
+"q": "An igloo is made of",
+"opts": [
+"Mud and straw",
+"Wood",
+"Canvas cloth",
+"Blocks of snow"
+],
+"ans": 3,
+"exp": "Igloos are built from blocks of hard snow, which keep the inside warm."
+},
+{
+"id": "nso-sci-052",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.needs",
+"cls": 3,
+"diff": 2,
+"q": "Houses built on bamboo poles high above the ground are called",
+"opts": [
+"Igloos",
+"Caravans",
+"Stilt houses",
+"Tents"
+],
+"ans": 2,
+"exp": "Stilt houses are found in places that flood, such as parts of Assam."
+},
+{
+"id": "nso-sci-053",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.needs",
+"cls": 4,
+"diff": 2,
+"q": "Which fibre do we get from a plant?",
+"opts": [
+"Wool",
+"Nylon",
+"Silk",
+"Jute"
+],
+"ans": 3,
+"exp": "Jute and cotton come from plants. Silk and wool come from animals; nylon is man-made."
+},
+{
+"id": "nso-sci-054",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.needs",
+"cls": 4,
+"diff": 3,
+"q": "Silk is made by",
+"opts": [
+"Silkworms",
+"Cotton plants",
+"Sheep",
+"Spiders"
+],
+"ans": 0,
+"exp": "Silkworms spin cocoons of silk thread, which is unwound to make cloth."
+},
+{
+"id": "nso-sci-055",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.needs",
+"cls": 3,
+"diff": 1,
+"q": "Which of these is a basic need of all people?",
+"opts": [
+"Car",
+"Television",
+"Mobile phone",
+"Food"
+],
+"ans": 3,
+"exp": "Food, water, clothes and shelter are basic needs."
+},
+{
+"id": "nso-sci-056",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.matter",
+"cls": 4,
+"diff": 1,
+"q": "Which of these is a liquid at room temperature?",
+"opts": [
+"Ice",
+"Stone",
+"Air",
+"Milk"
+],
+"ans": 3,
+"exp": "Milk flows and takes the shape of its container, so it is a liquid."
+},
+{
+"id": "nso-sci-057",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.matter",
+"cls": 4,
+"diff": 2,
+"q": "Water changing into water vapour on heating is called",
+"opts": [
+"Freezing",
+"Melting",
+"Evaporation",
+"Condensation"
+],
+"ans": 2,
+"exp": "Heat changes liquid water into a gas, water vapour. This is evaporation."
+},
+{
+"id": "nso-sci-058",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.matter",
+"cls": 4,
+"diff": 2,
+"q": "Tiny drops of water form on the outside of a cold glass. This is called",
+"opts": [
+"Evaporation",
+"Condensation",
+"Melting",
+"Boiling"
+],
+"ans": 1,
+"exp": "Water vapour in the air cools on the cold glass and turns into liquid drops."
+},
+{
+"id": "nso-sci-059",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.matter",
+"cls": 4,
+"diff": 2,
+"q": "Which of these dissolves in water?",
+"opts": [
+"Sugar",
+"Sand",
+"Sawdust",
+"Chalk powder"
+],
+"ans": 0,
+"exp": "Sugar mixes completely and disappears in water; it is soluble."
+},
+{
+"id": "nso-sci-060",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.matter",
+"cls": 4,
+"diff": 3,
+"q": "Which method separates sand from water?",
+"opts": [
+"Using a magnet",
+"Handpicking",
+"Winnowing",
+"Filtration"
+],
+"ans": 3,
+"exp": "Pouring the mixture through filter paper lets water through and keeps the sand back."
+},
+{
+"id": "nso-sci-061",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.matter",
+"cls": 4,
+"diff": 2,
+"q": "Which object will float on water?",
+"opts": [
+"A stone",
+"A wooden block",
+"An iron nail",
+"A steel spoon"
+],
+"ans": 1,
+"exp": "Wood is lighter than the same amount of water, so it floats."
+},
+{
+"id": "nso-sci-062",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.matter",
+"cls": 4,
+"diff": 3,
+"q": "A magnet attracts which of these?",
+"opts": [
+"A rubber band",
+"An iron pin",
+"A copper coin",
+"A plastic ruler"
+],
+"ans": 1,
+"exp": "Magnets attract iron, nickel and cobalt. Plastic, rubber and copper are not attracted."
+},
+{
+"id": "nso-sci-063",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.matter",
+"cls": 4,
+"diff": 2,
+"q": "Which material lets light pass through clearly?",
+"opts": [
+"Brick",
+"Clear glass",
+"Wood",
+"Cardboard"
+],
+"ans": 1,
+"exp": "Clear glass is transparent: we can see clearly through it."
+},
+{
+"id": "nso-sci-064",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.matter",
+"cls": 4,
+"diff": 3,
+"q": "Ice melts to form water. Which statement is correct?",
+"opts": [
+"Heat is taken in when ice melts",
+"Ice melts only in the dark",
+"Heat is given out when ice melts",
+"Melting makes water heavier"
+],
+"ans": 0,
+"exp": "Ice takes in heat from its surroundings to melt into water."
+},
+{
+"id": "nso-sci-065",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.force",
+"cls": 4,
+"diff": 1,
+"q": "A push or a pull on an object is called a",
+"opts": [
+"Mass",
+"Shadow",
+"Sound",
+"Force"
+],
+"ans": 3,
+"exp": "Any push or pull is a force. Forces can move, stop or change the shape of objects."
+},
+{
+"id": "nso-sci-066",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.force",
+"cls": 4,
+"diff": 2,
+"q": "Which force pulls things down towards the Earth?",
+"opts": [
+"Gravity",
+"Wind",
+"Magnetism",
+"Friction"
+],
+"ans": 0,
+"exp": "Gravity pulls objects towards the Earth; that is why a ball falls down."
+},
+{
+"id": "nso-sci-067",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.force",
+"cls": 4,
+"diff": 3,
+"q": "A ball rolling on grass stops sooner than on a smooth floor because grass has more",
+"opts": [
+"Air",
+"Gravity",
+"Light",
+"Friction"
+],
+"ans": 3,
+"exp": "Friction is the force between surfaces. Rough grass gives more friction, so the ball stops sooner."
+},
+{
+"id": "nso-sci-068",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.force",
+"cls": 4,
+"diff": 2,
+"q": "Which is a natural source of light and heat?",
+"opts": [
+"A candle",
+"A bulb",
+"The Sun",
+"A torch"
+],
+"ans": 2,
+"exp": "The Sun is a natural source. Bulbs, candles and torches are made by people."
+},
+{
+"id": "nso-sci-069",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.force",
+"cls": 4,
+"diff": 3,
+"q": "What kind of energy does a moving bicycle have?",
+"opts": [
+"No energy",
+"Energy of motion (kinetic)",
+"Light energy",
+"Sound energy only"
+],
+"ans": 1,
+"exp": "Anything that moves has energy of motion, called kinetic energy."
+},
+{
+"id": "nso-sci-070",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.force",
+"cls": 4,
+"diff": 3,
+"q": "A seesaw is an example of a",
+"opts": [
+"Wheel and axle",
+"Lever",
+"Screw",
+"Pulley"
+],
+"ans": 1,
+"exp": "A seesaw is a lever: a bar that turns about a fixed point called the fulcrum."
+},
+{
+"id": "nso-sci-071",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.force",
+"cls": 4,
+"diff": 3,
+"q": "A flagpole uses a wheel with a rope to raise the flag. This simple machine is a",
+"opts": [
+"Lever",
+"Inclined plane",
+"Wedge",
+"Pulley"
+],
+"ans": 3,
+"exp": "A pulley is a wheel with a rope; pulling down raises the load up."
+},
+{
+"id": "nso-sci-072",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.environment",
+"cls": 4,
+"diff": 2,
+"q": "Which of these causes air pollution?",
+"opts": [
+"Walking to school",
+"Planting trees",
+"Solar panels",
+"Smoke from vehicles"
+],
+"ans": 3,
+"exp": "Smoke from vehicles and factories puts harmful gases and dust into the air."
+},
+{
+"id": "nso-sci-073",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.environment",
+"cls": 4,
+"diff": 2,
+"q": "Which waste can be broken down by bacteria and fungi?",
+"opts": [
+"Plastic bags",
+"Metal cans",
+"Glass bottles",
+"Fruit peels"
+],
+"ans": 3,
+"exp": "Fruit peels are biodegradable; plastic, glass and metal stay for a very long time."
+},
+{
+"id": "nso-sci-074",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.environment",
+"cls": 4,
+"diff": 2,
+"q": "Which of the three Rs means using a thing again?",
+"opts": [
+"Recycle",
+"Refuse",
+"Reduce",
+"Reuse"
+],
+"ans": 3,
+"exp": "Reuse means using an item again, like a glass jar as a pen stand."
+},
+{
+"id": "nso-sci-075",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.environment",
+"cls": 4,
+"diff": 3,
+"q": "In the food chain grass → grasshopper → frog → snake, which is the producer?",
+"opts": [
+"Snake",
+"Grasshopper",
+"Frog",
+"Grass"
+],
+"ans": 3,
+"exp": "Green plants make their own food, so they are producers. Animals are consumers."
+},
+{
+"id": "nso-sci-076",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.environment",
+"cls": 4,
+"diff": 3,
+"q": "Cutting down forests on a large scale is called",
+"opts": [
+"Afforestation",
+"Irrigation",
+"Pollination",
+"Deforestation"
+],
+"ans": 3,
+"exp": "Deforestation is clearing forests. Afforestation is planting new forests."
+},
+{
+"id": "nso-sci-077",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.water",
+"cls": 4,
+"diff": 2,
+"q": "Most of the water on Earth is found in",
+"opts": [
+"Glaciers",
+"Ponds",
+"Rivers",
+"Oceans"
+],
+"ans": 3,
+"exp": "About 97% of Earth's water is salty ocean water."
+},
+{
+"id": "nso-sci-078",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.water",
+"cls": 4,
+"diff": 3,
+"q": "Water is made safe to drink at home by",
+"opts": [
+"Boiling it",
+"Adding salt",
+"Adding sugar",
+"Keeping it in a cool place"
+],
+"ans": 0,
+"exp": "Boiling kills most germs in water."
+},
+{
+"id": "nso-sci-079",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.air",
+"cls": 4,
+"diff": 2,
+"q": "Which gas do we need to breathe in to stay alive?",
+"opts": [
+"Oxygen",
+"Nitrogen only",
+"Carbon dioxide",
+"Smoke"
+],
+"ans": 0,
+"exp": "Our body uses oxygen from the air; we breathe out carbon dioxide."
+},
+{
+"id": "nso-sci-080",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.air",
+"cls": 4,
+"diff": 3,
+"q": "Moving air is called",
+"opts": [
+"Fog",
+"Water vapour",
+"Wind",
+"Dew"
+],
+"ans": 2,
+"exp": "Air in motion is wind. Wind turns windmills and dries clothes."
+},
+{
+"id": "nso-sci-081",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.earth",
+"cls": 4,
+"diff": 1,
+"q": "Which is the closest star to the Earth?",
+"opts": [
+"The Sun",
+"The Pole Star",
+"The Moon",
+"Mars"
+],
+"ans": 0,
+"exp": "The Sun is a star. The Moon is Earth's satellite and Mars is a planet."
+},
+{
+"id": "nso-sci-082",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.earth",
+"cls": 4,
+"diff": 2,
+"q": "Day and night happen because the Earth",
+"opts": [
+"Stops moving at night",
+"Spins on its axis",
+"Goes around the Moon",
+"Moves away from the Sun"
+],
+"ans": 1,
+"exp": "The Earth spins once a day; the side facing the Sun has day."
+},
+{
+"id": "nso-sci-083",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.earth",
+"cls": 4,
+"diff": 2,
+"q": "How many days does the Earth take to go once around the Sun (about)?",
+"opts": [
+"24 days",
+"30 days",
+"365 days",
+"100 days"
+],
+"ans": 2,
+"exp": "One trip around the Sun takes about 365 days: one year."
+},
+{
+"id": "nso-sci-084",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.earth",
+"cls": 4,
+"diff": 3,
+"q": "Which planet is known as the Red Planet?",
+"opts": [
+"Mars",
+"Jupiter",
+"Venus",
+"Saturn"
+],
+"ans": 0,
+"exp": "Iron-rich dust on Mars gives it a reddish colour."
+},
+{
+"id": "nso-sci-085",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.earth",
+"cls": 4,
+"diff": 3,
+"q": "Which is the largest planet in our solar system?",
+"opts": [
+"Mercury",
+"Jupiter",
+"Earth",
+"Mars"
+],
+"ans": 1,
+"exp": "Jupiter is the largest planet; more than 1,000 Earths could fit inside it."
+},
+{
+"id": "nso-sci-086",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.earth",
+"cls": 4,
+"diff": 2,
+"q": "The Moon shines because it",
+"opts": [
+"Makes its own light",
+"Reflects light from the Earth only",
+"Is on fire",
+"Reflects light from the Sun"
+],
+"ans": 3,
+"exp": "The Moon has no light of its own; it reflects sunlight."
+},
+{
+"id": "nso-sci-087",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.transport",
+"cls": 3,
+"diff": 1,
+"q": "At a traffic signal, which light means stop?",
+"opts": [
+"Red",
+"Blue",
+"Yellow",
+"Green"
+],
+"ans": 0,
+"exp": "Red means stop, yellow means get ready, green means go."
+},
+{
+"id": "nso-sci-088",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.transport",
+"cls": 3,
+"diff": 2,
+"q": "Where should we cross a busy road?",
+"opts": [
+"At a bend in the road",
+"At the zebra crossing",
+"Anywhere we like",
+"From between parked cars"
+],
+"ans": 1,
+"exp": "Zebra crossings are marked places where vehicles must stop for walkers."
+},
+{
+"id": "nso-sci-089",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.transport",
+"cls": 3,
+"diff": 2,
+"q": "Which is a means of water transport?",
+"opts": [
+"Ship",
+"Bus",
+"Aeroplane",
+"Train"
+],
+"ans": 0,
+"exp": "Ships and boats carry people and goods over water."
+},
+{
+"id": "nso-sci-090",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.body",
+"cls": 3,
+"diff": 1,
+"q": "Which organ pumps blood around the body?",
+"opts": [
+"Lungs",
+"Stomach",
+"Brain",
+"Heart"
+],
+"ans": 3,
+"exp": "The heart is a muscle that pumps blood through blood vessels."
+},
+{
+"id": "nso-sci-091",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.body",
+"cls": 3,
+"diff": 2,
+"q": "Which organ helps us breathe?",
+"opts": [
+"Liver",
+"Lungs",
+"Heart",
+"Kidneys"
+],
+"ans": 1,
+"exp": "Lungs take in air; oxygen passes into the blood there."
+},
+{
+"id": "nso-sci-092",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.body",
+"cls": 3,
+"diff": 2,
+"q": "Which bones protect the brain?",
+"opts": [
+"Skull",
+"Ribs",
+"Thigh bones",
+"Backbone"
+],
+"ans": 0,
+"exp": "The skull is a hard case of bones around the brain."
+},
+{
+"id": "nso-sci-093",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.body",
+"cls": 3,
+"diff": 3,
+"q": "Which sense organ helps us to taste food?",
+"opts": [
+"Skin",
+"Nose only",
+"Tongue",
+"Ears"
+],
+"ans": 2,
+"exp": "Taste buds on the tongue sense sweet, salty, sour and bitter."
+},
+{
+"id": "nso-sci-094",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.lightsound",
+"cls": 3,
+"diff": 2,
+"q": "A shadow forms when",
+"opts": [
+"Light passes through glass",
+"Light bends around an object",
+"An object blocks light",
+"There is no light at all"
+],
+"ans": 2,
+"exp": "Light travels in straight lines; an object that blocks it leaves a dark shadow behind it."
+},
+{
+"id": "nso-sci-095",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.lightsound",
+"cls": 3,
+"diff": 2,
+"q": "Sound is made when objects",
+"opts": [
+"Stay still",
+"Become cold",
+"Vibrate",
+"Get wet"
+],
+"ans": 2,
+"exp": "Sound is made by vibrations, like a plucked guitar string moving back and forth."
+},
+{
+"id": "nso-sci-096",
+"paper": "NSO",
+"section": "SCI",
+"topic": "NSO.SCI.lightsound",
+"cls": 3,
+"diff": 3,
+"q": "Which of these can make its own light?",
+"opts": [
+"A glow-worm",
+"The Moon",
+"A mirror",
+"A spoon"
+],
+"ans": 0,
+"exp": "A glow-worm (firefly) gives out its own light. Mirrors, spoons and the Moon only reflect light."
+},
+{
+"id": "nso-ach-001",
+"paper": "NSO",
+"section": "ACH",
+"topic": "NSO.ACH.plants",
+"cls": 4,
+"diff": 4,
+"q": "Two potted plants are the same. Plant A is kept in a dark cupboard and Plant B near a sunny window, and both are watered. After a week, Plant A is pale and weak. What is the most likely reason?",
+"opts": [
+"Plant A had too much sunlight",
+"Plant A got too much water",
+"Plant B took Plant A's air",
+"Plant A could not make enough food without sunlight"
+],
+"ans": 3,
+"exp": "Leaves need sunlight to make food and chlorophyll. In the dark, Plant A could not make food and turned pale."
+},
+{
+"id": "nso-ach-002",
+"paper": "NSO",
+"section": "ACH",
+"topic": "NSO.ACH.matter",
+"cls": 4,
+"diff": 4,
+"q": "Riya puts the same wet cloth in three places. Where will it dry fastest?",
+"opts": [
+"In shade on a still day",
+"Inside a closed cupboard",
+"In sunlight on a windy day",
+"In sunlight inside a closed box"
+],
+"ans": 2,
+"exp": "Heat and moving air both speed up evaporation, so sunlight plus wind dries the cloth fastest."
+},
+{
+"id": "nso-ach-003",
+"paper": "NSO",
+"section": "ACH",
+"topic": "NSO.ACH.food",
+"cls": 4,
+"diff": 4,
+"q": "A child often has bleeding gums and gets tired easily. Which food should be added to the child's diet?",
+"opts": [
+"Extra rice",
+"Fried snacks",
+"Amla and oranges",
+"Sugar candy"
+],
+"ans": 2,
+"exp": "Bleeding gums point to too little vitamin C. Amla and oranges are rich in vitamin C."
+},
+{
+"id": "nso-ach-004",
+"paper": "NSO",
+"section": "ACH",
+"topic": "NSO.ACH.force",
+"cls": 4,
+"diff": 5,
+"q": "Which change makes it EASIER to push a heavy box across the floor?",
+"opts": [
+"Putting a rough mat under the box",
+"Adding more weight to the box",
+"Putting round rollers under the box",
+"Pushing it on sand"
+],
+"ans": 2,
+"exp": "Rollers reduce friction because rolling causes less friction than sliding."
+},
+{
+"id": "nso-ach-005",
+"paper": "NSO",
+"section": "ACH",
+"topic": "NSO.ACH.environment",
+"cls": 4,
+"diff": 4,
+"q": "In a pond, many frogs are removed. What will most likely happen first?",
+"opts": [
+"The pond plants will grow less",
+"The snakes will increase",
+"The number of insects will decrease",
+"The number of insects will increase"
+],
+"ans": 3,
+"exp": "Frogs eat insects. With fewer frogs, more insects survive, so their number goes up."
+},
+{
+"id": "nso-ach-006",
+"paper": "NSO",
+"section": "ACH",
+"topic": "NSO.ACH.earth",
+"cls": 4,
+"diff": 4,
+"q": "When it is daytime in India, which statement is correct?",
+"opts": [
+"The Moon is blocking the Sun elsewhere",
+"The Sun has moved around the Earth",
+"The side of the Earth with India faces the Sun",
+"The whole Earth has daytime"
+],
+"ans": 2,
+"exp": "The Earth spins; India has day when its side of the Earth faces the Sun. The other side has night."
+},
+{
+"id": "nso-ach-007",
+"paper": "NSO",
+"section": "ACH",
+"topic": "NSO.ACH.animals",
+"cls": 4,
+"diff": 5,
+"q": "An animal has a streamlined body, fins and a tail, but breathes air through a blowhole. It is most likely a",
+"opts": [
+"Crab",
+"Octopus",
+"Shark",
+"Dolphin"
+],
+"ans": 3,
+"exp": "Dolphins are mammals: they live in water with fins and a tail, but breathe air through a blowhole."
+},
+{
+"id": "nso-ach-008",
+"paper": "NSO",
+"section": "ACH",
+"topic": "NSO.ACH.matter",
+"cls": 4,
+"diff": 4,
+"q": "Which mixture can be separated using a magnet?",
+"opts": [
+"Sugar and sand",
+"Salt and water",
+"Rice and pulses",
+"Iron filings and sand"
+],
+"ans": 3,
+"exp": "A magnet pulls the iron filings out and leaves the sand behind."
+}
+]

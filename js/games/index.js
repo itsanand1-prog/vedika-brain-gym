@@ -1,0 +1,34 @@
+// Game registry and the 4-day rotation from the plan.
+import skysteps from './skysteps.js';
+import numberecho from './numberecho.js';
+import whichsecond from './whichsecond.js';
+import starcatcher from './starcatcher.js';
+import quickspot from './quickspot.js';
+import switchtrail from './switchtrail.js';
+import stopgo from './stopgo.js';
+import clocklab from './clocklab.js';
+
+export const GAMES = [skysteps, numberecho, whichsecond, starcatcher, quickspot, switchtrail, stopgo, clocklab];
+export const GAME = Object.fromEntries(GAMES.map((g) => [g.id, g]));
+
+// day 1 Sky Steps + Quick Spot; day 2 Number Echo + Switch Trail;
+// day 3 Star Catcher + Stop-Go; day 4 Which Came Second? + Clock and Mirror Lab.
+export const ROTATION = [
+  ['skysteps', 'quickspot'],
+  ['numberecho', 'switchtrail'],
+  ['starcatcher', 'stopgo'],
+  ['whichsecond', 'clocklab'],
+];
+
+export function startLevelFor(state, id) {
+  const lv = state.levels[id];
+  return lv ? Math.max(1, (lv.best || lv.level || 1) - 1) : 1;
+}
+
+export function recordLevel(state, id, res) {
+  const lv = state.levels[id] || { level: 1, best: 1, plays: 0 };
+  lv.level = res.endLevel;
+  lv.best = Math.max(lv.best || 1, res.maxLevel);
+  lv.plays = (lv.plays || 0) + 1;
+  state.levels[id] = lv;
+}

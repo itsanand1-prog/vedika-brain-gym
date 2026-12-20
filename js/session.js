@@ -1,0 +1,264 @@
+// Daily session flow (25 minutes): hello and breathing, two games, movement
+// break, new Olympiad questions (Saturday: timed mini-test), review, wrap-up.
+// A session can stop at any block and resume the same day.
+import { h, clear, uid, todayIST, istParts, weekday, daysBetween, isoNow, sleep } from './util.js';
+import { app, touch } from './state.js';
+import { enqueue, sync } from './api.js';
+import { GAME, ROTATION, startLevelFor, recordLevel } from './games/index.js';
+import { runBlock } from './games/engine.js';
+import { spanTrial } from './games/numberecho.js';
+import { balloonBreathing, moveLikeMe } from './breaks.js';
+import { pickNew, dueMistakes, buildMock } from './olympiad/engine.js';
+import { practice, timedTest } from './olympiad/quiz.js';
+import { addStars, completeSessionDay, checkBadges, allPraise, count } from './rewards.js';
+import { birdSVG, STAGES } from './pet.js';
+import { say } from './speech.js';
+import { topicName } from './olympiad/topics.js';
+import * as C from './config.js';
+
+const PKEY = 'vbg_progress';
+
+export function progress() { try { return JSON.parse(localStorage.getItem(PKEY) || 'null'); } catch (e) { return null; } }
+function saveProgress(p) { if (p) localStorage.setItem(PKEY, JSON.stringify(p)); else localStorage.removeItem(PKEY); }
+
+/** Today's session status for the home screen. */
+export function todayStatus() {
+  const today = todayIST();
+  const p = progress();
+  const doneToday = app.state.rewards.lastDay === today && (!p || p.date !== today || p.finished);
+  const sunday = weekday(today) === 0;
+  const late = istParts().hm >= (app.settings.cutoff || C.DEFAULT_CUTOFF);
+  const resumable = p && p.date === today && !p.finished;
+  return { today, sunday, late, resumable, doneToday, progress: p };
+}
+
+/** Close an unfinished session from an earlier day. */
+export function closeStale() {
+  const p = progress();
+  if (p && p.date !== todayIST() && !p.finished) {
+    enqueue({ sessions: [{ sessionId: p.sessionId, date: p.date, type: p.type, startedAt: p.startedAt, endedAt: p.lastAt || p.startedAt, minutes: +(p.activeSec / 60).toFixed(1), completed: false, stars: p.stars, games: p.games.join(',') }] }, touch());
+    saveProgress(null);
+  } else if (p && p.finished && p.date !== todayIST()) saveProgress(null);
+}
+
+function plan(today) {
+  const sat = weekday(today) === 6;
+  const pair = ROTATION[app.state.rotation.next % ROTATION.length];
+  const lastCheck = app.state.checks.last;
+  const needCheck = !lastCheck || daysBetween(lastCheck, today) >= 28;
+  const blocks = ['hello'];
+  if (needCheck) blocks.push('check');
+  blocks.push('game:' + pair[0], 'game:' + pair[1], 'move', sat ? 'minitest' : 'oly-new', 'oly-review', 'wrap');
+  return blocks;
+}
+
+const BLOCK_LABEL = (b) => ({
+  hello: 'Hello and Balloon Breathing', check: 'Monthly memory check', move: 'Move Like Me', 'oly-new': 'Olympiad: new questions',
+  minitest: 'Saturday mini-test', 'oly-review': 'Olympiad: mistake box', wrap: 'Stars and your bird',
+}[b] || (b.startsWith('game:') ? GAME[b.slice(5)].name : b));
+
+/* ------------------------------------------------------------ runner --- */
+export async function runDaily(root, onExit) {
+  const today = todayIST();
+  let p = progress();
+  if (!p || p.date !== today || p.finished) {
+    p = { sessionId: uid('s'), date: today, type: 'daily', startedAt: isoNow(), blocks: plan(today), idx: 0, stars: 0, games: [], events: [], activeSec: 0, finished: false };
+    saveProgress(p);
+  }
+  const ctx = { sessionId: p.sessionId, date: p.date };
+  const wrap = h('div.session');
+  clear(root).appendChild(wrap);
+  const stepper = h('div.steps3');
+  const stage = h('div.stage');
+  const stopBtn = h('button.link', { type: 'button' }, 'Stop for now (you can carry on later today)');
+  wrap.append(stepper, stage, stopBtn);
+  let stopped = false;
+  stopBtn.addEventListener('click', async () => {
+    stopped = true; saveProgress(p);
+    stopBtn.disabled = true; stopBtn.textContent = 'Saving…';
+    await Promise.race([sync(), sleep(4000)]);
+    location.reload(); // ends any game still running in the background
+  });
+
+  const drawSteps = () => {
+    clear(stepper);
+    p.blocks.forEach((b, i) => stepper.appendChild(h('span' + (i === p.idx ? '.on' : i < p.idx ? '.done' : ''), { title: BLOCK_LABEL(b) }, String(i + 1))));
+  };
+
+  while (p.idx < p.blocks.length && !stopped) {
+    drawSteps();
+    const b = p.blocks[p.idx];
+    const t0 = performance.now();
+    const rows = { blocks: [], answers: [] };
+    if (b === 'hello') await hello(stage);
+    else if (b === 'check') rows.blocks.push(...(await fixedCheck(stage, ctx)));
+    else if (b.startsWith('game:')) {
+      const g = GAME[b.slice(5)];
+      await intro(stage, g.icon + ' ' + g.name, g.intro, g.skill);
+      const prevBest = app.state.levels[g.id]?.best || 0;
+      const res = await runBlock(g, stage, { startLevel: startLevelFor(app.state, g.id), durationSec: C.GAME_BLOCK_SEC });
+      recordLevel(app.state, g.id, res);
+      p.games.push(g.id);
+      rows.blocks.push({ blockId: uid('k'), sessionId: ctx.sessionId, date: ctx.date, mode: 'train', ...res });
+      if (res.maxLevel > prevBest && prevBest) p.events.push({ type: 'levelUp', game: g.name, lv: res.maxLevel });
+      if ((g.id === 'skysteps' || g.id === 'numberecho') && res.maxLevel >= 4) p.events.push({ type: 'heldSteps', n: [0, 3, 4, 5, 6, 4, 7, 5, 8, 6, 9, 7, 8, 9][res.maxLevel] });
+      if (res.accuracy < 0.7 && res.trials >= 4) p.events.push({ type: 'steady', game: g.name });
+    } else if (b === 'move') await moveLikeMe(stage, 60);
+    else if (b === 'oly-new') {
+      const items = pickNew(C.OLY_NEW_MAX);
+      let i = 0;
+      const r = await practice(stage, { title: 'Olympiad practice', getNext: () => items[i++] || null, seconds: C.OLY_NEW_SEC, maxItems: C.OLY_NEW_MAX, mode: 'new', ctx });
+      rows.answers.push(...r.rows);
+      p.events.push(...r.events);
+      if (r.total) p.events.push({ type: 'accuracy', r: r.right, n: r.total });
+    } else if (b === 'minitest') {
+      const items = pickNew(C.MINITEST_QUESTIONS);
+      const r = await timedTest(stage, { title: 'Saturday mini-test', items, seconds: C.MINITEST_SEC, mode: 'minitest', ctx });
+      rows.answers.push(...r.rows);
+      count('minitests');
+      p.events.push({ type: 'accuracy', r: r.right, n: items.length });
+      rows.sessions = [{ sessionId: uid('m'), date: ctx.date, type: 'minitest', startedAt: isoNow(), endedAt: isoNow(), minutes: 0, completed: true, stars: 0, games: '', score: r.marks, maxScore: r.maxMarks }];
+    } else if (b === 'oly-review') {
+      const due = dueMistakes(6);
+      if (due.length) {
+        let i = 0;
+        const r = await practice(stage, { title: 'Mistake box', getNext: () => due[i++] || null, seconds: C.OLY_REVIEW_SEC, maxItems: due.length, mode: 'review', ctx });
+        rows.answers.push(...r.rows);
+        const fixed = r.events.filter((e) => e.type === 'retired').length;
+        if (fixed) p.events.push({ type: 'fixed', n: fixed, s: fixed > 1 ? 's' : '' });
+      } else await note(stage, 'Mistake box is empty', 'No old mistakes are due today. Well done!');
+    } else if (b === 'wrap') {
+      await wrapUp(stage, p, ctx);
+    }
+    if (stopped) break;
+    p.activeSec += (performance.now() - t0) / 1000;
+    p.lastAt = isoNow();
+    if (b !== 'wrap') { p.stars += 1; addStars(1); }
+    if (b === 'oly-new' || b === 'minitest') {
+      const ev = completeSessionDay();
+      ev.forEach((type) => p.events.push(type === 'grew' ? { type, stage: STAGES[app.state.rewards.petStage].name } : { type }));
+      p.events.push({ type: 'streak', n: app.state.rewards.streak });
+      app.state.rotation.next = (app.state.rotation.next + 1) % ROTATION.length;
+    }
+    p.idx += 1;
+    if (p.idx >= p.blocks.length) p.finished = true;
+    saveProgress(p);
+    enqueue(rows, touch());
+    sync();
+  }
+  if (!stopped) onExit();
+}
+
+async function intro(stage, title, text, skill) {
+  clear(stage);
+  const go = h('button.btn.btn-primary.btn-lg', { type: 'button' }, "Let's play");
+  stage.append(h('div.card.intro', h('h2.title', title), h('p.lead', text), h('p.small', 'Practises: ' + skill), go));
+  say(text);
+  await new Promise((r) => go.addEventListener('click', r, { once: true }));
+}
+
+async function note(stage, title, text) {
+  clear(stage);
+  const go = h('button.btn.btn-primary', { type: 'button' }, 'Next');
+  stage.append(h('div.card', h('h2.title', title), h('p', text), go));
+  await new Promise((r) => go.addEventListener('click', r, { once: true }));
+}
+
+async function hello(stage) {
+  clear(stage);
+  const r = app.state.rewards;
+  const go = h('button.btn.btn-primary.btn-lg', { type: 'button' }, 'Start breathing');
+  const line = r.sessionsDone === 0 ? `Hello ${app.profile.name}! I am your egg. Play with me every day and I will hatch.` : `Hello ${app.profile.name}! Ready for today's session?`;
+  stage.append(h('div.hello', h('div.bob', { html: birdSVG(r.petStage, r.wearing, { talking: true }) }), h('div.bubble', line)), go);
+  say(line);
+  await new Promise((res) => go.addEventListener('click', res, { once: true }));
+  await balloonBreathing(stage, 60);
+}
+
+/** Two-minute fixed check on day 1 and every 4 weeks: digit span and Quick Spot at a set level. */
+async function fixedCheck(stage, ctx) {
+  await intro(stage, '🧪 Memory check', 'Two short tests to see how your memory and speed grow over the month. Just try your best.', 'the same check every 4 weeks');
+  clear(stage);
+  stage.appendChild(h('h2.title', 'Number check'));
+  const area = h('div.game-area');
+  stage.appendChild(area);
+  let best = 0, len = 3, fails = 0, trials = 0, correct = 0;
+  const t0 = performance.now();
+  while (len <= 9) {
+    let okAny = false;
+    for (let k = 0; k < 2; k++) {
+      clear(area);
+      area.appendChild(h('div.game-note', `${len} numbers`));
+      const r = await spanTrial(len, false, area);
+      trials++; if (r.correct) { correct++; okAny = true; }
+    }
+    if (okAny) { best = len; len++; fails = 0; } else { fails++; break; }
+  }
+  const span = { blockId: uid('k'), sessionId: ctx.sessionId, date: ctx.date, game: 'numberecho', mode: 'check', startLevel: 3, endLevel: best, maxLevel: best, trials, correct, accuracy: trials ? +(correct / trials).toFixed(3) : 0, medianRtMs: 0, durationSec: Math.round((performance.now() - t0) / 1000) };
+  const qs = await runBlock(GAME.quickspot, stage, { fixedLevel: 5, durationSec: 60 });
+  const quick = { blockId: uid('k'), sessionId: ctx.sessionId, date: ctx.date, mode: 'check', ...qs, maxLevel: qs.correct };
+  app.state.checks.last = ctx.date;
+  app.state.checks.history = (app.state.checks.history || []).concat({ date: ctx.date, span: best, quick: qs.correct }).slice(-24);
+  return [span, quick];
+}
+
+async function wrapUp(stage, p, ctx) {
+  clear(stage);
+  addStars(3);
+  p.stars += 3;
+  const newBadges = checkBadges();
+  const r = app.state.rewards;
+  const sessionRow = { sessionId: ctx.sessionId, date: ctx.date, type: 'daily', startedAt: p.startedAt, endedAt: isoNow(), minutes: +(p.activeSec / 60).toFixed(1), completed: true, stars: p.stars, games: p.games.join(',') };
+  enqueue({ sessions: [sessionRow] }, touch());
+  const lines = allPraise(p.events, 3);
+  const grew = p.events.some((e) => e.type === 'grew');
+  stage.append(
+    h('div.card.party', h('h2.title', 'Session complete!'),
+      h('div.wrap-row', h('div' + (grew ? '.grow-anim' : '.bob'), { html: birdSVG(r.petStage, r.wearing, { size: 170 }) }),
+        h('div', h('div.statline', `⭐ ${p.stars} stars today · ${r.stars} in all`), h('div.statline', `🔥 Streak: ${r.streak} day${r.streak === 1 ? '' : 's'}`),
+          h('ul.praise', lines.map((l) => h('li', l)))))),
+    newBadges.length ? h('div.card', h('b', 'New badge' + (newBadges.length > 1 ? 's' : '') + ': '), newBadges.map((b) => h('span.badge.got.inline', b.icon + ' ' + b.name))) : null,
+  );
+  say(lines[0] + (grew ? ' Your bird has grown!' : ''));
+  const syncNote = h('p.small', 'Saving your progress…');
+  const done = h('button.btn.btn-primary.btn-lg', { type: 'button' }, 'Back to home');
+  stage.append(syncNote, done);
+  sync().then((res) => { syncNote.textContent = res.ok ? 'Progress saved.' : 'Saved on this device; it will upload next time you are online.'; });
+  await new Promise((res) => done.addEventListener('click', res, { once: true }));
+}
+
+/* --------------------------------------------------- weekend and free --- */
+export async function runMock(root, paper, onExit) {
+  const ctx = { sessionId: uid('s'), date: todayIST() };
+  clear(root);
+  const go = h('button.btn.btn-primary.btn-lg', { type: 'button' }, 'Start the 60-minute test');
+  const back = h('button.link', { type: 'button', onclick: onExit }, 'Not now');
+  root.append(h('div.card', h('h2.title', `Full ${paper} mock test`), h('p', `35 questions, 60 minutes, like the real ${paper} Level 1 paper. Achievers questions carry 2 marks. Answers and explanations come at the end.`), go, back));
+  await new Promise((r) => go.addEventListener('click', r, { once: true }));
+  const items = buildMock(paper);
+  const startedAt = isoNow();
+  const r = await timedTest(root, { title: `${paper} mock`, items, seconds: 3600, mode: 'mock', ctx });
+  count('mocks');
+  checkBadges();
+  enqueue({ answers: r.rows, sessions: [{ sessionId: ctx.sessionId, date: ctx.date, type: 'mock-' + paper.toLowerCase(), startedAt, endedAt: isoNow(), minutes: 60, completed: true, stars: 5, games: '', score: r.marks, maxScore: r.maxMarks }] }, touch());
+  addStars(5);
+  sync();
+  onExit();
+}
+
+export async function freePlay(root, gameId, onExit) {
+  const g = GAME[gameId];
+  const ctx = { sessionId: uid('f'), date: todayIST() };
+  await intro(root, g.icon + ' ' + g.name, g.intro, g.skill);
+  const res = await runBlock(g, root, { startLevel: startLevelFor(app.state, g.id), durationSec: 180 });
+  recordLevel(app.state, g.id, res);
+  enqueue({ blocks: [{ blockId: uid('k'), sessionId: ctx.sessionId, date: ctx.date, mode: 'free', ...res }] }, touch());
+  checkBadges();
+  sync();
+  clear(root);
+  const back = h('button.btn.btn-primary', { type: 'button', onclick: onExit }, 'Back to home');
+  root.append(h('div.card', h('h2.title', 'Nice practice!'), h('p', `${g.name}: you reached level ${res.maxLevel}.`), back));
+  await sleep(0);
+}
+
+export { topicName };

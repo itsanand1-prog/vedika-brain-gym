@@ -1,0 +1,614 @@
+[
+{
+"id": "imo-lr-001",
+"paper": "IMO",
+"section": "LR",
+"topic": "IMO.LR.analogy",
+"cls": 4,
+"diff": 2,
+"q": "Bird : Nest :: Bee : ?",
+"opts": [
+"Burrow",
+"Den",
+"Stable",
+"Hive"
+],
+"ans": 3,
+"exp": "A bird lives in a nest; a bee lives in a hive."
+},
+{
+"id": "imo-lr-002",
+"paper": "IMO",
+"section": "LR",
+"topic": "IMO.LR.analogy",
+"cls": 4,
+"diff": 2,
+"q": "Doctor : Hospital :: Teacher : ?",
+"opts": [
+"Bank",
+"School",
+"Farm",
+"Court"
+],
+"ans": 1,
+"exp": "A doctor works in a hospital; a teacher works in a school."
+},
+{
+"id": "imo-lr-003",
+"paper": "IMO",
+"section": "LR",
+"topic": "IMO.LR.analogy",
+"cls": 4,
+"diff": 2,
+"q": "Cow : Calf :: Dog : ?",
+"opts": [
+"Puppy",
+"Kitten",
+"Cub",
+"Foal"
+],
+"ans": 0,
+"exp": "The young one of a cow is a calf; the young one of a dog is a puppy."
+},
+{
+"id": "imo-lr-004",
+"paper": "IMO",
+"section": "LR",
+"topic": "IMO.LR.analogy",
+"cls": 4,
+"diff": 3,
+"q": "Pen : Write :: Knife : ?",
+"opts": [
+"Cut",
+"Draw",
+"Stir",
+"Cook"
+],
+"ans": 0,
+"exp": "A pen is used to write; a knife is used to cut."
+},
+{
+"id": "imo-lr-005",
+"paper": "IMO",
+"section": "LR",
+"topic": "IMO.LR.analogy",
+"cls": 4,
+"diff": 3,
+"q": "Square : 4 :: Triangle : ?",
+"opts": [
+"3",
+"5",
+"4",
+"6"
+],
+"ans": 0,
+"exp": "A square has 4 sides; a triangle has 3 sides."
+},
+{
+"id": "imo-lr-006",
+"paper": "IMO",
+"section": "LR",
+"topic": "IMO.LR.analogy",
+"cls": 4,
+"diff": 3,
+"q": "Week : Days :: Year : ?",
+"opts": [
+"Minutes",
+"Months",
+"Seconds",
+"Hours"
+],
+"ans": 1,
+"exp": "A week is made of days; a year is made of months."
+},
+{
+"id": "imo-lr-007",
+"paper": "IMO",
+"section": "LR",
+"topic": "IMO.LR.analogy",
+"cls": 4,
+"diff": 3,
+"q": "ACE : BDF :: GIK : ?",
+"opts": [
+"HJL",
+"HIJ",
+"IKM",
+"GHI"
+],
+"ans": 0,
+"exp": "Each letter moves one step forward: A→B, C→D, E→F. So G→H, I→J, K→L."
+},
+{
+"id": "imo-lr-008",
+"paper": "IMO",
+"section": "LR",
+"topic": "IMO.LR.analogy",
+"cls": 4,
+"diff": 2,
+"q": "Which is the odd one out?",
+"opts": [
+"Banana",
+"Mango",
+"Apple",
+"Carrot"
+],
+"ans": 3,
+"exp": "Mango, apple and banana are fruits; a carrot is a vegetable (a root)."
+},
+{
+"id": "imo-lr-009",
+"paper": "IMO",
+"section": "LR",
+"topic": "IMO.LR.analogy",
+"cls": 4,
+"diff": 2,
+"q": "Which is the odd one out?",
+"opts": [
+"Ship",
+"Boat",
+"Car",
+"Submarine"
+],
+"ans": 2,
+"exp": "Ship, boat and submarine travel on or in water; a car travels on land."
+},
+{
+"id": "imo-lr-010",
+"paper": "IMO",
+"section": "LR",
+"topic": "IMO.LR.analogy",
+"cls": 4,
+"diff": 3,
+"q": "Which number is the odd one out?",
+"opts": [
+"36",
+"16",
+"27",
+"64"
+],
+"ans": 2,
+"exp": "16, 36 and 64 are even numbers (and square numbers); 27 is odd."
+},
+{
+"id": "imo-lr-011",
+"paper": "IMO",
+"section": "LR",
+"topic": "IMO.LR.analogy",
+"cls": 4,
+"diff": 3,
+"q": "Which word is the odd one out?",
+"opts": [
+"Cube",
+"Cuboid",
+"Circle",
+"Cylinder"
+],
+"ans": 2,
+"exp": "Cube, cuboid and cylinder are solid (3-D) shapes; a circle is a flat (2-D) shape."
+},
+{
+"id": "imo-lr-012",
+"paper": "IMO",
+"section": "LR",
+"topic": "IMO.LR.analogy",
+"cls": 4,
+"diff": 3,
+"q": "Which letter group is the odd one out?",
+"opts": [
+"ABC",
+"PQR",
+"LMN",
+"BCE"
+],
+"ans": 3,
+"exp": "ABC, PQR and LMN are three letters in a row; BCE skips D."
+},
+{
+"id": "imo-lr-013",
+"paper": "IMO",
+"section": "LR",
+"topic": "IMO.LR.grouping",
+"cls": 3,
+"diff": 2,
+"q": "Which group has only shapes with curved edges?",
+"opts": [
+"Square, circle",
+"Circle, oval",
+"Rectangle, square",
+"Triangle, oval"
+],
+"ans": 1,
+"exp": "Circles and ovals have only curved edges; squares, triangles and rectangles have straight edges."
+},
+{
+"id": "imo-lr-014",
+"paper": "IMO",
+"section": "LR",
+"topic": "IMO.LR.shapes",
+"cls": 4,
+"diff": 2,
+"q": "Which solid has no flat face?",
+"opts": [
+"Cone",
+"Sphere",
+"Cube",
+"Cylinder"
+],
+"ans": 1,
+"exp": "A sphere is round all over with no flat face. A cylinder has 2 flat faces and a cone has 1."
+},
+{
+"id": "imo-lr-015",
+"paper": "IMO",
+"section": "LR",
+"topic": "IMO.LR.shapes",
+"cls": 4,
+"diff": 3,
+"q": "Which shape do you get if you trace the flat face of a cone?",
+"opts": [
+"Rectangle",
+"Circle",
+"Triangle",
+"Square"
+],
+"ans": 1,
+"exp": "The base of a cone is a circle."
+},
+{
+"id": "imo-lr-016",
+"paper": "IMO",
+"section": "LR",
+"topic": "IMO.LR.shapes",
+"cls": 4,
+"diff": 3,
+"q": "A dice is a cube. How many faces does it have?",
+"opts": [
+"4",
+"12",
+"6",
+"8"
+],
+"ans": 2,
+"exp": "A cube has 6 faces, 12 edges and 8 corners."
+},
+{
+"id": "imo-lr-017",
+"paper": "IMO",
+"section": "LR",
+"topic": "IMO.LR.ranking",
+"cls": 4,
+"diff": 3,
+"q": "Asha is taller than Binu. Binu is taller than Chetan. Who is the shortest?",
+"opts": [
+"Binu",
+"Chetan",
+"Cannot be told",
+"Asha"
+],
+"ans": 1,
+"exp": "Asha > Binu > Chetan in height, so Chetan is the shortest."
+},
+{
+"id": "imo-lr-018",
+"paper": "IMO",
+"section": "LR",
+"topic": "IMO.LR.ranking",
+"cls": 4,
+"diff": 4,
+"q": "In a race, Ravi finished before Sam but after Tina. Uma finished after Sam. Who came second?",
+"opts": [
+"Sam",
+"Ravi",
+"Tina",
+"Uma"
+],
+"ans": 1,
+"exp": "Order: Tina, Ravi, Sam, Uma. Ravi came second."
+},
+{
+"id": "imo-lr-019",
+"paper": "IMO",
+"section": "LR",
+"topic": "IMO.LR.temperature",
+"cls": 3,
+"diff": 2,
+"q": "Which is the normal body temperature of a healthy person?",
+"opts": [
+"0 °C",
+"100 °C",
+"37 °C",
+"57 °C"
+],
+"ans": 2,
+"exp": "Normal body temperature is about 37 °C (98.6 °F). Water boils at 100 °C and freezes at 0 °C."
+},
+{
+"id": "imo-lr-020",
+"paper": "IMO",
+"section": "LR",
+"topic": "IMO.LR.temperature",
+"cls": 3,
+"diff": 3,
+"q": "At what temperature does pure water freeze?",
+"opts": [
+"0 °C",
+"100 °C",
+"37 °C",
+"10 °C"
+],
+"ans": 0,
+"exp": "Pure water freezes into ice at 0 °C."
+},
+{
+"id": "imo-lr-021",
+"paper": "IMO",
+"section": "LR",
+"topic": "IMO.LR.clockcal",
+"cls": 4,
+"diff": 2,
+"q": "How many days are there in a leap year?",
+"opts": [
+"365",
+"360",
+"364",
+"366"
+],
+"ans": 3,
+"exp": "A leap year has 366 days because February has 29 days."
+},
+{
+"id": "imo-lr-022",
+"paper": "IMO",
+"section": "LR",
+"topic": "IMO.LR.clockcal",
+"cls": 4,
+"diff": 3,
+"q": "If today is Wednesday, what day will it be after 10 days?",
+"opts": [
+"Thursday",
+"Sunday",
+"Saturday",
+"Friday"
+],
+"ans": 2,
+"exp": "10 days = 1 week + 3 days. Three days after Wednesday is Saturday."
+},
+{
+"id": "imo-lr-023",
+"paper": "IMO",
+"section": "LR",
+"topic": "IMO.LR.clockcal",
+"cls": 4,
+"diff": 2,
+"q": "How many minutes are there in 2 and a half hours?",
+"opts": [
+"120",
+"150",
+"130",
+"250"
+],
+"ans": 1,
+"exp": "2 hours = 120 minutes and half an hour = 30 minutes, so 120 + 30 = 150 minutes."
+},
+{
+"id": "imo-em-001",
+"paper": "IMO",
+"section": "EM",
+"topic": "IMO.EM.money",
+"cls": 4,
+"diff": 3,
+"q": "A pencil costs ₹6 and an eraser costs ₹4. Meena buys 3 pencils and 2 erasers and pays with a ₹50 note. How much change does Meena get?",
+"opts": [
+"₹30",
+"₹26",
+"₹24",
+"₹20"
+],
+"ans": 2,
+"exp": "Cost: 3 × 6 + 2 × 4 = 18 + 8 = ₹26. Change: 50 − 26 = ₹24."
+},
+{
+"id": "imo-em-002",
+"paper": "IMO",
+"section": "EM",
+"topic": "IMO.EM.time",
+"cls": 4,
+"diff": 3,
+"q": "School starts at 8:15 am and ends at 1:45 pm. How long is the school day?",
+"opts": [
+"5 h 30 min",
+"5 h 15 min",
+"6 h 30 min",
+"4 h 30 min"
+],
+"ans": 0,
+"exp": "From 8:15 am to 1:15 pm is 5 hours; to 1:45 pm is 30 more minutes: 5 h 30 min."
+},
+{
+"id": "imo-em-003",
+"paper": "IMO",
+"section": "EM",
+"topic": "IMO.EM.capacity",
+"cls": 4,
+"diff": 3,
+"q": "A bucket holds 12 L of water. A mug holds 500 mL. How many mugs of water fill the bucket?",
+"opts": [
+"12",
+"20",
+"60",
+"24"
+],
+"ans": 3,
+"exp": "12 L = 12,000 mL. 12,000 ÷ 500 = 24 mugs."
+},
+{
+"id": "imo-em-004",
+"paper": "IMO",
+"section": "EM",
+"topic": "IMO.EM.weight",
+"cls": 4,
+"diff": 3,
+"q": "A bag of apples weighs 2 kg 400 g. A bag of oranges weighs 1 kg 750 g. What is the total weight?",
+"opts": [
+"3 kg 150 g",
+"4 kg 150 g",
+"4 kg 50 g",
+"3 kg 1150 g"
+],
+"ans": 1,
+"exp": "400 g + 750 g = 1,150 g = 1 kg 150 g. 2 kg + 1 kg + 1 kg 150 g = 4 kg 150 g."
+},
+{
+"id": "imo-em-005",
+"paper": "IMO",
+"section": "EM",
+"topic": "IMO.EM.data",
+"cls": 4,
+"diff": 2,
+"q": "A class voted for their favourite sport: cricket 14, football 9, kho-kho 6, badminton 11. How many children voted?",
+"opts": [
+"41",
+"35",
+"40",
+"39"
+],
+"ans": 2,
+"exp": "Add the votes: 14 + 9 + 6 + 11 = 40."
+},
+{
+"id": "imo-em-006",
+"paper": "IMO",
+"section": "EM",
+"topic": "IMO.EM.fractions",
+"cls": 4,
+"diff": 3,
+"q": "A pizza is cut into 8 equal slices. Riya eats 3 slices and Kabir eats 2. What fraction of the pizza is left?",
+"opts": [
+"2/8",
+"3/8",
+"1/2",
+"5/8"
+],
+"ans": 1,
+"exp": "3 + 2 = 5 slices eaten, so 8 − 5 = 3 slices are left: 3/8."
+},
+{
+"id": "imo-em-007",
+"paper": "IMO",
+"section": "EM",
+"topic": "IMO.EM.operations",
+"cls": 4,
+"diff": 3,
+"q": "A library has 1,250 books. It buys 375 more and gives away 120. How many books does it have now?",
+"opts": [
+"1,745",
+"1,495",
+"1,505",
+"1,625"
+],
+"ans": 2,
+"exp": "1,250 + 375 = 1,625; 1,625 − 120 = 1,505."
+},
+{
+"id": "imo-em-008",
+"paper": "IMO",
+"section": "EM",
+"topic": "IMO.EM.geometry",
+"cls": 4,
+"diff": 2,
+"q": "Which of these objects is shaped like a cylinder?",
+"opts": [
+"A football",
+"An ice-cream cone",
+"A tin of paint",
+"A dice"
+],
+"ans": 2,
+"exp": "A tin has two circular flat faces and a curved side: a cylinder."
+},
+{
+"id": "imo-ach-001",
+"paper": "IMO",
+"section": "ACH",
+"topic": "IMO.ACH.multistep",
+"cls": 4,
+"diff": 4,
+"q": "The sum of two numbers is 50 and their difference is 10. What is the bigger number?",
+"opts": [
+"20",
+"30",
+"25",
+"40"
+],
+"ans": 1,
+"exp": "Bigger = (sum + difference) ÷ 2 = (50 + 10) ÷ 2 = 30. Check: 30 + 20 = 50 and 30 − 20 = 10."
+},
+{
+"id": "imo-ach-002",
+"paper": "IMO",
+"section": "ACH",
+"topic": "IMO.ACH.multistep",
+"cls": 4,
+"diff": 5,
+"q": "How many 2-digit numbers have both digits the same (like 11 or 22)?",
+"opts": [
+"11",
+"9",
+"10",
+"8"
+],
+"ans": 1,
+"exp": "They are 11, 22, 33, 44, 55, 66, 77, 88 and 99: 9 numbers."
+},
+{
+"id": "imo-ach-003",
+"paper": "IMO",
+"section": "ACH",
+"topic": "IMO.ACH.multistep",
+"cls": 4,
+"diff": 4,
+"q": "A train has 12 coaches. Each coach has 9 rows with 8 seats in each row. How many seats are there in the train?",
+"opts": [
+"768",
+"864",
+"108",
+"960"
+],
+"ans": 1,
+"exp": "Seats in one coach: 9 × 8 = 72. In 12 coaches: 72 × 12 = 864."
+},
+{
+"id": "imo-ach-004",
+"paper": "IMO",
+"section": "ACH",
+"topic": "IMO.ACH.multistep",
+"cls": 4,
+"diff": 5,
+"q": "What is the smallest 4-digit number that uses each of the digits 0, 3, 5 and 7 exactly once?",
+"opts": [
+"3,075",
+"3,507",
+"5,037",
+"3,057"
+],
+"ans": 3,
+"exp": "A 4-digit number cannot start with 0, so start with the smallest other digit, 3, then 0, 5, 7: 3,057."
+},
+{
+"id": "imo-ach-005",
+"paper": "IMO",
+"section": "ACH",
+"topic": "IMO.ACH.multistep",
+"cls": 4,
+"diff": 4,
+"q": "Ten children stand in a circle and each shakes hands with the two children next to them only. How many handshakes are there?",
+"opts": [
+"10",
+"20",
+"5",
+"9"
+],
+"ans": 0,
+"exp": "In a circle each child has two neighbours, and each handshake is shared by two children: 10 × 2 ÷ 2 = 10."
+}
+]

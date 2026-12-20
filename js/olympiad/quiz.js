@@ -1,0 +1,162 @@
+// Question screens: practice (one at a time, explanation after each) and
+// timed tests (mini-test and mock: answers checked at the end).
+import { h, clear, sleep, uid } from '../util.js';
+import { say, stop } from '../speech.js';
+import { recordAnswer } from './engine.js';
+
+const LET = ['A', 'B', 'C', 'D'];
+
+function plain(item) {
+  return item.q + ' Options: ' + item.opts.map((o, i) => (item.svgOpts ? '' : LET[i] + ', ' + o)).join('. ');
+}
+
+function questionView(item, num, total) {
+  const head = h('div.q-head', h('span.pill', `${item.paper} · ${num}${total ? ' of ' + total : ''}`),
+    h('button.say-again', { type: 'button', title: 'Read aloud', 'aria-label': 'Read aloud', onclick: () => say(plain(item), { force: true }) }, '🔊'));
+  const q = h('div.qprompt', item.q);
+  const fig = item.fig ? h('div.fig', { html: item.fig }) : null;
+  const opts = h('div.opt-grid' + (item.svgOpts ? '.svg' : ''), item.opts.map((o, i) =>
+    h('button.opt', { type: 'button', 'data-i': i }, h('span.optlet', LET[i]), item.svgOpts ? h('span.optsvg', { html: o }) : h('span', o))));
+  return { el: h('div.card.qcard', head, q, fig, opts), opts };
+}
+
+function answerRow(item, ctx, chosen, correct, ms, mode) {
+  return {
+    answerId: uid('a'), sessionId: ctx.sessionId, date: ctx.date, qid: item.id, paper: item.paper, section: item.section, topic: item.topic,
+    classLevel: item.cls, difficulty: item.diff, source: item.source, mode, correct, chosen, timeMs: Math.round(ms),
+  };
+}
+
+/**
+ * Practice flow. getNext() returns the next item or null. Stops when time or items run out.
+ * Returns { rows, right, total, events }.
+ */
+export async function practice(root, { title, getNext, seconds, maxItems = 99, mode, ctx, onAnswered }) {
+  clear(root);
+  const timer = h('span.clock', '');
+  const body = h('div');
+  root.append(h('div.sess-head', h('h2.title', title), timer), body);
+  const t0 = performance.now();
+  const end = t0 + seconds * 1000;
+  const tick = setInterval(() => {
+    const left = Math.max(0, Math.round((end - performance.now()) / 1000));
+    timer.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+    timer.classList.toggle('low', left < 60);
+  }, 500);
+  const rows = [], events = [];
+  let right = 0, n = 0;
+  try {
+    while (n < maxItems && performance.now() < end) {
+      const item = getNext();
+      if (!item) break;
+      n++;
+      clear(body);
+      const { el, opts } = questionView(item, n);
+      body.appendChild(el);
+      const qs = performance.now();
+      const pick = await new Promise((res) => opts.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => res(Number(b.dataset.i)), { once: true })));
+      stop();
+      const ms = performance.now() - qs;
+      const ok = pick === item.ans;
+      if (ok) right++;
+      opts.querySelectorAll('button').forEach((b, i) => { b.disabled = true; if (i === item.ans) b.classList.add('right'); if (i === pick && !ok) b.classList.add('wrong'); });
+      events.push(...recordAnswer(item, ok, mode));
+      rows.push(answerRow(item, ctx, pick, ok, ms, mode));
+      onAnswered && onAnswered(ok);
+      const fb = h('div.fb.' + (ok ? 'ok' : 'bad'),
+        h('b', ok ? 'Correct!' : `Not this time. The answer is ${LET[item.ans]}.`),
+        h('p', item.exp, ' ', h('button.say-again', { type: 'button', 'aria-label': 'Read explanation', onclick: () => say(item.exp, { force: true }) }, '🔊')),
+        h('div.qid', 'Question id: ' + item.id));
+      el.appendChild(fb);
+      if (!ok) say('Let us look at why.');
+      const next = h('button.btn.btn-primary.btn-lg', { type: 'button' }, performance.now() < end && n < maxItems ? 'Next question' : 'Finish');
+      el.appendChild(h('div.sess-foot', next));
+      next.focus();
+      await new Promise((res) => next.addEventListener('click', res, { once: true }));
+      stop();
+    }
+  } finally {
+    clearInterval(tick);
+  }
+  return { rows, right, total: n, events };
+}
+
+/** Timed test: free navigation, answers checked at the end. Returns { rows, right, marks, maxMarks }. */
+export async function timedTest(root, { title, items, seconds, mode, ctx }) {
+  clear(root);
+  const chosen = new Array(items.length).fill(null);
+  const spent = new Array(items.length).fill(0);
+  let cur = 0, shownAt = performance.now();
+  const timer = h('span.clock', '');
+  const pal = h('div.palette');
+  const body = h('div');
+  root.append(h('div.sess-head', h('h2.title', title), timer), pal, body);
+  const end = performance.now() + seconds * 1000;
+  let finish;
+  const done = new Promise((res) => (finish = res));
+  const tick = setInterval(() => {
+    const left = Math.max(0, Math.round((end - performance.now()) / 1000));
+    timer.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+    timer.classList.toggle('low', left < 120);
+    if (left <= 0) finish();
+  }, 500);
+
+  const dots = items.map((_, i) => { const d = h('button.dot', { type: 'button', onclick: () => go(i) }, String(i + 1)); pal.appendChild(d); return d; });
+  function go(i) {
+    spent[cur] += performance.now() - shownAt; shownAt = performance.now();
+    cur = i; render();
+  }
+  function render() {
+    stop();
+    clear(body);
+    const item = items[cur];
+    const { el, opts } = questionView(item, cur + 1, items.length);
+    opts.querySelectorAll('button').forEach((b, i) => {
+      if (chosen[cur] === i) b.classList.add('sel');
+      b.addEventListener('click', () => { chosen[cur] = i; dots[cur].classList.add('done'); opts.querySelectorAll('button').forEach((x) => x.classList.remove('sel')); b.classList.add('sel'); });
+    });
+    const back = h('button.btn', { type: 'button', disabled: cur === 0, onclick: () => go(cur - 1) }, '◀ Back');
+    const next = cur < items.length - 1 ? h('button.btn.btn-teal', { type: 'button', onclick: () => go(cur + 1) }, 'Next ▶') : null;
+    const fin = h('button.btn.btn-primary', { type: 'button', onclick: () => { if (chosen.includes(null) && !confirmFinish()) return; finish(); } }, 'Finish test');
+    el.appendChild(h('div.sess-foot', back, next, h('span', { style: { flex: 1 } }), fin));
+    body.appendChild(el);
+    dots.forEach((d, i) => d.classList.toggle('cur', i === cur));
+  }
+  function confirmFinish() { return window.confirm('Some questions have no answer yet. Finish anyway?'); }
+  render();
+  await done;
+  clearInterval(tick);
+  spent[cur] += performance.now() - shownAt;
+  stop();
+
+  const rows = [];
+  let right = 0, marks = 0, maxMarks = 0;
+  items.forEach((item, i) => {
+    const mk = item.marks || 1;
+    maxMarks += mk;
+    const ok = chosen[i] === item.ans;
+    if (ok) { right++; marks += mk; }
+    recordAnswer(item, ok, mode);
+    rows.push(answerRow(item, ctx, chosen[i] === null ? '' : chosen[i], ok, spent[i], mode));
+  });
+
+  clear(root);
+  root.append(h('div.card.scorecard', h('div.score', String(marks), h('span', ' / ' + maxMarks)), h('div', h('b', title + ' done'), h('p', `${right} of ${items.length} correct.`))));
+  const list = h('div.revlist');
+  items.forEach((item, i) => {
+    const ok = chosen[i] === item.ans;
+    list.appendChild(h('details.rev.' + (ok ? 'ok' : chosen[i] === null ? 'skip' : 'bad'),
+      h('summary', h('span.revno', String(i + 1)), ' ', item.q.slice(0, 90) + (item.q.length > 90 ? '…' : '')),
+      item.fig ? h('div.fig', { html: item.fig }) : null,
+      h('p', 'Your answer: ', chosen[i] === null ? 'none' : LET[chosen[i]], ' · Correct: ', LET[item.ans]),
+      item.svgOpts ? h('div.opt-grid.svg.small', item.opts.map((o, k) => h('div.opt' + (k === item.ans ? '.right' : ''), h('span.optlet', LET[k]), h('span.optsvg', { html: o })))) : h('p', item.opts.map((o, k) => `${LET[k]}. ${o}`).join('   ')),
+      h('p.exp', item.exp), h('div.qid', 'Question id: ' + item.id)));
+  });
+  root.appendChild(list);
+  const cont = h('button.btn.btn-primary.btn-lg', { type: 'button' }, 'Continue');
+  root.appendChild(h('div.sess-foot', cont));
+  await new Promise((res) => cont.addEventListener('click', res, { once: true }));
+  return { rows, right, marks, maxMarks };
+}
+
+export { sleep };
