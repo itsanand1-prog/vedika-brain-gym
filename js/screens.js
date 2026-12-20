@@ -95,13 +95,15 @@ export function homeScreen(root, nav) {
       h('div.statline', `⭐ ${r.stars}  ·  🔥 ${r.streak}  ·  🏅 ${r.badges.length}`),
       h('div.row-btns', h('button.btn.btn-sm.btn-sun', { type: 'button', onclick: nav.shop }, 'Pet shop'), h('button.btn.btn-sm', { type: 'button', onclick: nav.badges }, 'Badges'))));
 
+  const learn = h('div.card.learncard', h('b', 'Learn and prizes'), h('p.small', 'Chapters that explain each IMO and NSO topic, with worked examples and practice. Treasure puzzles unlock as you complete sessions.'),
+    h('div.row-btns', h('button.btn.btn-primary', { type: 'button', onclick: nav.learn }, '📖 Learn chapters'), h('button.btn.btn-sun', { type: 'button', onclick: nav.puzzles }, '🗝️ Treasure puzzles')));
   const free = h('div.card', h('b', 'Free play'), h('p.small', 'Extra practice of any game. It does not change your streak.'),
     h('div.gamegrid', GAMES.map((g) => h('button.gametile', { type: 'button', onclick: () => nav.free(g.id) }, h('span.gicon', g.icon), h('span', g.name), h('span.small', 'Level ' + (app.state.levels[g.id]?.best || 1))))));
   const mock = weekend ? h('div.card', h('b', 'Weekend mock test (once a month)'), h('p.small', '35 questions in 60 minutes, like the real paper.'),
     h('div.row-btns', h('button.btn.btn-teal', { type: 'button', onclick: () => nav.mock('IMO') }, 'IMO mock'), h('button.btn.btn-teal', { type: 'button', onclick: () => nav.mock('NSO') }, 'NSO mock'))) : null;
 
   root.append(h('div.screen-in', top, DEMO ? demoBanner() : null,
-    h('div.hello', h('div.bubble', greet(st))), cta, petCard, mock, free,
+    h('div.hello', h('div.bubble', greet(st))), cta, petCard, learn, mock, free,
     pend ? h('p.small.muted', `${pend} result batch${pend === 1 ? '' : 'es'} waiting to upload. `, h('button.link', { type: 'button', onclick: async () => { const s = await sync(); toast(s.ok ? 'Uploaded.' : 'Still offline.'); homeScreen(root, nav); } }, 'Try now')) : null,
     h('p.small.muted.center', 'These games are memory and attention practice. They are not an IQ test.')));
 }

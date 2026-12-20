@@ -23,6 +23,9 @@ export const BADGES = [
   { id: 'nsoall', icon: '🔬', name: 'Every NSO topic tried', test: (r, s) => topicsTried(s, 'NSO') >= 15 },
   { id: 'minitest', icon: '⏱️', name: 'First mini-test', test: (r) => (r.counters.minitests || 0) >= 1 },
   { id: 'mock', icon: '🏆', name: 'First full mock', test: (r) => (r.counters.mocks || 0) >= 1 },
+  { id: 'gold1', icon: '🥇', name: 'First gold chapter', test: (r) => Object.values(r.learn?.ch || {}).some((c) => c.gold) },
+  { id: 'gold10', icon: '👑', name: '10 gold chapters', test: (r) => Object.values(r.learn?.ch || {}).filter((c) => c.gold).length >= 10 },
+  { id: 'puzzle5', icon: '💎', name: '5 treasure puzzles', test: (r) => Object.values(r.learn?.pz || {}).filter((p) => p.solved).length >= 5 },
 ];
 
 function maxSpan(s) {

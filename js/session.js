@@ -15,6 +15,7 @@ import { birdSVG, STAGES } from './pet.js';
 import { say } from './speech.js';
 import { topicName } from './olympiad/topics.js';
 import * as C from './config.js';
+import { setHomeMode } from './homebtn.js';
 
 const PKEY = 'vbg_progress';
 
@@ -255,6 +256,7 @@ export async function freePlay(root, gameId, onExit) {
   checkBadges();
   sync();
   clear(root);
+  setHomeMode('nav');
   const back = h('button.btn.btn-primary', { type: 'button', onclick: onExit }, 'Back to home');
   root.append(h('div.card', h('h2.title', 'Nice practice!'), h('p', `${g.name}: you reached level ${res.maxLevel}.`), back));
   await sleep(0);

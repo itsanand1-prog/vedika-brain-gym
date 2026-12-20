@@ -85,13 +85,14 @@ function weightedPick(entries, weightFn) {
 }
 
 /** Choose one item for a topic, near 75% predicted success, avoiding recent repeats. */
-function chooseInTopic(topic, idx, exclude) {
+function chooseInTopic(topic, idx, exclude, minDiff = 0) {
   const flagged = flaggedSet();
   const seen = new Set(app.state.seen);
   const r = ratingOf(topic);
   const cls4 = R() < 0.6; // Level 1 mix: 60% current class, 40% previous class
   let cands = idx.get(topic).filter((e) => e.kind !== 'bank' || (!seen.has(e.id) && !flagged.has(e.id) && !exclude.has(e.id) && !app.state.mistakes[e.id]));
   if (!cands.length) cands = idx.get(topic).filter((e) => e.kind !== 'bank' || (!flagged.has(e.id) && !exclude.has(e.id)));
+  if (minDiff) { const hard = cands.filter((e) => e.diff >= minDiff); if (hard.length) cands = hard; }
   if (!cands.length) return null;
   const clsMatch = cands.filter((e) => (cls4 ? e.cls === 4 : e.cls === 3));
   if (clsMatch.length) cands = clsMatch;
@@ -130,6 +131,22 @@ export function pickNew(n, opts = {}) {
     out.push(item);
     run = paper === lastPaper ? run + 1 : 1;
     lastPaper = paper; lastTopic = topic;
+  }
+  return out;
+}
+
+/** Items from a chapter's topics, rotating through the topics; minDiff for the gold challenge. */
+export function pickTopics(topics, n, minDiff = 0) {
+  const idx = topicsIndex();
+  const avail = topics.filter((t) => idx.has(t));
+  const out = [];
+  const used = new Set();
+  let guard = 0;
+  let order = R.shuffle(avail);
+  while (out.length < n && avail.length && guard++ < n * 10) {
+    if (!order.length) order = R.shuffle(avail);
+    const item = chooseInTopic(order.shift(), idx, used, minDiff);
+    if (item && !used.has(item.id)) { used.add(item.id); out.push(item); }
   }
   return out;
 }

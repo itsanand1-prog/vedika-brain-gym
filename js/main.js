@@ -8,6 +8,8 @@ import { runDaily, runMock, freePlay, closeStale, todayStatus } from './session.
 import { loadBank } from './olympiad/engine.js';
 import { parentApp } from './parent.js';
 import { h, clear, toast } from './util.js';
+import { initHome, setHomeMode } from './homebtn.js';
+import { learnHome, puzzlesScreen } from './learn/learn.js';
 
 const root = document.getElementById('app');
 
@@ -21,22 +23,27 @@ function adopt(r) {
 }
 
 const nav = {
-  login: () => loginScreen(root, { onChild: (r) => { adopt(r); closeStale(); nav.home(); }, onParent: () => parentApp(root, nav.login) }),
-  home: () => { window.scrollTo(0, 0); homeScreen(root, nav); },
+  login: () => { setHomeMode('hidden'); loginScreen(root, { onChild: (r) => { adopt(r); closeStale(); nav.home(); }, onParent: () => { setHomeMode('nav'); parentApp(root, nav.login); } }); },
+  home: () => { window.scrollTo(0, 0); setHomeMode('hidden'); homeScreen(root, nav); },
   session: async () => {
     const st = todayStatus();
     if (!st.resumable && (st.sunday || st.late || st.doneToday)) { toast('No new session now.'); return nav.home(); }
     await loadBank();
+    setHomeMode('activity');
     runDaily(root, nav.home);
   },
-  mock: async (paper) => { await loadBank(); runMock(root, paper, nav.home); },
-  free: (id) => freePlay(root, id, nav.home),
-  badges: () => badgesScreen(root, nav.home),
-  shop: () => shopScreen(root, nav.home),
+  mock: async (paper) => { await loadBank(); setHomeMode('activity'); runMock(root, paper, nav.home); },
+  free: (id) => { setHomeMode('activity'); freePlay(root, id, nav.home); },
+  learn: () => { window.scrollTo(0, 0); learnHome(root, nav); },
+  puzzles: () => { window.scrollTo(0, 0); puzzlesScreen(root, nav); },
+  badges: () => { setHomeMode('nav'); badgesScreen(root, nav.home); },
+  shop: () => { setHomeMode('nav'); shopScreen(root, nav.home); },
 };
 
+initHome(() => (app.state ? nav.home() : nav.login()));
+
 async function boot() {
-  if (location.hash === '#parent') return parentApp(root, () => { location.hash = ''; nav.login(); });
+  if (location.hash === '#parent') { setHomeMode('nav'); return parentApp(root, () => { location.hash = ''; nav.login(); }); }
   if (!getToken('child')) return nav.login();
   clear(root).appendChild(h('div.loading', 'Loading…'));
   try {
