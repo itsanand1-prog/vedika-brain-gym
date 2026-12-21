@@ -58,6 +58,12 @@ const BLOCK_LABEL = (b) => ({
   minitest: 'Saturday mini-test', 'oly-review': 'Olympiad: mistake box', wrap: 'Stars and your bird',
 }[b] || (b.startsWith('game:') ? GAME[b.slice(5)].name : b));
 
+/** Planned seconds per part, used for the on-screen countdown. */
+const BLOCK_SEC = (b) => ({ hello: 90, check: 150, move: 60, 'oly-new': C.OLY_NEW_SEC, minitest: C.MINITEST_SEC, 'oly-review': C.OLY_REVIEW_SEC, wrap: 45 }[b] || (b.startsWith('game:') ? C.GAME_BLOCK_SEC + 30 : 60));
+export const planSec = (today) => plan(today).reduce((t, b) => t + BLOCK_SEC(b), 0);
+export const remainingSec = (p, from = p.idx) => p.blocks.slice(from).reduce((t, b) => t + BLOCK_SEC(b), 0);
+const mmss = (sec) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
+
 /* ------------------------------------------------------------ runner --- */
 export async function runDaily(root, onExit) {
   const today = todayIST();
@@ -70,9 +76,25 @@ export async function runDaily(root, onExit) {
   const wrap = h('div.session');
   clear(root).appendChild(wrap);
   const stepper = h('div.steps3');
+  const clock = h('span.sbar-clock');
+  const part = h('span.sbar-part');
+  const fill = h('div.sbar-fill');
+  const sbar = h('div.sbar', h('div.sbar-row', h('span.sbar-ic', '⏱'), clock, part), h('div.sbar-track', fill));
   const stage = h('div.stage');
   const stopBtn = h('button.link', { type: 'button' }, 'Stop for now (you can carry on later today)');
-  wrap.append(stepper, stage, stopBtn);
+  wrap.append(sbar, stepper, stage, stopBtn);
+  const total = remainingSec(p, 0);
+  let blockStart = performance.now();
+  const tick = () => {
+    if (!sbar.isConnected) { clearInterval(timer); return; }
+    if (p.idx >= p.blocks.length) return;
+    const later = remainingSec(p, p.idx + 1);
+    const left = Math.max(later, remainingSec(p) - (performance.now() - blockStart) / 1000);
+    clock.textContent = left < 1 ? 'Almost done' : `${mmss(left)} left`;
+    part.textContent = `Part ${p.idx + 1} of ${p.blocks.length}: ${BLOCK_LABEL(p.blocks[p.idx])}`;
+    fill.style.width = `${Math.min(100, Math.round(100 * (1 - left / total)))}%`;
+  };
+  const timer = setInterval(tick, 1000);
   let stopped = false;
   stopBtn.addEventListener('click', async () => {
     stopped = true; saveProgress(p);
@@ -90,6 +112,9 @@ export async function runDaily(root, onExit) {
     drawSteps();
     const b = p.blocks[p.idx];
     const t0 = performance.now();
+    blockStart = t0;
+    tick();
+    if (b === 'wrap') { stopBtn.hidden = true; sbar.classList.add('done'); clock.textContent = '✅ Session done'; part.textContent = 'Well done!'; fill.style.width = '100%'; clearInterval(timer); }
     const rows = { blocks: [], answers: [] };
     if (b === 'hello') await hello(stage);
     else if (b === 'check') rows.blocks.push(...(await fixedCheck(stage, ctx)));
@@ -147,6 +172,7 @@ export async function runDaily(root, onExit) {
     enqueue(rows, touch());
     sync();
   }
+  clearInterval(timer);
   if (!stopped) onExit();
 }
 
@@ -214,7 +240,7 @@ async function wrapUp(stage, p, ctx) {
   const lines = allPraise(p.events, 3);
   const grew = p.events.some((e) => e.type === 'grew');
   stage.append(
-    h('div.card.party', h('h2.title', 'Session complete!'),
+    h('div.card.party', h('h2.title', '✅ Session done for today!'),
       h('div.wrap-row', h('div' + (grew ? '.grow-anim' : '.bob'), { html: birdSVG(r.petStage, r.wearing, { size: 170 }) }),
         h('div', h('div.statline', `⭐ ${p.stars} stars today · ${r.stars} in all`), h('div.statline', `🔥 Streak: ${r.streak} day${r.streak === 1 ? '' : 's'}`),
           h('ul.praise', lines.map((l) => h('li', l)))))));

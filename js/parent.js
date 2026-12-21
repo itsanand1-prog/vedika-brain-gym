@@ -1,5 +1,5 @@
 // Parent page: opens with the 6-digit parent PIN. Four views plus the weekly rows.
-import { h, clear, toast, mondayOf, todayIST, addDays } from './util.js';
+import { h, clear, toast, mondayOf, todayIST, addDays, normaliseSettings } from './util.js';
 import { login, parentData, control, logout, getToken, DEMO } from './api.js';
 import { pinPad, errText, demoBanner } from './screens.js';
 import { GAMES } from './games/index.js';
@@ -30,6 +30,7 @@ async function load(root, back) {
   clear(root).appendChild(h('div.loading', 'Loading…'));
   let d;
   try { d = await parentData(); } catch (e) { d = { ok: false, error: 'offline' }; }
+  if (d && d.settings) normaliseSettings(d.settings);
   if (!d.ok) { logout('parent'); if (d.error === 'auth') return parentApp(root, back); clear(root).appendChild(h('div.card', 'Could not load data. Check the internet connection.', h('button.btn', { onclick: back }, 'Back'))); return; }
   const tabs = ['This week', 'Brain games', 'Olympiad', 'Weekly sheet', 'Controls'];
   let cur = 0;

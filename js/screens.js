@@ -1,11 +1,11 @@
 // Child-facing screens: PIN login, home, badges, pet shop, free play.
-import { h, clear, toast, weekday } from './util.js';
+import { h, clear, toast, weekday, addDays } from './util.js';
 import { app, touch } from './state.js';
 import { login, DEMO, pendingCount, logout, enqueue, sync } from './api.js';
 import { birdSVG, STAGES, nextStageAt, SHOP } from './pet.js';
 import { BADGES } from './rewards.js';
 import { GAMES } from './games/index.js';
-import { todayStatus } from './session.js';
+import { todayStatus, planSec, remainingSec } from './session.js';
 import { voiceOn, setVoice, speechAvailable, say } from './speech.js';
 import { SITE_NAME } from './config.js';
 
@@ -80,12 +80,7 @@ export function homeScreen(root, nav) {
       speechAvailable() ? h('button.chip' + (voiceOn() ? '.on' : ''), { type: 'button', title: 'Read aloud on or off', onclick: (e) => { setVoice(!voiceOn()); e.currentTarget.classList.toggle('on', voiceOn()); } }, voiceOn() ? '🔊 Voice' : '🔈 Voice') : null,
       h('button.chip', { type: 'button', onclick: () => { logout('child'); nav.login(); } }, 'Log out')));
 
-  let cta;
-  if (st.resumable) cta = h('button.cta.cta-a', { type: 'button', onclick: nav.session }, h('span.cta-ic', '▶️'), h('span', h('b', 'Carry on with today'), h('br'), `Part ${st.progress.idx + 1} of ${st.progress.blocks.length}`));
-  else if (st.doneToday) cta = h('div.cta.cta-b', h('span.cta-ic', '🌙'), h('span', h('b', 'All done for today!'), h('br'), 'Come back tomorrow. Your bird is resting.'));
-  else if (st.sunday) cta = h('div.cta.cta-b', h('span.cta-ic', '🌞'), h('span', h('b', 'Sunday is a rest day'), h('br'), 'Free play and the monthly mock are below.'));
-  else if (st.late) cta = h('div.cta.cta-b', h('span.cta-ic', '😴'), h('span', h('b', `It is after ${app.settings.cutoff}`), h('br'), 'Sleep helps your brain keep what it learned. See you tomorrow!'));
-  else cta = h('button.cta.cta-a', { type: 'button', onclick: nav.session }, h('span.cta-ic', '🚀'), h('span', h('b', "Start today's session"), h('br'), '25 minutes: 2 games, 2 breaks, Olympiad questions'));
+  const cta = sessionHero(st, nav);
 
   const weekend = st.sunday || weekday(st.today) === 6;
   const petCard = h('div.card.petcard',
@@ -106,6 +101,45 @@ export function homeScreen(root, nav) {
     h('div.hello', h('div.bubble', greet(st))), cta, petCard, learn, mock, free,
     pend ? h('p.small.muted', `${pend} result batch${pend === 1 ? '' : 'es'} waiting to upload. `, h('button.link', { type: 'button', onclick: async () => { const s = await sync(); toast(s.ok ? 'Uploaded.' : 'Still offline.'); homeScreen(root, nav); } }, 'Try now')) : null,
     h('p.small.muted.center', 'These games are memory and attention practice. They are not an IQ test.')));
+}
+
+const DAYNAME = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+/** The next day a daily session can run (Sunday is a rest day). */
+function nextSessionDay(today) {
+  let d = addDays(today, 1);
+  if (weekday(d) === 0) d = addDays(d, 1);
+  return d === addDays(today, 1) ? 'tomorrow' : DAYNAME[weekday(d)];
+}
+function to12h(hm) {
+  const [H, M] = hm.split(':').map(Number);
+  return `${((H + 11) % 12) + 1}:${String(M).padStart(2, '0')} ${H < 12 ? 'am' : 'pm'}`;
+}
+
+/** The big "Today's session" panel at the top of the home screen. */
+function sessionHero(st, nav) {
+  const cut = to12h(app.settings.cutoff || '20:30');
+  const head = h('div.hero-head', "TODAY'S SESSION");
+  if (st.resumable) {
+    const left = Math.max(1, Math.round(remainingSec(st.progress) / 60));
+    return h('div.hero.hero-go', head,
+      h('button.hero-btn', { type: 'button', onclick: nav.session }, '▶  CARRY ON'),
+      h('div.hero-sub', `Part ${st.progress.idx + 1} of ${st.progress.blocks.length} · about ${left} minute${left === 1 ? '' : 's'} left`));
+  }
+  if (st.doneToday) {
+    return h('div.hero.hero-done', head, h('div.hero-big', '✅ Done for today!'),
+      h('div.hero-sub', `Next session: ${nextSessionDay(st.today)}, any time before ${cut}.`));
+  }
+  if (st.sunday) {
+    return h('div.hero.hero-off', head, h('div.hero-big', '🌞 Sunday is a rest day'),
+      h('div.hero-sub', `Next session: Monday, any time before ${cut}. Free play and Learn work today.`));
+  }
+  if (st.late) {
+    return h('div.hero.hero-off', head, h('div.hero-big', `😴 Sessions start before ${cut}`),
+      h('div.hero-sub', `It is now after ${cut}, so sleep comes next. Next session: ${nextSessionDay(st.today)}.`));
+  }
+  return h('div.hero.hero-go', head,
+    h('button.hero-btn.pulse', { type: 'button', onclick: nav.session }, '▶  START SESSION'),
+    h('div.hero-sub', `About ${Math.round(planSec(st.today) / 60)} minutes: 2 brain games, a movement break and Olympiad questions. A timer shows how long is left. Start before ${cut}.`));
 }
 
 function greet(st) {

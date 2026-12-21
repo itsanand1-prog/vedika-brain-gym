@@ -113,3 +113,15 @@ export function toast(msg, ms = 2200) {
   setTimeout(() => t.classList.add('show'), 10);
   setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 300); }, ms);
 }
+
+/** The Sheet stores "20:30" as a time value and dates as dates; turn them back into HH:MM and YYYY-MM-DD. */
+export function normaliseSettings(st) {
+  const m = String(st.cutoff || '').match(/(\d{1,2}):(\d{2})/);
+  st.cutoff = m ? `${m[1].padStart(2, '0')}:${m[2]}` : '20:30';
+  const pu = String(st.streakPausedUntil || '');
+  if (pu && !/^\d{4}-\d{2}-\d{2}$/.test(pu)) {
+    const d = new Date(pu);
+    st.streakPausedUntil = isNaN(d) ? '' : istParts(d).ymd;
+  }
+  return st;
+}

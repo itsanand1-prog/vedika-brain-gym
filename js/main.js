@@ -7,7 +7,7 @@ import { loginScreen, homeScreen, badgesScreen, shopScreen } from './screens.js'
 import { runDaily, runMock, freePlay, closeStale, todayStatus } from './session.js';
 import { loadBank } from './olympiad/engine.js';
 import { parentApp } from './parent.js';
-import { h, clear, toast } from './util.js';
+import { h, clear, toast, normaliseSettings } from './util.js';
 import { initHome, setHomeMode } from './homebtn.js';
 import { learnHome, puzzlesScreen } from './learn/learn.js';
 
@@ -18,7 +18,7 @@ function adopt(r) {
   const local = queue().state;
   const server = r.state && r.state.meta ? r.state : null;
   app.state = normalise(local && (!server || local.meta.updatedAt > (server.meta.updatedAt || 0)) ? local : server || {});
-  if (r.settings) app.settings = Object.assign(app.settings, r.settings);
+  if (r.settings) app.settings = normaliseSettings(Object.assign(app.settings, r.settings));
   if (r.profile) app.profile = r.profile;
 }
 
@@ -62,3 +62,4 @@ async function boot() {
 window.addEventListener('online', () => sync());
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js').catch(() => {});
 boot();
+

@@ -241,3 +241,25 @@ h2, h3, p { margin: 0 0 8px; }
 .steps { margin: 0; padding-left: 22px; } .steps li { margin: 3px 0; }
 .exans { margin: 0; }
 .learncard { border-left: 12px solid var(--teal); }
+
+/* Today's session panel (home) */
+.hero { border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); border-radius: 24px; padding: 16px; margin: 8px 0 16px; text-align: center; }
+.hero-go { background: var(--sun); } .hero-done { background: #c9ecc9; } .hero-off { background: #bfe6e2; }
+.hero-head { font-weight: 800; letter-spacing: .08em; font-size: .9rem; opacity: .8; }
+.hero-btn { display: block; width: 100%; margin: 10px 0; padding: 22px 12px; font-size: 2rem; font-weight: 800; color: #fff; background: var(--orange); border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 6px 0 var(--ink); cursor: pointer; }
+.hero-btn:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
+.hero-big { font-size: 1.6rem; font-weight: 800; margin: 10px 0 6px; }
+.hero-sub { font-size: 1rem; }
+@keyframes heroPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+.pulse { animation: heroPulse 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }
+
+/* Session countdown bar */
+.sbar { position: sticky; top: 46px; z-index: 30; background: #fffdf6; border: 3px solid var(--ink); border-radius: 16px; padding: 8px 12px; margin: 0 0 10px 0; box-shadow: 0 4px 0 var(--ink); }
+.sbar-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sbar-ic { font-size: 1.5rem; }
+.sbar-clock { font-size: 1.6rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.sbar-part { font-weight: 700; opacity: .8; }
+.sbar-track { height: 10px; border: 2px solid var(--ink); border-radius: 999px; margin-top: 6px; background: #fff; overflow: hidden; }
+.sbar-fill { height: 100%; width: 0; background: var(--green); transition: width .9s linear; }
+.sbar.done { background: #c9ecc9; }

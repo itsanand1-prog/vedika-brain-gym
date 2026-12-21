@@ -1,7 +1,7 @@
 // Service worker: network first, cached copy when offline, so edited files go
 // live at once and a session can still start on a weak connection.
 // Requests to the data service (script.google.com) are never cached.
-const CACHE = 'vbg-v3';
+const CACHE = 'vbg-v4';
 const SHELL = [
   './', 'index.html', 'css/style.css', 'manifest.webmanifest', 'icons/icon.svg',
   'fonts/baloo2-latin.woff2', 'js/pow.js',
