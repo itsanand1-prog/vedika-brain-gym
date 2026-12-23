@@ -330,3 +330,39 @@ h2, h3, p { margin: 0 0 8px; }
 .op-word { font-size: 2.2rem; font-weight: 800; text-align: center; min-height: 1.4em; }
 .op-word.ok { color: var(--green); } .op-word.bad { color: var(--orange); }
 .op-btn { font-size: 2.2rem; min-width: 110px; }
+
+/* ---- Phase C (23 Dec 2026): Take-away, Sudoku, Step and Link, Spot the gap, Freeze pose, Sunday card ---- */
+.tk-board { display: grid; gap: 10px; margin: 8px auto; max-width: 560px; }
+.tk-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; min-height: 44px; }
+.tk-lab { min-width: 52px; font-weight: 800; font-size: .9rem; }
+.tk-stone { width: 38px; height: 38px; border-radius: 50%; border: 3px solid var(--ink); background: #8d8a80; box-shadow: 0 3px 0 var(--ink); padding: 0; }
+.tk-stone.pick { background: var(--orange); }
+.tk-stone:disabled { opacity: .85; }
+.sd-grid { display: grid; width: min(360px, 90vw); margin: 8px auto; border: 3px solid var(--ink); background: var(--ink); gap: 1px; }
+.sd-cell { aspect-ratio: 1; border: 0; background: #fff; font-size: 1.5rem; font-weight: 800; color: var(--blue); padding: 0; border-radius: 0; }
+.sd-cell.fixed { color: var(--ink); background: #f1ecdf; }
+.sd-cell.sel { background: #ffe08a; }
+.sd-cell.clash { color: var(--orange); background: #ffd2d2; }
+.sd-cell.sd-rb { box-shadow: 3px 0 0 var(--ink); }
+.sd-cell.sd-bb { box-shadow: 0 3px 0 var(--ink); }
+.sd-cell.sd-rb.sd-bb { box-shadow: 3px 0 0 var(--ink), 0 3px 0 var(--ink), 3px 3px 0 var(--ink); }
+.sd-pad { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.sd-pad .key { width: 54px; height: 54px; }
+.so-list { min-height: 1.5em; display: grid; gap: 4px; max-width: 520px; margin: 6px auto; padding-left: 1.6em; }
+.so-list li { background: #fff; border: 2px solid var(--ink); border-radius: 10px; padding: 4px 10px; font-weight: 700; }
+.so-list li.right { background: #d6f2d3; } .so-list li.wrong { background: #ffd2d2; }
+.so-pool { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.so-step { font-size: .98rem; }
+.wt-row { display: flex; gap: 14px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.wt-given { font-size: 1.5rem; font-weight: 800; background: var(--sun); border: 3px solid var(--ink); border-radius: 14px; padding: 8px 16px; }
+.wt-col { display: grid; gap: 6px; }
+.wt-opt.sel { background: var(--sun); }
+.gap-cell { font-size: 2rem; }
+.move-fig.dancing { min-height: 120px; animation: wiggle .5s ease-in-out infinite alternate; }
+.move-fig.dancing::before { content: '🎵'; font-size: 3rem; }
+@keyframes wiggle { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+@media (prefers-reduced-motion: reduce) { .move-fig.dancing { animation: none; } }
+.family { margin-top: 8px; background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 6px 12px; }
+.slcard { margin: 8px 0; }
+.bl-code { margin-left: 12px; letter-spacing: .12em; background: #f1ecdf; border-radius: 6px; padding: 0 6px; }
+.sd-cell { min-height: 44px; }

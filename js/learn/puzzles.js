@@ -32,3 +32,14 @@ export const GRIDS = [
   { id: 'g10', level: 7, seed: 1010 },
 ].map((g, i) => ({ ...g, title: `Detective grid ${i + 1}` }));
 export const gridUnlockAt = (i) => 2 * i + 2;
+
+/** Number and strategy challenges: fixed Mini Sudokus and Stone Take-away games
+ * against a careful bird. Challenge c unlocks after 4c + 3 completed sessions. */
+export const SPECIALS = [
+  { id: 's01', kind: 'sudoku', level: 2, seed: 11 }, { id: 't01', kind: 'takeaway', level: 3, seed: 21 },
+  { id: 's02', kind: 'sudoku', level: 3, seed: 12 }, { id: 't02', kind: 'takeaway', level: 4, seed: 22 },
+  { id: 's03', kind: 'sudoku', level: 4, seed: 13 }, { id: 's04', kind: 'sudoku', level: 5, seed: 14 },
+  { id: 't03', kind: 'takeaway', level: 5, seed: 23 }, { id: 's05', kind: 'sudoku', level: 5, seed: 15 },
+  { id: 't04', kind: 'takeaway', level: 6, seed: 24 }, { id: 's06', kind: 'sudoku', level: 6, seed: 16 },
+].map((c) => ({ ...c, title: c.kind === 'sudoku' ? `Sudoku ${c.id.slice(1) * 1}` : `Beat the bird ${c.id.slice(1) * 1}` }));
+export const specialUnlockAt = (i) => 4 * i + 3;

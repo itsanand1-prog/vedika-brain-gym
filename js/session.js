@@ -7,7 +7,7 @@ import { enqueue, sync } from './api.js';
 import { GAME, ROTATION, THINKING, SECOND_POOL, startLevelFor, recordLevel } from './games/index.js';
 import { runBlock } from './games/engine.js';
 import { spanTrial } from './games/numberecho.js';
-import { balloonBreathing, moveLikeMe } from './breaks.js';
+import { balloonBreathing, moveLikeMe, freezePose } from './breaks.js';
 import { pickNew, dueMistakes, buildMock } from './olympiad/engine.js';
 import { practice, timedTest } from './olympiad/quiz.js';
 import { addStars, completeSessionDay, checkBadges, allPraise, count } from './rewards.js';
@@ -64,7 +64,7 @@ function altGame(first) {
 }
 
 const BLOCK_LABEL = (b) => ({
-  hello: 'Hello and Balloon Breathing', check: 'Monthly memory check', move: 'Move Like Me', 'oly-new': 'Olympiad: new questions',
+  hello: 'Hello and Balloon Breathing', check: 'Monthly memory check', move: 'Movement break', 'oly-new': 'Olympiad: new questions',
   minitest: 'Saturday mini-test', 'oly-review': 'Olympiad: mistake box', wrap: 'Stars and your bird',
 }[b] || (b.startsWith('game:') ? GAME[b.slice(5)].name : b.startsWith('pick:') ? 'Your choice of game' : b));
 
@@ -148,7 +148,7 @@ export async function runDaily(root, onExit) {
       if (res.stars) { p.stars += res.stars; addStars(res.stars); }
       if (res.solved) count(g.id + 'Solved', res.solved);
       if (THINKING.includes(g.id)) app.state.rotation.think = (app.state.rotation.think || 0) + 1;
-    } else if (b === 'move') await moveLikeMe(stage, 60);
+    } else if (b === 'move') await ((app.state.rotation.next % 2) ? freezePose(stage, 60) : moveLikeMe(stage, 60));
     else if (b === 'oly-new') {
       const items = pickNew(C.OLY_NEW_MAX);
       let i = 0;

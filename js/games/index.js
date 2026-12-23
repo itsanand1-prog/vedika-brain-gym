@@ -10,8 +10,11 @@ import clocklab from './clocklab.js';
 import logicgrid from './logicgrid.js';
 import beaverlab from './beaverlab.js';
 import pairs from './pairs.js';
+import takeaway from './takeaway.js';
+import sudoku from './sudoku.js';
+import steplink from './steplink.js';
 
-export const GAMES = [skysteps, numberecho, whichsecond, starcatcher, quickspot, switchtrail, stopgo, clocklab, pairs, logicgrid, beaverlab];
+export const GAMES = [skysteps, numberecho, whichsecond, starcatcher, quickspot, switchtrail, stopgo, clocklab, pairs, logicgrid, beaverlab, sudoku, takeaway, steplink];
 // Thinking puzzles: take the second game slot on thinking days.
 export const THINKING = ['logicgrid', 'beaverlab'];
 // Games offered as the second choice on choice days, in turn.

@@ -131,6 +131,18 @@ function to12h(hm) {
   return `${((H + 11) % 12) + 1}:${String(M).padStart(2, '0')} ${H < 12 ? 'am' : 'pm'}`;
 }
 
+// Sunday suggestions for a card or board game with the family (not tracked).
+const FAMILY_GAMES = [
+  ['Uno', 'Switching colours and numbers, and waiting for your turn.'],
+  ['Memory (Pairs) with real cards', 'Remembering where each card is.'],
+  ['Go Fish', 'Keeping track of who asked for which card.'],
+  ['Rummy', 'Holding sets in mind and planning your hand.'],
+  ['Checkers or chess', 'Thinking a few moves ahead.'],
+  ['Carrom', 'Careful aim and a steady hand.'],
+  ['Jenga', 'Slow, careful moves and patience.'],
+  ['Twenty questions', 'Keeping clues in mind and ruling things out.'],
+];
+
 /** The big "Today's session" panel at the top of the home screen. */
 function sessionHero(st, nav) {
   const cut = to12h(app.settings.cutoff || '20:30');
@@ -146,8 +158,10 @@ function sessionHero(st, nav) {
       h('div.hero-sub', `Next session: ${nextSessionDay(st.today)}, any time before ${cut}.`));
   }
   if (st.sunday) {
+    const fg = FAMILY_GAMES[Math.floor(Date.parse(st.today) / (7 * 86400000)) % FAMILY_GAMES.length];
     return h('div.hero.hero-off', head, h('div.hero-big', '🌞 Sunday is a rest day'),
-      h('div.hero-sub', `Next session: Monday, any time before ${cut}. Free play and Learn work today.`));
+      h('div.hero-sub', `Next session: Monday, any time before ${cut}. Free play and Learn work today.`),
+      h('div.family', h('b', `👪 Family game idea: ${fg[0]}`), h('span.small', ` ${fg[1]}`)));
   }
   if (st.late) {
     return h('div.hero.hero-off', head, h('div.hero-big', `😴 Sessions start before ${cut}`),

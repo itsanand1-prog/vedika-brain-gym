@@ -5,7 +5,9 @@ import { h, clear, uid, todayIST, R, toast, rng as seeded } from '../util.js';
 import { app, touch } from '../state.js';
 import { enqueue, sync } from '../api.js';
 import { CHAPTERS, chapterById } from './chapters.js';
-import { PUZZLES, unlockAt, GRIDS, gridUnlockAt } from './puzzles.js';
+import { PUZZLES, unlockAt, GRIDS, gridUnlockAt, SPECIALS, specialUnlockAt } from './puzzles.js';
+import { makeSudoku, playSudoku } from '../games/sudoku.js';
+import { playTakeaway } from '../games/takeaway.js';
 import { generate } from '../games/logicgrid-core.js';
 import { playPuzzle } from '../games/logicgrid.js';
 import { pickTopics, loadBank } from '../olympiad/engine.js';
@@ -46,6 +48,8 @@ export function learnHome(root, nav, paper = 'IMO') {
   root.append(h('div.screen-in',
     h('div.topbar', h('h2.title', '📖 Learn'), h('button.btn.btn-sm.btn-sun', { type: 'button', onclick: () => puzzlesScreen(root, nav) }, '🗝️ Treasure puzzles')),
     h('p.small', 'Read a chapter, try the worked examples, then practise 5 questions. Score 4 or 5 to unlock the gold challenge.'),
+    nav && nav.free ? h('div.card.slcard', h('b', '🔗 Step and Link'), h('p.small', 'Put the steps of a job in order, and find words that belong together. Good practice for analogy and classification questions.'),
+      h('button.btn.btn-sm.btn-teal', { type: 'button', onclick: () => nav.free('steplink') }, 'Play Step and Link')) : null,
     tabs, body));
 }
 
@@ -144,7 +148,40 @@ export function puzzlesScreen(root, nav) {
       return h('button.chtile' + (st.solved ? '.gold' : '') + (open ? '' : '.locked'), { type: 'button', disabled: !open, onclick: () => gridScreen(root, nav, i) },
         h('span.gicon', open ? (st.solved ? '💎' : '🧩') : '🔒'), h('span', open ? g.title : `Grid ${i + 1}`),
         h('span.small', open ? (st.solved ? 'Solved' : 'Open') : `after ${gridUnlockAt(i)} sessions`));
+    })),
+    h('h3.title', '🔢 Sudoku and strategy'),
+    h('p.small', 'Mini Sudokus and games against a careful bird. One unlocks after every 4 sessions. Solve or win with no hints for 5 stars.'),
+    h('div.chgrid', SPECIALS.map((c, i) => {
+      const open = done >= specialUnlockAt(i);
+      const st = L.pz[c.id] || {};
+      return h('button.chtile' + (st.solved ? '.gold' : '') + (open ? '' : '.locked'), { type: 'button', disabled: !open, onclick: () => specialScreen(root, nav, i) },
+        h('span.gicon', open ? (st.solved ? '💎' : c.kind === 'sudoku' ? '🔢' : '🪨') : '🔒'), h('span', open ? c.title : `Challenge ${i + 1}`),
+        h('span.small', open ? (st.solved ? 'Solved' : 'Open') : `after ${specialUnlockAt(i)} sessions`));
     }))));
+}
+
+async function specialScreen(root, nav, i) {
+  setHomeMode('nav');
+  const c = SPECIALS[i];
+  const L = store();
+  const st = L.pz[c.id] = L.pz[c.id] || { tries: 0 };
+  clear(root);
+  const area = h('div.card.lgcard');
+  root.append(h('div.screen-in',
+    h('div.topbar', h('h2.title', `${c.kind === 'sudoku' ? '🔢' : '🪨'} ${c.title}`), h('button.btn.btn-sm', { type: 'button', onclick: () => { stop(); puzzlesScreen(root, nav); } }, '◀ Puzzles')), area));
+  const r = c.kind === 'sudoku' ? await playSudoku(makeSudoku(c.level, seeded(c.seed)), area) : await playTakeaway(c.level, area, seeded(c.seed + st.tries * 101));
+  st.tries += 1;
+  if (r.solved && !st.solved) {
+    st.solved = todayIST();
+    if (r.correct) addStars(5);
+  }
+  touch(); checkBadges(); enqueue(null, app.state); sync();
+  if (c.kind === 'takeaway' && root.contains(area)) {
+    const back = h('button.btn.btn-primary', { type: 'button', onclick: () => puzzlesScreen(root, nav) }, r.solved ? 'Back to puzzles' : 'Try again later');
+    area.appendChild(back);
+    return;
+  }
+  if (root.contains(area)) puzzlesScreen(root, nav);
 }
 
 async function gridScreen(root, nav, i) {

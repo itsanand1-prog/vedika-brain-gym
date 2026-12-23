@@ -152,7 +152,7 @@ export function genPixels(level, r) {
     if (key !== JSON.stringify(g) && !decoys.some((e) => JSON.stringify(e) === key)) decoys.push(d);
   }
   const codes = g.map(rowCode);
-  const fig = `<div class="bl-codes">${codes.map((c, i) => `<div><b>Row ${i + 1}</b> ${esc(c)}</div>`).join('')}</div>`;
+  const fig = `<div class="bl-codes">${codes.map((c, i) => `<div><b>Row ${i + 1}</b><span class="bl-code">${esc(c)}</span></div>`).join('')}</div>`;
   const all = r.shuffle([g, ...decoys]);
   return { kind: 'pixels', title: 'Picture code', fig, svgOpts: true, opts: all.map(pixSVG), ans: all.indexOf(g),
     q: 'Each row of a picture is written as a code. The first number says the first square: 0 is white, 1 is blue. After the colon, the numbers say how many squares in a row have the same colour, taking turns. Which picture do the codes make?',

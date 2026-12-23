@@ -19,14 +19,43 @@ const LEVELS = [null,
   { g: (r) => R.pick(LEVELS.slice(4, 10)).g(r), ms: 14000, label: 'Mixed, faster' },
 ];
 
+// "Which way is it facing?": left and right for an animal, then for a child
+// who faces you (their right hand is on your left).
+function fishSVG(dir) {
+  const flip = dir === 'left' ? '' : ' transform="translate(160 0) scale(-1 1)"';
+  return `<svg viewBox="0 0 160 100" width="200" height="125" class="facing-fig"><g${flip}><ellipse cx="70" cy="50" rx="46" ry="26" fill="#ffb703" stroke="#1b2440" stroke-width="4"/><polygon points="112,50 146,24 146,76" fill="#f0562b" stroke="#1b2440" stroke-width="4"/><circle cx="46" cy="42" r="6" fill="#1b2440"/></g></svg>`;
+}
+function kidSVG(raised) {
+  // the child faces you, so their right arm is drawn on the viewer's left
+  const up = raised === 'right' ? 'L' : 'R';
+  const arm = (side) => {
+    const x = side === 'L' ? 42 : 78;
+    return side === up ? `<line x1="60" y1="56" x2="${side === 'L' ? 30 : 90}" y2="16" stroke="#0c8f8f" stroke-width="6" stroke-linecap="round"/>`
+      : `<line x1="60" y1="56" x2="${x - (side === 'L' ? 12 : -12)}" y2="92" stroke="#0c8f8f" stroke-width="6" stroke-linecap="round"/>`;
+  };
+  return `<svg viewBox="0 0 120 170" width="140" height="200" class="facing-fig"><circle cx="60" cy="30" r="16" fill="#ffd9a8" stroke="#1b2440" stroke-width="4"/><circle cx="54" cy="28" r="2.5" fill="#1b2440"/><circle cx="66" cy="28" r="2.5" fill="#1b2440"/><path d="M53 37 q7 6 14 0" stroke="#1b2440" stroke-width="2.5" fill="none"/><line x1="60" y1="46" x2="60" y2="110" stroke="#1b2440" stroke-width="6" stroke-linecap="round"/>${arm('L')}${arm('R')}<line x1="60" y1="110" x2="44" y2="160" stroke="#3657c9" stroke-width="6" stroke-linecap="round"/><line x1="60" y1="110" x2="76" y2="160" stroke="#3657c9" stroke-width="6" stroke-linecap="round"/></svg>`;
+}
+export function genFacing(r, level) {
+  if (level < 5 || r() < 0.4) {
+    const dir = r.pick(['left', 'right']);
+    return { q: 'Which way is the fish swimming?', fig: fishSVG(dir), opts: ['⬅️ Left', 'Right ➡️'], ans: dir === 'left' ? 0 : 1,
+      exp: `Its head points to the ${dir}, so it swims to the ${dir}.` };
+  }
+  const raised = r.pick(['left', 'right']);
+  return { q: 'This child is facing you. Which hand has the child raised?', fig: kidSVG(raised), opts: ['The child\'s LEFT hand', 'The child\'s RIGHT hand'], ans: raised === 'left' ? 0 : 1,
+    exp: `When someone faces you, their right hand is on your left. The child raised their ${raised} hand.` };
+}
+
+let trialNo = 0;
 export default {
   id: 'clocklab', name: 'Clock and Mirror Lab', icon: '🕰️', skill: 'Relating symbols and space (clocks, mirrors)',
   maxLevel: LEVELS.length - 1,
-  intro: 'Read the clocks, find mirror and water images, and spot hidden shapes.',
+  intro: 'Read the clocks, find mirror and water images, spot hidden shapes, and tell left from right.',
   describe: (lv) => LEVELS[lv].label,
   async trial(level, area) {
     const L = LEVELS[level];
-    const item = L.g(rng(newSeed()));
+    trialNo++;
+    const item = level >= 2 && trialNo % 4 === 0 ? genFacing(rng(newSeed()), level) : L.g(rng(newSeed()));
     const tbar = h('i');
     const opts = h('div.opt-grid' + (item.svgOpts ? '.svg' : ''), item.opts.map((o, i) =>
       h('button.opt.opt-fig', { type: 'button', 'data-v': i, html: item.svgOpts ? o : undefined }, item.svgOpts ? null : o)));
