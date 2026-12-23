@@ -1,11 +1,13 @@
 // Learn: chapters with explanations, worked examples and practice, a gold
 // challenge that unlocks after a good practice score, and treasure puzzles
 // that unlock as sessions are completed.
-import { h, clear, uid, todayIST, R, toast } from '../util.js';
+import { h, clear, uid, todayIST, R, toast, rng as seeded } from '../util.js';
 import { app, touch } from '../state.js';
 import { enqueue, sync } from '../api.js';
 import { CHAPTERS, chapterById } from './chapters.js';
-import { PUZZLES, unlockAt } from './puzzles.js';
+import { PUZZLES, unlockAt, GRIDS, gridUnlockAt } from './puzzles.js';
+import { generate } from '../games/logicgrid-core.js';
+import { playPuzzle } from '../games/logicgrid.js';
 import { pickTopics, loadBank } from '../olympiad/engine.js';
 import { practice } from '../olympiad/quiz.js';
 import { say, stop } from '../speech.js';
@@ -133,7 +135,36 @@ export function puzzlesScreen(root, nav) {
       return h('button.chtile' + (st.solved ? '.gold' : '') + (open ? '' : '.locked'), { type: 'button', disabled: !open, onclick: () => puzzleScreen(root, nav, i) },
         h('span.gicon', open ? (st.solved ? '💎' : '🗝️') : '🔒'), h('span', open ? p.title : `Puzzle ${i + 1}`),
         h('span.small', open ? (st.solved ? 'Solved' : 'Open') : `after ${unlockAt(i)} session${unlockAt(i) === 1 ? '' : 's'}`));
+    })),
+    h('h3.title', '🧩 Detective grids'),
+    h('p.small', 'Logic grid puzzles. One unlocks after every 2 sessions. Solve it with no hints for 5 stars.'),
+    h('div.chgrid', GRIDS.map((g, i) => {
+      const open = done >= gridUnlockAt(i);
+      const st = L.pz[g.id] || {};
+      return h('button.chtile' + (st.solved ? '.gold' : '') + (open ? '' : '.locked'), { type: 'button', disabled: !open, onclick: () => gridScreen(root, nav, i) },
+        h('span.gicon', open ? (st.solved ? '💎' : '🧩') : '🔒'), h('span', open ? g.title : `Grid ${i + 1}`),
+        h('span.small', open ? (st.solved ? 'Solved' : 'Open') : `after ${gridUnlockAt(i)} sessions`));
     }))));
+}
+
+async function gridScreen(root, nav, i) {
+  setHomeMode('nav');
+  const g = GRIDS[i];
+  const L = store();
+  const st = L.pz[g.id] = L.pz[g.id] || { tries: 0 };
+  clear(root);
+  const area = h('div.card.lgcard');
+  root.append(h('div.screen-in',
+    h('div.topbar', h('h2.title', `🧩 ${g.title}`), h('button.btn.btn-sm', { type: 'button', onclick: () => { stop(); puzzlesScreen(root, nav); } }, '◀ Puzzles')), area));
+  const pz = generate(g.level, seeded(g.seed));
+  const r = await playPuzzle(pz, area);
+  st.tries += 1;
+  if (r.solved && !st.solved) {
+    st.solved = todayIST();
+    if (r.correct && st.tries === 1) addStars(5);
+  }
+  touch(); checkBadges(); enqueue(null, app.state); sync();
+  if (root.contains(area)) puzzlesScreen(root, nav);
 }
 
 function puzzleScreen(root, nav, i) {

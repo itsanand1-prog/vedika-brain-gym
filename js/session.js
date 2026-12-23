@@ -4,7 +4,7 @@
 import { h, clear, uid, todayIST, istParts, weekday, daysBetween, isoNow, sleep } from './util.js';
 import { app, touch } from './state.js';
 import { enqueue, sync } from './api.js';
-import { GAME, ROTATION, startLevelFor, recordLevel } from './games/index.js';
+import { GAME, ROTATION, THINKING, startLevelFor, recordLevel } from './games/index.js';
 import { runBlock } from './games/engine.js';
 import { spanTrial } from './games/numberecho.js';
 import { balloonBreathing, moveLikeMe } from './breaks.js';
@@ -49,17 +49,23 @@ function plan(today) {
   const needCheck = !lastCheck || daysBetween(lastCheck, today) >= 28;
   const blocks = ['hello'];
   if (needCheck) blocks.push('check');
-  blocks.push('game:' + pair[0], 'game:' + pair[1], 'move', sat ? 'minitest' : 'oly-new', 'oly-review', 'wrap');
+  // Second slot: a thinking puzzle on Wednesday and Friday; on other days a choice of two games.
+  const wd = weekday(today);
+  const second = THINKING_DAYS.includes(wd)
+    ? 'game:' + THINKING[(app.state.rotation.think || 0) % THINKING.length]
+    : 'pick:' + pair[1] + '|' + ROTATION[(app.state.rotation.next + 1) % ROTATION.length][1];
+  blocks.push('game:' + pair[0], second, 'move', sat ? 'minitest' : 'oly-new', 'oly-review', 'wrap');
   return blocks;
 }
+export const THINKING_DAYS = [3, 5]; // Wednesday, Friday
 
 const BLOCK_LABEL = (b) => ({
   hello: 'Hello and Balloon Breathing', check: 'Monthly memory check', move: 'Move Like Me', 'oly-new': 'Olympiad: new questions',
   minitest: 'Saturday mini-test', 'oly-review': 'Olympiad: mistake box', wrap: 'Stars and your bird',
-}[b] || (b.startsWith('game:') ? GAME[b.slice(5)].name : b));
+}[b] || (b.startsWith('game:') ? GAME[b.slice(5)].name : b.startsWith('pick:') ? 'Your choice of game' : b));
 
 /** Planned seconds per part, used for the on-screen countdown. */
-const BLOCK_SEC = (b) => ({ hello: 90, check: 150, move: 60, 'oly-new': C.OLY_NEW_SEC, minitest: C.MINITEST_SEC, 'oly-review': C.OLY_REVIEW_SEC, wrap: 45 }[b] || (b.startsWith('game:') ? C.GAME_BLOCK_SEC + 30 : 60));
+const BLOCK_SEC = (b) => ({ hello: 90, check: 150, move: 60, 'oly-new': C.OLY_NEW_SEC, minitest: C.MINITEST_SEC, 'oly-review': C.OLY_REVIEW_SEC, wrap: 45 }[b] || (b.startsWith('game:') || b.startsWith('pick:') ? C.GAME_BLOCK_SEC + 30 : 60));
 export const planSec = (today) => plan(today).reduce((t, b) => t + BLOCK_SEC(b), 0);
 export const remainingSec = (p, from = p.idx) => p.blocks.slice(from).reduce((t, b) => t + BLOCK_SEC(b), 0);
 const mmss = (sec) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
@@ -110,7 +116,13 @@ export async function runDaily(root, onExit) {
 
   while (p.idx < p.blocks.length && !stopped) {
     drawSteps();
-    const b = p.blocks[p.idx];
+    let b = p.blocks[p.idx];
+    if (b.startsWith('pick:')) {
+      const chosen = await chooseGame(stage, b.slice(5).split('|'));
+      b = p.blocks[p.idx] = 'game:' + chosen;
+      saveProgress(p);
+      drawSteps();
+    }
     const t0 = performance.now();
     blockStart = t0;
     tick();
@@ -128,7 +140,10 @@ export async function runDaily(root, onExit) {
       rows.blocks.push({ blockId: uid('k'), sessionId: ctx.sessionId, date: ctx.date, mode: 'train', ...res });
       if (res.maxLevel > prevBest && prevBest) p.events.push({ type: 'levelUp', game: g.name, lv: res.maxLevel });
       if ((g.id === 'skysteps' || g.id === 'numberecho') && res.maxLevel >= 4) p.events.push({ type: 'heldSteps', n: [0, 3, 4, 5, 6, 4, 7, 5, 8, 6, 9, 7, 8, 9][res.maxLevel] });
-      if (res.accuracy < 0.7 && res.trials >= 4) p.events.push({ type: 'steady', game: g.name });
+      if (res.accuracy < 0.7 && res.trials >= 4 && !THINKING.includes(g.id)) p.events.push({ type: 'steady', game: g.name });
+      if (res.stars) { p.stars += res.stars; addStars(res.stars); }
+      if (res.solved) count(g.id + 'Solved', res.solved);
+      if (THINKING.includes(g.id)) app.state.rotation.think = (app.state.rotation.think || 0) + 1;
     } else if (b === 'move') await moveLikeMe(stage, 60);
     else if (b === 'oly-new') {
       const items = pickNew(C.OLY_NEW_MAX);
@@ -174,6 +189,15 @@ export async function runDaily(root, onExit) {
   }
   clearInterval(timer);
   if (!stopped) onExit();
+}
+
+/** Let the child pick the second game of the day. */
+async function chooseGame(stage, ids) {
+  clear(stage);
+  const tiles = ids.filter((id) => GAME[id]).map((id) => h('button.gametile.choice', { type: 'button', 'data-v': id }, h('span.gicon', GAME[id].icon), h('b', GAME[id].name), h('span.small', GAME[id].skill)));
+  stage.append(h('div.card', h('h2.title', 'You choose!'), h('p.lead', 'Which game would you like to play next?'), h('div.gamegrid.choicegrid', tiles)));
+  say('You choose! Which game would you like to play next?');
+  return new Promise((res) => tiles.forEach((t) => t.addEventListener('click', () => res(t.dataset.v), { once: true })));
 }
 
 async function intro(stage, title, text, skill) {
@@ -278,6 +302,8 @@ export async function freePlay(root, gameId, onExit) {
   await intro(root, g.icon + ' ' + g.name, g.intro, g.skill);
   const res = await runBlock(g, root, { startLevel: startLevelFor(app.state, g.id), durationSec: 180 });
   recordLevel(app.state, g.id, res);
+  if (res.stars) addStars(res.stars);
+  if (res.solved) count(g.id + 'Solved', res.solved);
   enqueue({ blocks: [{ blockId: uid('k'), sessionId: ctx.sessionId, date: ctx.date, mode: 'free', ...res }] }, touch());
   checkBadges();
   sync();

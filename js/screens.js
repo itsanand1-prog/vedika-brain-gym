@@ -92,15 +92,31 @@ export function homeScreen(root, nav) {
 
   const learn = h('div.card.learncard', h('b', 'Learn and prizes'), h('p.small', 'Chapters that explain each IMO and NSO topic, with worked examples and practice. Treasure puzzles unlock as you complete sessions.'),
     h('div.row-btns', h('button.btn.btn-primary', { type: 'button', onclick: nav.learn }, '📖 Learn chapters'), h('button.btn.btn-sun', { type: 'button', onclick: nav.puzzles }, '🗝️ Treasure puzzles')));
+  const records = recordsCard();
   const free = h('div.card', h('b', 'Free play'), h('p.small', 'Extra practice of any game. It does not change your streak.'),
     h('div.gamegrid', GAMES.map((g) => h('button.gametile', { type: 'button', onclick: () => nav.free(g.id) }, h('span.gicon', g.icon), h('span', g.name), h('span.small', 'Level ' + (app.state.levels[g.id]?.best || 1))))));
   const mock = weekend ? h('div.card', h('b', 'Weekend mock test (once a month)'), h('p.small', '35 questions in 60 minutes, like the real paper.'),
     h('div.row-btns', h('button.btn.btn-teal', { type: 'button', onclick: () => nav.mock('IMO') }, 'IMO mock'), h('button.btn.btn-teal', { type: 'button', onclick: () => nav.mock('NSO') }, 'NSO mock'))) : null;
 
   root.append(h('div.screen-in', top, DEMO ? demoBanner() : null,
-    h('div.hello', h('div.bubble', greet(st))), cta, petCard, learn, mock, free,
+    h('div.hello', h('div.bubble', greet(st))), cta, petCard, records, learn, mock, free,
     pend ? h('p.small.muted', `${pend} result batch${pend === 1 ? '' : 'es'} waiting to upload. `, h('button.link', { type: 'button', onclick: async () => { const s = await sync(); toast(s.ok ? 'Uploaded.' : 'Still offline.'); homeScreen(root, nav); } }, 'Try now')) : null,
     h('p.small.muted.center', 'These games are memory and attention practice. They are not an IQ test.')));
+}
+
+/** Personal bests only: no ranks, no comparisons with anyone else. */
+function recordsCard() {
+  const lv = app.state.levels;
+  const played = GAMES.filter((g) => lv[g.id]);
+  if (!played.length) return null;
+  const span = [0, 3, 4, 5, 6, 4, 7, 5, 8, 6, 9, 7, 8, 9];
+  const extra = (g) => {
+    if (g.id === 'skysteps' || g.id === 'numberecho') return ` · held ${span[lv[g.id].best] || 3} steps`;
+    const n = app.state.rewards.counters[g.id + 'Solved'];
+    return n ? ` · ${n} solved` : '';
+  };
+  return h('div.card.records', h('b', '🏆 My records'), h('p.small', 'Your best level in each game. Beat your own record!'),
+    h('div.reclist', played.map((g) => h('div.recrow', h('span.gicon', g.icon), h('span', g.name), h('span.recval', `Level ${lv[g.id].best} of ${g.maxLevel}${extra(g)}`)))));
 }
 
 const DAYNAME = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];

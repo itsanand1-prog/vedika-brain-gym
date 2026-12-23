@@ -21,3 +21,14 @@ export const PUZZLES = [
 
 /** Puzzle i (0-based) unlocks after 2i + 1 completed sessions. */
 export const unlockAt = (i) => 2 * i + 1;
+
+/** Detective grids: logic-grid treasure puzzles (fixed seeds, so each one is the
+ * same puzzle every time). Grid g unlocks after 2g + 2 completed sessions, in
+ * between the puzzles above. */
+export const GRIDS = [
+  { id: 'g01', level: 2, seed: 101 }, { id: 'g02', level: 3, seed: 202 }, { id: 'g03', level: 4, seed: 303 },
+  { id: 'g04', level: 4, seed: 404 }, { id: 'g05', level: 5, seed: 505 }, { id: 'g06', level: 5, seed: 606 },
+  { id: 'g07', level: 6, seed: 707 }, { id: 'g08', level: 6, seed: 808 }, { id: 'g09', level: 7, seed: 909 },
+  { id: 'g10', level: 7, seed: 1010 },
+].map((g, i) => ({ ...g, title: `Detective grid ${i + 1}` }));
+export const gridUnlockAt = (i) => 2 * i + 2;

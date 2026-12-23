@@ -7,8 +7,11 @@ import quickspot from './quickspot.js';
 import switchtrail from './switchtrail.js';
 import stopgo from './stopgo.js';
 import clocklab from './clocklab.js';
+import logicgrid from './logicgrid.js';
 
-export const GAMES = [skysteps, numberecho, whichsecond, starcatcher, quickspot, switchtrail, stopgo, clocklab];
+export const GAMES = [skysteps, numberecho, whichsecond, starcatcher, quickspot, switchtrail, stopgo, clocklab, logicgrid];
+// Thinking puzzles: take the second game slot on thinking days.
+export const THINKING = ['logicgrid'];
 export const GAME = Object.fromEntries(GAMES.map((g) => [g.id, g]));
 
 // day 1 Sky Steps + Quick Spot; day 2 Number Echo + Switch Trail;
@@ -22,7 +25,9 @@ export const ROTATION = [
 
 export function startLevelFor(state, id) {
   const lv = state.levels[id];
-  return lv ? Math.max(1, (lv.best || lv.level || 1) - 1) : 1;
+  if (!lv) return 1;
+  if (GAME[id] && GAME[id].keepLevel) return Math.max(1, lv.level || 1);
+  return Math.max(1, (lv.best || lv.level || 1) - 1);
 }
 
 export function recordLevel(state, id, res) {

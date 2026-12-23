@@ -263,3 +263,47 @@ h2, h3, p { margin: 0 0 8px; }
 .sbar-track { height: 10px; border: 2px solid var(--ink); border-radius: 999px; margin-top: 6px; background: #fff; overflow: hidden; }
 .sbar-fill { height: 100%; width: 0; background: var(--green); transition: width .9s linear; }
 .sbar.done { background: #c9ecc9; }
+
+/* ---- Phase A (23 Dec 2026): Logic Grid, Find them all, choice, off-ramp, records ---- */
+.lg-msg { margin-bottom: 4px; }
+.lg-wrap { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-start; justify-content: center; }
+.lg-scroll { overflow-x: auto; max-width: 100%; }
+.lg-side { flex: 1 1 240px; max-width: 420px; }
+.lg-clues { margin: 6px 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 4px; }
+.lg-clues li { background: #fff; border: 2px solid var(--ink); border-radius: 10px; padding: 4px 8px; cursor: pointer; font-weight: 700; line-height: 1.3; }
+.lg-clues li.used { opacity: .45; text-decoration: line-through; }
+.lg-clues li.glow { background: var(--sun); }
+.lg-grid { border-collapse: collapse; margin: 0 auto; }
+.lg-grid th, .lg-grid td { padding: 0; }
+.lg-corner { min-width: 70px; }
+.lg-col { vertical-align: bottom; height: 96px; width: 34px; max-width: 34px; }
+.lg-vt { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; font-size: .85rem; font-weight: 700; display: inline-block; padding: 2px 0; }
+.lg-row { text-align: right; padding-right: 6px !important; white-space: nowrap; font-size: .9rem; font-weight: 700; }
+.lg-gstart { border-left: 3px solid var(--ink); }
+.lg-rstart td, .lg-rstart th { border-top: 3px solid var(--ink); }
+.lg-cell { width: 34px; height: 34px; border: 1.5px solid #9aa0b4; background: #fff; font-size: 1.1rem; font-weight: 800; display: block; margin: 0; border-radius: 0; color: var(--ink); }
+.lg-cell.yes { background: #d6f2d3; color: var(--green); }
+.lg-cell.no { color: var(--orange); }
+.lg-cell.glow { background: var(--sun); outline: 3px solid var(--ink); }
+.lg-cell.bad { background: #ffd2d2; outline: 3px solid var(--orange); }
+.lg-none { background: transparent; }
+.lg-status { min-height: 1.4em; font-weight: 700; text-align: center; margin: 6px 0; }
+.lg-btns { justify-content: center; }
+.lg-summary { display: grid; gap: 4px; margin: 8px auto; max-width: 520px; }
+.lg-sumrow { display: flex; gap: 10px; flex-wrap: wrap; background: #fff; border: 2px solid var(--ink); border-radius: 10px; padding: 4px 10px; }
+.lg-sumrow b { min-width: 60px; }
+.qs-all .qs-item { font-size: 1.5rem; }
+.choicegrid .gametile { padding: 16px; font-size: 1.1rem; }
+.choicegrid .gametile .gicon { font-size: 2.2rem; }
+.offramp { max-width: 520px; margin: 0 auto; text-align: center; }
+.offramp-btns { justify-content: center; flex-wrap: wrap; }
+.records .reclist { display: grid; gap: 4px; margin-top: 6px; }
+.records .recrow { display: flex; gap: 8px; align-items: center; }
+.records .recval { margin-left: auto; font-weight: 800; font-size: .9rem; }
+.keypad.keypad-words { grid-template-columns: repeat(3, 112px); }
+.keypad-words .key { font-size: 1.05rem; }
+.wcs-rest { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; font-size: 1.8rem; }
+.wcs-chip { border: 2px solid var(--ink); border-radius: 12px; background: #fff; padding: 2px 10px; }
+.opt.sel { background: var(--sun); }
+@media (max-width: 560px) { .lg-cell { width: 30px; height: 30px; } .lg-col { height: 84px; } }
+.echo-typed { letter-spacing: .05em; max-width: 100%; overflow-wrap: anywhere; }
