@@ -366,3 +366,4 @@ h2, h3, p { margin: 0 0 8px; }
 .slcard { margin: 8px 0; }
 .bl-code { margin-left: 12px; letter-spacing: .12em; background: #f1ecdf; border-radius: 6px; padding: 0 6px; }
 .sd-cell { min-height: 44px; }
+.fixbtn { display: block; width: 100%; margin: 8px 0; }

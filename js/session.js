@@ -8,7 +8,8 @@ import { GAME, ROTATION, THINKING, SECOND_POOL, startLevelFor, recordLevel } fro
 import { runBlock } from './games/engine.js';
 import { spanTrial } from './games/numberecho.js';
 import { balloonBreathing, moveLikeMe, freezePose } from './breaks.js';
-import { pickNew, dueMistakes, buildMock } from './olympiad/engine.js';
+import { pickNew, dueMistakes, buildMock, materialise } from './olympiad/engine.js';
+import { flaggedSet } from './state.js';
 import { practice, timedTest } from './olympiad/quiz.js';
 import { addStars, completeSessionDay, checkBadges, allPraise, count } from './rewards.js';
 import { birdSVG, STAGES } from './pet.js';
@@ -316,6 +317,66 @@ export async function freePlay(root, gameId, onExit) {
   const back = h('button.btn.btn-primary', { type: 'button', onclick: onExit }, 'Back to home');
   root.append(h('div.card', h('h2.title', 'Nice practice!'), h('p', `${g.name}: you reached level ${res.maxLevel}.`), back));
   await sleep(0);
+}
+
+/**
+ * Fix my mistakes (Free play): the Olympiad mistake box outside the daily session.
+ * Due questions are answered in 'review' mode, so the 1/3/7/14-day steps and the
+ * fixed-mistake badges work exactly as in the session. Questions not yet due can
+ * be practised in 'extra' mode, which never moves them out of the box early
+ * (a wrong answer brings one back tomorrow, as usual).
+ */
+export async function fixMistakes(root, onExit) {
+  setHomeMode('nav');
+  const ctx = { sessionId: uid('x'), date: todayIST() };
+  const ids = Object.keys(app.state.mistakes);
+  const back = () => h('button.btn', { type: 'button', onclick: onExit }, 'Back to home');
+  clear(root);
+  if (!ids.length) {
+    root.append(h('div.card.center', h('h2.title', '🧰 Fix my mistakes'), h('p.lead', 'Your Mistake box is empty! Every question you got wrong has been fixed. Well done!'), back()));
+    say('Your mistake box is empty. Well done!');
+    return;
+  }
+  const due = dueMistakes(10);
+  let mode = 'review', items = due;
+  if (!due.length) {
+    const next = Object.values(app.state.mistakes).map((m) => m.due).sort()[0];
+    const all = ids.map((id) => materialise(id)).filter(Boolean).filter((q) => !flaggedSet().has(q.id));
+    const go = h('button.btn.btn-teal', { type: 'button' }, 'Practise them anyway');
+    root.append(h('div.card', h('h2.title', '🧰 Fix my mistakes'),
+      h('p.lead', ids.length === 1 ? `1 question is in your box, but it is not due yet. It comes back on ${fmtDay(next)}.` : `${ids.length} questions are in your box, but none are due yet. The next one comes back on ${fmtDay(next)}.`),
+      h('p.small', 'Waiting a few days before trying again helps you remember for longer. You can still practise them now; this will not take them out of the box early.'),
+      h('div.row-btns', go, back())));
+    const ok = await new Promise((res) => { go.addEventListener('click', () => res(true), { once: true }); });
+    if (!ok) return;
+    mode = 'extra'; items = all.slice(0, 10);
+  } else {
+    const go = h('button.btn.btn-primary.btn-lg', { type: 'button' }, 'Start fixing');
+    root.append(h('div.card', h('h2.title', '🧰 Fix my mistakes'),
+      h('p.lead', `${due.length} question${due.length === 1 ? ' is' : 's are'} ready to fix today.`),
+      h('p.small', 'Get a question right twice, a few days apart, and it leaves the box for good.'),
+      h('div.row-btns', go, back())));
+    await new Promise((res) => go.addEventListener('click', res, { once: true }));
+  }
+  setHomeMode('activity');
+  let i = 0;
+  const r = await practice(root, { title: '🧰 Fix my mistakes', getNext: () => items[i++] || null, seconds: 600, maxItems: items.length, mode, ctx });
+  const fixed = r.events.filter((e) => e.type === 'retired').length;
+  enqueue({ answers: r.rows }, touch());
+  checkBadges();
+  sync();
+  setHomeMode('nav');
+  clear(root);
+  const left = Object.keys(app.state.mistakes).length;
+  root.append(h('div.card.center', h('h2.title', 'Nice work!'),
+    h('p', `${r.right} of ${r.total} right.${fixed ? ` ${fixed} question${fixed === 1 ? '' : 's'} fixed for good!` : ''}`),
+    h('p.small', left ? `${left} question${left === 1 ? '' : 's'} still in your Mistake box.` : 'Your Mistake box is empty!'),
+    h('button.btn.btn-primary', { type: 'button', onclick: onExit }, 'Back to home')));
+  if (fixed) say(`${fixed} fixed for good!`);
+}
+function fmtDay(ymd) {
+  const [y, m, d] = ymd.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 }
 
 export { topicName };

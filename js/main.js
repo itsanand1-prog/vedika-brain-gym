@@ -4,7 +4,7 @@ if (window.top !== window.self) { document.body.textContent = 'Open this site di
 import { app, normalise } from './state.js';
 import { getToken, fetchState, queue, sync } from './api.js';
 import { loginScreen, homeScreen, badgesScreen, shopScreen } from './screens.js';
-import { runDaily, runMock, freePlay, closeStale, todayStatus } from './session.js';
+import { runDaily, runMock, freePlay, closeStale, todayStatus, fixMistakes } from './session.js';
 import { loadBank } from './olympiad/engine.js';
 import { parentApp } from './parent.js';
 import { h, clear, toast, normaliseSettings } from './util.js';
@@ -34,6 +34,7 @@ const nav = {
   },
   mock: async (paper) => { await loadBank(); setHomeMode('activity'); runMock(root, paper, nav.home); },
   free: (id) => { setHomeMode('activity'); freePlay(root, id, nav.home); },
+  mistakes: async () => { window.scrollTo(0, 0); await loadBank(); fixMistakes(root, nav.home); },
   learn: () => { window.scrollTo(0, 0); learnHome(root, nav); },
   puzzles: () => { window.scrollTo(0, 0); puzzlesScreen(root, nav); },
   badges: () => { setHomeMode('nav'); badgesScreen(root, nav.home); },
