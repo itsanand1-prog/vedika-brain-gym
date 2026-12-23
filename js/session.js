@@ -4,7 +4,7 @@
 import { h, clear, uid, todayIST, istParts, weekday, daysBetween, isoNow, sleep } from './util.js';
 import { app, touch } from './state.js';
 import { enqueue, sync } from './api.js';
-import { GAME, ROTATION, THINKING, startLevelFor, recordLevel } from './games/index.js';
+import { GAME, ROTATION, THINKING, SECOND_POOL, startLevelFor, recordLevel } from './games/index.js';
 import { runBlock } from './games/engine.js';
 import { spanTrial } from './games/numberecho.js';
 import { balloonBreathing, moveLikeMe } from './breaks.js';
@@ -53,11 +53,15 @@ function plan(today) {
   const wd = weekday(today);
   const second = THINKING_DAYS.includes(wd)
     ? 'game:' + THINKING[(app.state.rotation.think || 0) % THINKING.length]
-    : 'pick:' + pair[1] + '|' + ROTATION[(app.state.rotation.next + 1) % ROTATION.length][1];
+    : 'pick:' + pair[1] + '|' + altGame(pair[1]);
   blocks.push('game:' + pair[0], second, 'move', sat ? 'minitest' : 'oly-new', 'oly-review', 'wrap');
   return blocks;
 }
 export const THINKING_DAYS = [3, 5]; // Wednesday, Friday
+function altGame(first) {
+  const pool = SECOND_POOL.filter((g) => g !== first);
+  return pool[(app.state.rotation.next + (app.state.rewards.sessionsDone || 0)) % pool.length];
+}
 
 const BLOCK_LABEL = (b) => ({
   hello: 'Hello and Balloon Breathing', check: 'Monthly memory check', move: 'Move Like Me', 'oly-new': 'Olympiad: new questions',

@@ -8,10 +8,14 @@ import switchtrail from './switchtrail.js';
 import stopgo from './stopgo.js';
 import clocklab from './clocklab.js';
 import logicgrid from './logicgrid.js';
+import beaverlab from './beaverlab.js';
+import pairs from './pairs.js';
 
-export const GAMES = [skysteps, numberecho, whichsecond, starcatcher, quickspot, switchtrail, stopgo, clocklab, logicgrid];
+export const GAMES = [skysteps, numberecho, whichsecond, starcatcher, quickspot, switchtrail, stopgo, clocklab, pairs, logicgrid, beaverlab];
 // Thinking puzzles: take the second game slot on thinking days.
-export const THINKING = ['logicgrid'];
+export const THINKING = ['logicgrid', 'beaverlab'];
+// Games offered as the second choice on choice days, in turn.
+export const SECOND_POOL = ['quickspot', 'switchtrail', 'stopgo', 'clocklab', 'pairs'];
 export const GAME = Object.fromEntries(GAMES.map((g) => [g.id, g]));
 
 // day 1 Sky Steps + Quick Spot; day 2 Number Echo + Switch Trail;

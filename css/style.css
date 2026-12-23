@@ -307,3 +307,26 @@ h2, h3, p { margin: 0 0 8px; }
 .opt.sel { background: var(--sun); }
 @media (max-width: 560px) { .lg-cell { width: 30px; height: 30px; } .lg-col { height: 84px; } }
 .echo-typed { letter-spacing: .05em; max-width: 100%; overflow-wrap: anywhere; }
+
+/* ---- Phase B (23 Dec 2026): Beaver Lab, Pairs, Secret rule, Opposite ---- */
+.bl-title { text-align: center; }
+.bl-q { font-weight: 700; font-size: 1.08rem; line-height: 1.4; max-width: 640px; margin: 6px auto; }
+.bl-fig { display: flex; justify-content: center; margin: 6px 0; }
+.bl-svg { max-width: 100%; height: auto; }
+.bl-codes { display: grid; gap: 4px; background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 8px 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.opt-grid.svg .opt-fig svg { display: block; margin: 0 auto; }
+.pair-score { font-weight: 800; font-size: 1.15rem; text-align: center; }
+.pair-board { display: grid; gap: 8px; width: min(420px, 92vw); margin: 0 auto; }
+.pair-card { aspect-ratio: 1; border: 3px solid var(--ink); border-radius: 14px; background: var(--teal); box-shadow: 0 3px 0 var(--ink); font-size: 1.9rem; }
+.pair-card.up { background: #fff; }
+.pair-card.mine { background: #d6f2d3; opacity: .75; }
+.pair-card.birds { background: #ffe08a; opacity: .75; }
+.sr-keys { display: flex; gap: 12px; justify-content: center; }
+.sr-key, .sr-card { min-width: 88px; min-height: 70px; border: 3px solid var(--ink); border-radius: 14px; background: #fff; box-shadow: 0 3px 0 var(--ink); display: flex; align-items: center; justify-content: center; }
+.sr-card { margin: 10px auto; min-width: 110px; min-height: 84px; background: #fffbe9; }
+.sr-face { font-size: 1.6rem; letter-spacing: .05em; }
+.sr-fb { min-height: 1.4em; text-align: center; font-weight: 800; }
+.sr-fb.ok { color: var(--green); } .sr-fb.bad { color: var(--orange); }
+.op-word { font-size: 2.2rem; font-weight: 800; text-align: center; min-height: 1.4em; }
+.op-word.ok { color: var(--green); } .op-word.bad { color: var(--orange); }
+.op-btn { font-size: 2.2rem; min-width: 110px; }

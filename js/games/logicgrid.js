@@ -5,6 +5,7 @@ import { h, sleep, rng, newSeed } from '../util.js';
 import { verdict } from './engine.js';
 import { say } from '../speech.js';
 import { app } from '../state.js';
+import { count } from '../rewards.js';
 import { LG_LEVELS, generate, emptyMarks, pairKey, label, icon, isSolved, wrongMarks, nextHint, solve } from './logicgrid-core.js';
 
 const SHOW = { 0: '', 1: '✓', '-1': '✗' };
@@ -161,6 +162,7 @@ export async function playPuzzle(pz, area, { remainingMs = () => Infinity, onDon
     const next = h('button.btn.btn-primary', { type: 'button' }, 'Next');
     area.append(summary, next);
     await new Promise((r) => next.addEventListener('click', r, { once: true }));
+    if (!gaveUp && n >= 4) count('lgBig');
     const out = { correct: solvedClean, hold: !gaveUp && !solvedClean, stars, rt: performance.now() - t0, solved: !gaveUp };
     if (onDone) onDone(out);
     resolveDone(out);

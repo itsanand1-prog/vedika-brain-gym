@@ -14,7 +14,7 @@ export const BADGES = [
   { id: 'span6', icon: '🧠', name: 'Held 6 steps', test: (r, s) => maxSpan(s) >= 6 },
   { id: 'span8', icon: '🚀', name: 'Held 8 steps', test: (r, s) => maxSpan(s) >= 8 },
   { id: 'twoback', icon: '⭐', name: 'First 2-back', test: (r, s) => (s.levels.starcatcher?.best || 0) >= 4 },
-  { id: 'allgames', icon: '🎮', name: 'Tried all 8 games', test: (r, s) => Object.keys(s.levels).length >= 8 },
+  { id: 'allgames', icon: '🎮', name: 'Tried 8 games', test: (r, s) => Object.keys(s.levels).length >= 8 },
   { id: 'fix10', icon: '🔧', name: '10 mistakes fixed', test: (r) => (r.counters.retired || 0) >= 10 },
   { id: 'fix50', icon: '🛠️', name: '50 mistakes fixed', test: (r) => (r.counters.retired || 0) >= 50 },
   { id: 'q100', icon: '📘', name: '100 questions', test: (r) => (r.counters.answered || 0) >= 100 },
@@ -26,6 +26,9 @@ export const BADGES = [
   { id: 'gold1', icon: '🥇', name: 'First gold chapter', test: (r) => Object.values(r.learn?.ch || {}).some((c) => c.gold) },
   { id: 'gold10', icon: '👑', name: '10 gold chapters', test: (r) => Object.values(r.learn?.ch || {}).filter((c) => c.gold).length >= 10 },
   { id: 'puzzle5', icon: '💎', name: '5 treasure puzzles', test: (r) => Object.values(r.learn?.pz || {}).filter((p) => p.solved).length >= 5 },
+  { id: 'detective', icon: '🕵️', name: 'Detective: a 4-child grid', test: (r) => (r.counters.lgBig || 0) >= 1 },
+  { id: 'codebreaker', icon: '🦫', name: 'Code Breaker: 10 Beaver Lab puzzles', test: (r) => (r.counters.beaverlabSolved || 0) >= 10 },
+  { id: 'strategist', icon: '♟️', name: 'Strategist: beat the bird at the top level', test: (r) => (r.counters.beatBirdTop || 0) >= 1 },
 ];
 
 function maxSpan(s) {

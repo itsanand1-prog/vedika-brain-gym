@@ -94,10 +94,54 @@ async function switching(L, area) {
   return { correct, rt: rts.length ? rts.reduce((a, b) => a + b, 0) / rts.length : 0 };
 }
 
+// "Secret rule": sort cards by colour, shape or number without being told the
+// rule. The rule changes quietly after 4 right in a row.
+const SR_COL = [['red', '#f0562b'], ['green', '#3e9b3a'], ['blue', '#3657c9']];
+const SR_SHAPE = ['●', '▲', '★'];
+const srCard = (c) => h('span.sr-face', { style: { color: SR_COL[c.col][1] } }, SR_SHAPE[c.shape].repeat(c.num));
+
+async function secretRule(area) {
+  const keys = [0, 1, 2].map((i) => ({ col: i, shape: (i + 1) % 3, num: ((i + 2) % 3) + 1 }));
+  const keyBtns = keys.map((k, i) => h('button.sr-key', { type: 'button', 'data-i': i }, srCard(k)));
+  const card = h('div.sr-card', '');
+  const msg = h('div.game-msg', 'Find the secret rule! Tap the top card that goes with the bottom card.');
+  const fb = h('div.sr-fb', '');
+  area.append(msg, h('div.sr-keys', keyBtns), fb, card);
+  say('Find the secret rule. Tap the top card that goes with the bottom card.');
+  await readyButton(area, 'Go');
+  const rules = R.shuffle(['col', 'shape', 'num']);
+  let ri = 0, run = 0, right = 0, changed = false;
+  const N = 12, rts = [];
+  for (let t = 0; t < N; t++) {
+    // a card that matches each key card on exactly one feature, so every choice tests a different rule
+    const perm = R.shuffle([0, 1, 2]);
+    const c = { col: keys[perm[0]].col, shape: keys[perm[1]].shape, num: keys[perm[2]].num };
+    card.replaceChildren(srCard(c));
+    const t0 = performance.now();
+    const i = await new Promise((res) => keyBtns.forEach((b) => { b.onclick = () => res(Number(b.dataset.i)); }));
+    const rule = rules[ri % 3];
+    const ok = keys[i][rule] === c[rule];
+    if (ok) { right++; run++; rts.push(performance.now() - t0); fb.textContent = '✓ Right'; fb.className = 'sr-fb ok'; }
+    else { run = 0; fb.textContent = changed ? '✗ The secret rule has changed!' : '✗ Not that one'; fb.className = 'sr-fb bad'; changed = false; }
+    if (run >= 4) { ri++; run = 0; changed = true; }
+    await sleep(500);
+  }
+  keyBtns.forEach((b) => { b.onclick = null; b.disabled = true; });
+  const correct = right >= 8;
+  msg.textContent = `${right} of ${N} right.`;
+  await verdict(area, correct, 900);
+  return { correct, rt: rts.length ? rts.reduce((a, b) => a + b, 0) / rts.length : 0 };
+}
+
+let trialNo = 0;
 export default {
   id: 'switchtrail', name: 'Switch Trail', icon: '🔀', skill: 'Switching between rules (flexibility)',
   maxLevel: LEVELS.length - 1,
-  intro: 'Join the dots in order: 1, A, 2, B, 3, C. Later, the card colour tells you which rule to use.',
+  intro: 'Join the dots in order: 1, A, 2, B, 3, C. Later, the card colour tells you which rule to use. Sometimes you must find a secret rule.',
   describe: (lv) => { const L = LEVELS[lv]; return L.type === 'trail' ? `${L.items} dots` : 'Colour rules'; },
-  trial(level, area) { const L = LEVELS[level]; return L.type === 'trail' ? trail(L, area) : switching(L, area); },
+  trial(level, area) {
+    trialNo++;
+    if (level >= 4 && trialNo % 3 === 0) return secretRule(area);
+    const L = LEVELS[level]; return L.type === 'trail' ? trail(L, area) : switching(L, area);
+  },
 };
