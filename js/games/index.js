@@ -13,6 +13,7 @@ import pairs from './pairs.js';
 import takeaway from './takeaway.js';
 import sudoku from './sudoku.js';
 import steplink from './steplink.js';
+import { registerGames } from '../progress.js';
 
 export const GAMES = [skysteps, numberecho, whichsecond, starcatcher, quickspot, switchtrail, stopgo, clocklab, pairs, logicgrid, beaverlab, sudoku, takeaway, steplink];
 // Thinking puzzles: take the second game slot on thinking days.
@@ -20,6 +21,7 @@ export const THINKING = ['logicgrid', 'beaverlab'];
 // Games offered as the second choice on choice days, in turn.
 export const SECOND_POOL = ['quickspot', 'switchtrail', 'stopgo', 'clocklab', 'pairs'];
 export const GAME = Object.fromEntries(GAMES.map((g) => [g.id, g]));
+registerGames(GAME);
 
 // day 1 Sky Steps + Quick Spot; day 2 Number Echo + Switch Trail;
 // day 3 Star Catcher + Stop-Go; day 4 Which Came Second? + Clock and Mirror Lab.

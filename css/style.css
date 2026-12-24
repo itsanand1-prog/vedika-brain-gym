@@ -367,3 +367,10 @@ h2, h3, p { margin: 0 0 8px; }
 .bl-code { margin-left: 12px; letter-spacing: .12em; background: #f1ecdf; border-radius: 6px; padding: 0 6px; }
 .sd-cell { min-height: 44px; }
 .fixbtn { display: block; width: 100%; margin: 8px 0; }
+
+/* Balanced progress for pet growth */
+.petcard .areas { display: grid; gap: 4px; margin: 6px 0 8px; padding: 8px 10px; border: 2px dashed #c9b98f; border-radius: 12px; background: #fffdf5; }
+.petcard .arearow { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; font-size: .95rem; }
+.petcard .arearow.ok { opacity: .75; }
+.petcard .areahint { flex-basis: 100%; margin-left: 28px; color: #5b6275; }
+.growcard { border-color: #0c8f8f; }

@@ -3,6 +3,7 @@
 import { app, touch } from './state.js';
 import { todayIST, addDays, weekday, mondayOf, R } from './util.js';
 import { stageFor } from './pet.js';
+import { noteProgress, allowedStage, startNewMark, GATE_FROM } from './progress.js';
 
 export const BADGES = [
   { id: 'first', icon: '🥚', name: 'First session', test: (r) => r.sessionsDone >= 1 },
@@ -68,8 +69,12 @@ export function completeSessionDay() {
   r.bestStreak = Math.max(r.bestStreak, r.streak);
   r.sessionsDone += 1;
   const before = r.petStage;
-  r.petStage = stageFor(r.sessionsDone);
-  if (r.petStage > before) ev.push('grew');
+  noteProgress(app.state);
+  r.petStage = allowedStage(app.state, stageFor(r.sessionsDone));
+  if (r.petStage > before) {
+    ev.push('grew');
+    if (r.petStage >= GATE_FROM) startNewMark(app.state, today);
+  } else if (stageFor(r.sessionsDone) > r.petStage) ev.push('waitAreas');
   touch();
   return ev;
 }

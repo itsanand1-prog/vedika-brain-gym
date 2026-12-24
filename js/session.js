@@ -12,7 +12,8 @@ import { pickNew, dueMistakes, buildMock, materialise } from './olympiad/engine.
 import { flaggedSet } from './state.js';
 import { practice, timedTest } from './olympiad/quiz.js';
 import { addStars, completeSessionDay, checkBadges, allPraise, count } from './rewards.js';
-import { birdSVG, STAGES } from './pet.js';
+import { birdSVG, STAGES, stageFor } from './pet.js';
+import { areaStatus, noteProgress, GATE_FROM } from './progress.js';
 import { say } from './speech.js';
 import { topicName } from './olympiad/topics.js';
 import * as C from './config.js';
@@ -188,6 +189,7 @@ export async function runDaily(root, onExit) {
     }
     p.idx += 1;
     if (p.idx >= p.blocks.length) p.finished = true;
+    noteProgress(app.state);
     saveProgress(p);
     enqueue(rows, touch());
     sync();
@@ -258,6 +260,13 @@ async function fixedCheck(stage, ctx) {
   return [span, quick];
 }
 
+/** Kid-facing name of an area that still needs progress. */
+export function areaLabel(a) {
+  if (!a.parts) return `${a.icon} ${a.name}`;
+  const miss = a.parts.filter((x) => !x.ok).map((x) => x.label);
+  return `${a.icon} ${a.name} ${miss.join(' and ')}`;
+}
+
 async function wrapUp(stage, p, ctx) {
   clear(stage);
   addStars(3);
@@ -273,6 +282,9 @@ async function wrapUp(stage, p, ctx) {
       h('div.wrap-row', h('div' + (grew ? '.grow-anim' : '.bob'), { html: birdSVG(r.petStage, r.wearing, { size: 170 }) }),
         h('div', h('div.statline', `⭐ ${p.stars} stars today · ${r.stars} in all`), h('div.statline', `🔥 Streak: ${r.streak} day${r.streak === 1 ? '' : 's'}`),
           h('ul.praise', lines.map((l) => h('li', l)))))));
+  const waiting = r.petStage >= GATE_FROM && stageFor(r.sessionsDone) > r.petStage;
+  const need = waiting ? areaStatus().filter((a) => !a.ok) : [];
+  if (need.length) stage.appendChild(h('div.card.growcard', h('b', '🪺 Your bird is ready to grow!'), h('p.small', `It grows when you show progress in: ${need.map(areaLabel).join(', ')}. Beat your best level in a game, or get more Olympiad questions right.`)));
   if (newBadges.length) stage.appendChild(h('div.card', h('b', 'New badge' + (newBadges.length > 1 ? 's' : '') + ': '), newBadges.map((b) => h('span.badge.got.inline', b.icon + ' ' + b.name))));
   say(lines[0] + (grew ? ' Your bird has grown!' : ''));
   const syncNote = h('p.small', 'Saving your progress…');
@@ -306,7 +318,10 @@ export async function freePlay(root, gameId, onExit) {
   const ctx = { sessionId: uid('f'), date: todayIST() };
   await intro(root, g.icon + ' ' + g.name, g.intro, g.skill);
   const res = await runBlock(g, root, { startLevel: startLevelFor(app.state, g.id), durationSec: 180 });
+  const had = { ...(noteProgress(app.state) || {}) };
   recordLevel(app.state, g.id, res);
+  const now = noteProgress(app.state) || {};
+  const newMark = Object.keys(now).some((k) => now[k] && !had[k]);
   if (res.stars) addStars(res.stars);
   if (res.solved) count(g.id + 'Solved', res.solved);
   enqueue({ blocks: [{ blockId: uid('k'), sessionId: ctx.sessionId, date: ctx.date, mode: 'free', ...res }] }, touch());
@@ -315,7 +330,8 @@ export async function freePlay(root, gameId, onExit) {
   clear(root);
   setHomeMode('nav');
   const back = h('button.btn.btn-primary', { type: 'button', onclick: onExit }, 'Back to home');
-  root.append(h('div.card', h('h2.title', 'Nice practice!'), h('p', `${g.name}: you reached level ${res.maxLevel}.`), back));
+  const area = newMark ? areaStatus().find((a) => a.games && a.games.includes(g.id)) : null;
+  root.append(h('div.card', h('h2.title', 'Nice practice!'), h('p', `${g.name}: you reached level ${res.maxLevel}.`), area ? h('p.note', `${area.icon} ${area.name}: done! Your bird counts this progress.`) : null, back));
   await sleep(0);
 }
 
@@ -362,6 +378,7 @@ export async function fixMistakes(root, onExit) {
   let i = 0;
   const r = await practice(root, { title: '🧰 Fix my mistakes', getNext: () => items[i++] || null, seconds: 600, maxItems: items.length, mode, ctx });
   const fixed = r.events.filter((e) => e.type === 'retired').length;
+  noteProgress(app.state);
   enqueue({ answers: r.rows }, touch());
   checkBadges();
   sync();

@@ -2,7 +2,8 @@
 import { h, clear, toast, weekday, addDays } from './util.js';
 import { app, touch } from './state.js';
 import { login, DEMO, pendingCount, logout, enqueue, sync } from './api.js';
-import { birdSVG, STAGES, nextStageAt, SHOP } from './pet.js';
+import { birdSVG, STAGES, SHOP } from './pet.js';
+import { areaStatus, areaGames, GATE_FROM } from './progress.js';
 import { BADGES } from './rewards.js';
 import { GAMES } from './games/index.js';
 import { todayStatus, planSec, remainingSec } from './session.js';
@@ -72,7 +73,6 @@ export function homeScreen(root, nav) {
   clear(root);
   const r = app.state.rewards;
   const st = todayStatus();
-  const next = nextStageAt(r.sessionsDone);
   const pend = pendingCount();
   const top = h('div.topbar',
     h('div.brand.small', SITE_NAME),
@@ -86,7 +86,8 @@ export function homeScreen(root, nav) {
   const petCard = h('div.card.petcard',
     h('div.bob', { html: birdSVG(r.petStage, r.wearing, { size: 150 }) }),
     h('div', h('b', `Your bird: ${STAGES[r.petStage].name}`),
-      h('p.small', next ? `${next - r.sessionsDone} more session${next - r.sessionsDone === 1 ? '' : 's'} to grow` : 'Fully grown. Wise bird!'),
+      growLine(r),
+      growAreas(r),
       h('div.statline', `⭐ ${r.stars}  ·  🔥 ${r.streak}  ·  🏅 ${r.badges.length}`),
       h('div.row-btns', h('button.btn.btn-sm.btn-sun', { type: 'button', onclick: nav.shop }, 'Pet shop'), h('button.btn.btn-sm', { type: 'button', onclick: nav.badges }, 'Badges'))));
 
@@ -104,6 +105,28 @@ export function homeScreen(root, nav) {
     h('div.hello', h('div.bubble', greet(st))), cta, petCard, records, learn, mock, free,
     pend ? h('p.small.muted', `${pend} result batch${pend === 1 ? '' : 'es'} waiting to upload. `, h('button.link', { type: 'button', onclick: async () => { const s = await sync(); toast(s.ok ? 'Uploaded.' : 'Still offline.'); homeScreen(root, nav); } }, 'Try now')) : null,
     h('p.small.muted.center', 'These games are memory and attention practice. They are not an IQ test.')));
+}
+
+/** How far the bird is from its next stage: sessions first, then the five areas. */
+function growLine(r) {
+  const nxt = STAGES[r.petStage + 1];
+  if (!nxt) return h('p.small', 'Fully grown. Wise bird!');
+  const left = nxt.at - r.sessionsDone;
+  if (r.petStage < GATE_FROM) return h('p.small', `${left} more session${left === 1 ? '' : 's'} to grow`);
+  const need = areaStatus().filter((a) => !a.ok).length;
+  if (left > 0) return h('p.small', `To grow: ${left} more session${left === 1 ? '' : 's'}${need ? ', and progress in every area below' : ''}.`);
+  return h('p.small', need ? 'Ready to grow! Show progress in every area below, then finish a session.' : 'Ready to grow at the end of your next session!');
+}
+
+/** The five areas with a tick for each one done since the bird last grew. */
+function growAreas(r) {
+  if (r.petStage < GATE_FROM || !STAGES[r.petStage + 1]) return null;
+  const rows = areaStatus().map((a) => {
+    const name = a.parts ? `${a.name}: ${a.parts.map((x) => `${x.label} ${x.ok ? '✓' : '○'}`).join(', ')}` : a.name;
+    const hint = a.ok ? '' : a.games ? `Beat your best in ${areaGames(a).join(', ')}` : 'Get more questions right than before';
+    return h('div.arearow' + (a.ok ? '.ok' : ''), h('span.areatick', a.ok ? '✅' : '⬜'), h('span', `${a.icon} ${name}`), hint ? h('span.small.areahint', hint) : null);
+  });
+  return h('div.areas', h('b.small', 'Grow your bird: progress in all 5'), rows);
 }
 
 /** Personal bests only: no ranks, no comparisons with anyone else. */
