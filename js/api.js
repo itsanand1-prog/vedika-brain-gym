@@ -170,12 +170,22 @@ function demoParent(db) {
     const t = topics[a.topic] = topics[a.topic] || { topic: a.topic, paper: a.paper, section: a.section, n: 0, right: 0 };
     t.n++; if (a.correct) t.right++;
   }
+  const trend = { weeks: [], sessions: {}, minutes: {}, answers: {}, careless: {} };
+  for (let i = 11; i >= 0; i--) { const d = new Date(wk + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - 7 * i); trend.weeks.push(d.toISOString().slice(0, 10)); }
+  for (const s of db.sessions) if (s.type === 'daily' && s.completed) { const w = mon(s.date); trend.sessions[w] = (trend.sessions[w] || 0) + 1; trend.minutes[w] = Math.round((trend.minutes[w] || 0) + (s.minutes || 0)); }
+  for (const a of db.answers) {
+    if (a.mode === 'mock') continue;
+    const w = mon(a.date); const p = a.paper === 'NSO' ? 'NSO' : 'IMO';
+    const e = trend.answers[w] = trend.answers[w] || { IMO: { n: 0, right: 0 }, NSO: { n: 0, right: 0 } };
+    e[p].n++; if (a.correct) e[p].right++;
+  }
+  Object.assign(trend.careless, db.state.rewards?.careful?.week || {});
   const r = db.state.ratings || {};
   const topicList = Object.values(topics).map((t) => ({ ...t, accuracy: t.right / t.n, rating: r[t.topic] ? Math.round(r[t.topic].r) : null })).sort((a, b) => a.accuracy - b.accuracy);
   return {
     ok: true, profile: { name: 'Vedika', classLevel: 4 }, settings: db.settings,
     thisWeek: { weekStart: wk, sessionsDone: daily.length, minutes: Math.round(daily.reduce((a, s) => a + s.minutes, 0)), streak: db.state.rewards?.streak || 0, petStage: db.state.rewards?.petStage || 0, stars: db.state.rewards?.stars || 0, careless: db.state.rewards?.careful?.week?.[wk] || 0 },
-    games, topics: topicList, mistakeBoxSize: Object.keys(db.state.mistakes || {}).length,
+    trend, games, topics: topicList, mistakeBoxSize: Object.keys(db.state.mistakes || {}).length,
     tests: db.sessions.filter((s) => s.type !== 'daily').map((s) => ({ date: s.date, type: s.type, score: s.score, maxScore: s.maxScore })),
     weekly: [], childLockedUntil: 0, flags: [],
   };

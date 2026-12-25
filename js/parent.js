@@ -4,6 +4,7 @@ import { login, parentData, control, logout, getToken, DEMO } from './api.js';
 import { pinPad, errText, demoBanner } from './screens.js';
 import { GAMES } from './games/index.js';
 import { topicName } from './olympiad/topics.js';
+import { AREAS } from './progress.js';
 import { SITE_NAME } from './config.js';
 
 export function parentApp(root, back) {
@@ -31,7 +32,7 @@ async function load(root, back) {
   try { d = await parentData(); } catch (e) { d = { ok: false, error: 'offline' }; }
   if (d && d.settings) normaliseSettings(d.settings);
   if (!d.ok) { logout('parent'); if (d.error === 'auth') return parentApp(root, back); clear(root).appendChild(h('div.card', 'Could not load data. Check the internet connection.', h('button.btn', { onclick: back }, 'Back'))); return; }
-  const tabs = ['This week', 'Brain games', 'Olympiad', 'Weekly sheet', 'Controls'];
+  const tabs = ['Overview', 'Brain games', 'Olympiad', 'Weekly sheet', 'Controls'];
   let cur = 0;
   const tabbar = h('div.tabs');
   const view = h('div.card.tabview');
@@ -55,7 +56,115 @@ function thisWeek(v, d) {
   v.append(h('h3', `Week from ${w.weekStart}`),
     h('div.statgrid', stat('sessions done (of 6)', w.sessionsDone), stat('minutes', w.minutes), stat('day streak', w.streak), stat('pet stage (of 8)', (w.petStage || 0) + 1), stat('stars', w.stars), stat('in mistake box', d.mistakeBoxSize), w.careless !== undefined && w.careless !== null ? stat('careless guesses', w.careless) : null),
     d.childLockedUntil ? h('p.note.note-warn', `Child PIN is locked until ${new Date(d.childLockedUntil).toLocaleTimeString('en-IN')}. Use Controls to clear it.`) : null,
+    h('h3', 'Progress over time (last 12 weeks)'),
+    overviewCharts(d),
     h('p.small', 'Brain games are memory and attention practice; controlled studies show gains on the games and similar tasks, not on IQ or school marks. Olympiad scores come from the question practice.'));
+}
+
+/* ------------------------------------------------------ overview charts --- */
+const C = { teal: '#0c8f8f', orange: '#f0562b', blue: '#3657c9', pink: '#e5477d', grey: '#d9dde8', grid: '#e6dcc3', muted: '#6b6f80', ink: '#1b2440' };
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const shortDate = (ymd) => `${MON[Number(ymd.slice(5, 7)) - 1]} ${Number(ymd.slice(8, 10))}`;
+
+/**
+ * One week-by-week chart. bars and lines are lists of { vals: [..per week], color, max };
+ * a null value draws nothing for that week. The y axis follows yMax.
+ */
+function weekChart(weeks, { bars = [], lines = [], yMax, ticks, suffix = '', label = '', barLabels = false }) {
+  const W = 440, H = 220, L = 40, R = 10, T = 14, B = 26;
+  const pw = W - L - R, ph = H - T - B, n = weeks.length;
+  const px = (i) => L + (pw * (i + 0.5)) / n;
+  const bw = pw / n;
+  const py = (v, max = yMax) => T + ph - (Math.min(v, max) / max) * ph;
+  let s = '';
+  for (const t of ticks) s += `<line x1="${L}" x2="${W - R}" y1="${py(t)}" y2="${py(t)}" stroke="${C.grid}"/><text x="${L - 6}" y="${py(t) + 4}" font-size="11" text-anchor="end" fill="${C.muted}">${t}${suffix}</text>`;
+  const step = n <= 6 ? 1 : 2;
+  weeks.forEach((w, i) => { if (i % step === (n - 1) % step) s += `<text x="${px(i)}" y="${H - 8}" font-size="10" text-anchor="middle" fill="${C.muted}">${shortDate(w)}</text>`; });
+  for (const b of bars) {
+    const max = b.max || yMax, k = b.width || 0.6;
+    b.vals.forEach((v, i) => {
+      if (v === null || v === undefined) return;
+      const y = py(v, max);
+      s += `<rect x="${px(i) - (bw * k) / 2}" y="${y}" width="${bw * k}" height="${Math.max(1, py(0, max) - y)}" rx="3" fill="${b.color}"><title>${shortDate(weeks[i])}: ${v}</title></rect>`;
+      if (barLabels) s += `<text x="${px(i)}" y="${y - 4}" font-size="10" text-anchor="middle" fill="${C.ink}">${v}</text>`;
+    });
+  }
+  for (const l of lines) {
+    const max = l.max || yMax;
+    const pts = l.vals.map((v, i) => (v === null || v === undefined ? null : [px(i), py(v, max), v, i])).filter(Boolean);
+    if (pts.length > 1) s += `<path d="${pts.map((p, k) => (k ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}" fill="none" stroke="${l.color}" stroke-width="2.5"/>`;
+    for (const [x, y, v, i] of pts) s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="${l.color}" stroke="#fff" stroke-width="1.5"><title>${shortDate(weeks[i])}: ${Math.round(v)}${l.suffix || ''}</title></circle>`;
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${label}">${s}</svg>`;
+}
+
+function legend(items) {
+  return h('div.legend', items.map(([name, color]) => h('span', h('i', { style: { background: color } }), name)));
+}
+
+/** Week-by-week area percentages from the weekly best levels: best level so far / top level, averaged over played games. */
+export function areaSeries(games, weeks) {
+  return AREAS.filter((a) => a.games).map((a) => {
+    const best = {};
+    return weeks.map((w) => {
+      let sum = 0, cnt = 0;
+      for (const id of a.games) {
+        const g = GAMES.find((x) => x.id === id);
+        const v = games[id] && games[id][w];
+        if (v !== undefined && v !== null) best[id] = Math.max(best[id] || 0, Number(v));
+        if (best[id] && g) { sum += Math.min(1, best[id] / g.maxLevel); cnt++; }
+      }
+      return cnt ? Math.round((sum / cnt) * 100) : null;
+    });
+  });
+}
+
+export function overviewCharts(d) {
+  const t = d.trend;
+  const weeks = t && t.weeks && t.weeks.length ? t.weeks : weeksAxis();
+  const card = (title, sub, body) => h('div.chartcard.ovcard', h('b', title), h('span.small', sub), body);
+  const needScript = h('p.small.muted', 'This chart appears once the data script is updated to version 1.3.0 (steps in UPDATE-DATA-SCRIPT-v1.3.md).');
+  const svg = (markup) => h('div.chart', { html: markup });
+  const out = h('div.chartgrid.overview');
+
+  // 1. daily sessions and minutes
+  if (t) {
+    const sess = weeks.map((w) => (t.sessions[w] === undefined ? null : t.sessions[w]));
+    const mins = weeks.map((w) => (t.minutes[w] === undefined ? null : t.minutes[w]));
+    out.appendChild(card('1. Daily sessions', 'Sessions done each week (of 6) and minutes spent', h('div',
+      legend([['Sessions (of 6)', C.teal], ['Minutes (scale 0-180)', C.orange]]),
+      svg(weekChart(weeks, { bars: [{ vals: sess, color: C.teal }], lines: [{ vals: mins, color: C.orange, max: 180, suffix: ' min' }], yMax: 6, ticks: [0, 2, 4, 6], label: 'Daily sessions each week', barLabels: true })))));
+  } else out.appendChild(card('1. Daily sessions', 'Sessions done each week (of 6) and minutes spent', needScript.cloneNode(true)));
+
+  // 2. Olympiad percentage correct
+  if (t) {
+    const pct = (p) => weeks.map((w) => { const e = t.answers[w] && t.answers[w][p]; return e && e.n ? Math.round((e.right / e.n) * 100) : null; });
+    const qs = weeks.map((w) => { const e = t.answers[w]; return e ? e.IMO.n + e.NSO.n : null; });
+    const qmax = Math.max(20, ...qs.filter((x) => x !== null));
+    out.appendChild(card('2. Olympiad questions', 'Percentage correct each week; grey bars show questions answered', h('div',
+      legend([['Maths (IMO)', C.blue], ['Science (NSO)', C.teal], ['Questions answered', C.grey]]),
+      svg(weekChart(weeks, { bars: [{ vals: qs.map((q) => (q === null ? null : (q / qmax) * 40)), color: C.grey, width: 0.5 }], lines: [{ vals: pct('IMO'), color: C.blue, suffix: '%' }, { vals: pct('NSO'), color: C.teal, suffix: '%' }], yMax: 100, ticks: [0, 25, 50, 75, 100], suffix: '%', label: 'Olympiad percentage correct each week' })))));
+  } else out.appendChild(card('2. Olympiad questions', 'Percentage correct each week', needScript.cloneNode(true)));
+
+  // 3. brain games by area (works with every script version)
+  const cols = [C.pink, C.orange, C.blue, C.teal];
+  const areas = AREAS.filter((a) => a.games);
+  const series = areaSeries(d.games || {}, weeks);
+  out.appendChild(card('3. Brain games by area', "Best level reached so far, as % of each game's top level", h('div',
+    legend(areas.map((a, i) => [a.name, cols[i]])),
+    series.some((v) => v.some((x) => x !== null))
+      ? svg(weekChart(weeks, { lines: series.map((vals, i) => ({ vals, color: cols[i], suffix: '%' })), yMax: 100, ticks: [0, 25, 50, 75, 100], suffix: '%', label: 'Brain games by area' }))
+      : h('p.small.muted', 'No games played yet.'))));
+
+  // 4. careless guesses
+  if (t) {
+    const cv = weeks.map((w) => (t.careless[w] === undefined ? null : t.careless[w]));
+    const top = Math.max(8, ...cv.filter((x) => x !== null).map((x) => x + 2));
+    const half = Math.round(top / 2);
+    out.appendChild(card('4. Careless guesses', 'Fast wrong answers on a kind of question already missed',
+      svg(weekChart(weeks, { bars: [{ vals: cv, color: C.orange }], yMax: top, ticks: [0, half, top], label: 'Careless guesses each week', barLabels: true }))));
+  } else out.appendChild(card('4. Careless guesses', 'Count each week', needScript.cloneNode(true)));
+  return out;
 }
 
 function weeksAxis() {
