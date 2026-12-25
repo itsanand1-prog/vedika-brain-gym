@@ -387,3 +387,10 @@ h2, h3, p { margin: 0 0 8px; }
 .newtag { background: #e5477d; color: #fff; border-radius: 8px; padding: 0 6px; font-size: .75rem; font-weight: 800; }
 .shopitem.trying { outline: 3px dashed #0c8f8f; outline-offset: 2px; }
 .shopitem .row-btns { justify-content: center; }
+
+/* Careful answering */
+.carenote { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: #fff1d6; border: 2px solid #f0562b; font-weight: 700; }
+.carenote.good { background: #ddf3d4; border-color: #3e9b3a; }
+.popup-back { position: fixed; inset: 0; background: rgba(27, 36, 64, .55); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+.popup { max-width: 420px; text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center; border-color: #f0562b; }
+.popup-icon { font-size: 3rem; }

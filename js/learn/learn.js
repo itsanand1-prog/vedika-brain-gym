@@ -15,6 +15,7 @@ import { practice } from '../olympiad/quiz.js';
 import { say, stop } from '../speech.js';
 import { addStars, checkBadges } from '../rewards.js';
 import { setHomeMode } from '../homebtn.js';
+import { clearSuggestion } from '../careful.js';
 
 const PRACTICE_N = 5;
 const GOLD_N = 5;
@@ -113,6 +114,7 @@ async function runPractice(root, nav, c, gold) {
     if (res.right > before) addStars(1);
     msg = `${res.right}/${res.total} correct.` + (s.best >= GOLD_NEEDS && before < GOLD_NEEDS ? ' The gold challenge is now unlocked!' : '');
   }
+  if (res.total) clearSuggestion(c.id);
   touch();
   checkBadges();
   enqueue({ answers: res.rows }, app.state);

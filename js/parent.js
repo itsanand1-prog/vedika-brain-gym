@@ -53,7 +53,7 @@ function stat(label, value) { return h('div.statbox', h('b', String(value)), h('
 function thisWeek(v, d) {
   const w = d.thisWeek;
   v.append(h('h3', `Week from ${w.weekStart}`),
-    h('div.statgrid', stat('sessions done (of 6)', w.sessionsDone), stat('minutes', w.minutes), stat('day streak', w.streak), stat('pet stage (of 8)', (w.petStage || 0) + 1), stat('stars', w.stars), stat('in mistake box', d.mistakeBoxSize)),
+    h('div.statgrid', stat('sessions done (of 6)', w.sessionsDone), stat('minutes', w.minutes), stat('day streak', w.streak), stat('pet stage (of 8)', (w.petStage || 0) + 1), stat('stars', w.stars), stat('in mistake box', d.mistakeBoxSize), w.careless !== undefined && w.careless !== null ? stat('careless guesses', w.careless) : null),
     d.childLockedUntil ? h('p.note.note-warn', `Child PIN is locked until ${new Date(d.childLockedUntil).toLocaleTimeString('en-IN')}. Use Controls to clear it.`) : null,
     h('p.small', 'Brain games are memory and attention practice; controlled studies show gains on the games and similar tasks, not on IQ or school marks. Olympiad scores come from the question practice.'));
 }

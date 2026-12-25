@@ -9,7 +9,7 @@ import { loadBank } from './olympiad/engine.js';
 import { parentApp } from './parent.js';
 import { h, clear, toast, normaliseSettings } from './util.js';
 import { initHome, setHomeMode } from './homebtn.js';
-import { learnHome, puzzlesScreen } from './learn/learn.js';
+import { learnHome, puzzlesScreen, chapterScreen } from './learn/learn.js';
 
 const root = document.getElementById('app');
 
@@ -36,6 +36,7 @@ const nav = {
   free: (id) => { setHomeMode('activity'); freePlay(root, id, nav.home); },
   mistakes: async () => { window.scrollTo(0, 0); await loadBank(); fixMistakes(root, nav.home); },
   learn: () => { window.scrollTo(0, 0); learnHome(root, nav); },
+  chapter: (id) => { window.scrollTo(0, 0); chapterScreen(root, nav, id); },
   puzzles: () => { window.scrollTo(0, 0); puzzlesScreen(root, nav); },
   badges: () => { setHomeMode('nav'); badgesScreen(root, nav.home); },
   shop: () => { setHomeMode('nav'); shopScreen(root, nav.home); },

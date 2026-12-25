@@ -174,7 +174,7 @@ function demoParent(db) {
   const topicList = Object.values(topics).map((t) => ({ ...t, accuracy: t.right / t.n, rating: r[t.topic] ? Math.round(r[t.topic].r) : null })).sort((a, b) => a.accuracy - b.accuracy);
   return {
     ok: true, profile: { name: 'Vedika', classLevel: 4 }, settings: db.settings,
-    thisWeek: { weekStart: wk, sessionsDone: daily.length, minutes: Math.round(daily.reduce((a, s) => a + s.minutes, 0)), streak: db.state.rewards?.streak || 0, petStage: db.state.rewards?.petStage || 0, stars: db.state.rewards?.stars || 0 },
+    thisWeek: { weekStart: wk, sessionsDone: daily.length, minutes: Math.round(daily.reduce((a, s) => a + s.minutes, 0)), streak: db.state.rewards?.streak || 0, petStage: db.state.rewards?.petStage || 0, stars: db.state.rewards?.stars || 0, careless: db.state.rewards?.careful?.week?.[wk] || 0 },
     games, topics: topicList, mistakeBoxSize: Object.keys(db.state.mistakes || {}).length,
     tests: db.sessions.filter((s) => s.type !== 'daily').map((s) => ({ date: s.date, type: s.type, score: s.score, maxScore: s.maxScore })),
     weekly: [], childLockedUntil: 0, flags: [],

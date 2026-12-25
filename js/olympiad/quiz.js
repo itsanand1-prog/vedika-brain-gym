@@ -1,7 +1,10 @@
 // Question screens: practice (one at a time, explanation after each) and
 // timed tests (mini-test and mock: answers checked at the end).
 import { h, clear, sleep, uid } from '../util.js';
-import { say, stop } from '../speech.js';
+import { say, stop, voiceOn } from '../speech.js';
+import { noteAnswer, message } from '../careful.js';
+import { topicName } from './topics.js';
+const shortTopic = (k) => topicName(k).replace(/ \(.*\)$/, '');
 import { recordAnswer } from './engine.js';
 
 const LET = ['A', 'B', 'C', 'D'];
@@ -25,6 +28,17 @@ function answerRow(item, ctx, chosen, correct, ms, mode) {
     answerId: uid('a'), sessionId: ctx.sessionId, date: ctx.date, qid: item.id, paper: item.paper, section: item.section, topic: item.topic,
     classLevel: item.cls, difficulty: item.diff, source: item.source, mode, correct, chosen, timeMs: Math.round(ms),
   };
+}
+
+/** A warning that covers the screen until she taps the button. The warning is read aloud. */
+async function popup(root, text) {
+  const btn = h('button.btn.btn-primary.btn-lg', { type: 'button' }, "I'll be careful");
+  const box = h('div.popup-back', h('div.card.popup', { role: 'alertdialog', 'aria-label': 'Warning' }, h('div.popup-icon', '⚠️'), h('h2.title', 'Slow down!'), h('p', text), btn));
+  root.appendChild(box);
+  say(text, { force: true });
+  await new Promise((res) => btn.addEventListener('click', res, { once: true }));
+  stop();
+  box.remove();
 }
 
 /**
@@ -63,14 +77,32 @@ export async function practice(root, { title, getNext, seconds, maxItems = 99, m
       events.push(...recordAnswer(item, ok, mode));
       rows.push(answerRow(item, ctx, pick, ok, ms, mode));
       onAnswered && onAnswered(ok);
+      const care = ctx && ctx.sessionId ? noteAnswer(ctx.sessionId, item, ok, ms, mode) : { kind: 'none' };
+      const warn = message(care);
       const fb = h('div.fb.' + (ok ? 'ok' : 'bad'),
         h('b', ok ? 'Correct!' : `Not this time. The answer is ${LET[item.ans]}.`),
         h('p', item.exp, ' ', h('button.say-again', { type: 'button', 'aria-label': 'Read explanation', onclick: () => say(item.exp, { force: true }) }, '🔊')),
+        warn && care.kind !== 'popup' ? h('p.carenote' + (care.kind === 'cleared' ? '.good' : ''), (care.kind === 'cleared' ? '🌟 ' : '⚠️ ') + warn) : null,
+        care.practise ? h('p.carenote.good', `📖 ${shortTopic(item.topic)} looks tricky today. A button to practise "${care.practise.title}" is waiting on your home screen.`) : null,
         h('div.qid', 'Question id: ' + item.id));
       el.appendChild(fb);
-      if (!ok) say('Let us look at why.');
-      const next = h('button.btn.btn-primary.btn-lg', { type: 'button' }, performance.now() < end && n < maxItems ? 'Next question' : 'Finish');
+      const label = performance.now() < end && n < maxItems ? 'Next question' : 'Finish';
+      const next = h('button.btn.btn-primary.btn-lg', { type: 'button' }, label);
       el.appendChild(h('div.sess-foot', next));
+      if (!ok) {
+        // After a wrong answer, Next waits until the reason has been read out (8 seconds with the voice off).
+        next.disabled = true;
+        next.textContent = '👂 Listen to why…';
+        if (care.kind === 'popup') await popup(root, warn);
+        else if (warn) await say(warn, { force: true });
+        if (care.practise) await say(`${shortTopic(item.topic)} looks tricky today. You can practise it from your home screen.`);
+        const t = performance.now();
+        await say('Let us look at why. ' + item.exp);
+        const left = (voiceOn() ? 3000 : 8000) - (performance.now() - t);
+        if (left > 0) await sleep(left);
+        next.disabled = false;
+        next.textContent = label;
+      } else if (warn) say(warn, { force: true });
       next.focus();
       await new Promise((res) => next.addEventListener('click', res, { once: true }));
       stop();

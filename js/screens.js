@@ -5,6 +5,7 @@ import { login, DEMO, pendingCount, logout, enqueue, sync } from './api.js';
 import { birdSVG, petSVG, myPetSVG, PETS, petKind, petSessions, stageName, TOP_STAGE } from './pet.js';
 import { SHOP, KIND_NAMES, shopItems, newItems, markSeen, nextBatchIn, ITEM } from './shop.js';
 import { petChoices, canChoosePet, chooseNextPet } from './rewards.js';
+import { suggestions } from './careful.js';
 import { areaStatus, areaGames, GATE_FROM } from './progress.js';
 import { BADGES } from './rewards.js';
 import { GAMES } from './games/index.js';
@@ -97,6 +98,9 @@ export function homeScreen(root, nav) {
       h('div.statline', `⭐ ${r.stars}  ·  🔥 ${r.streak}  ·  🏅 ${r.badges.length}`),
       h('div.row-btns', h('button.btn.btn-sm.btn-sun', { type: 'button', onclick: nav.shop }, fresh ? `Pet shop (${fresh} new)` : 'Pet shop'), h('button.btn.btn-sm', { type: 'button', onclick: nav.badges }, 'Badges'))));
   const garden = gardenCard(r);
+  const sugg = suggestions(r);
+  const practiseCard = sugg.length && nav.chapter ? h('div.card.suggest', h('b', '📖 Practise these'), h('p.small', 'You found these tricky in your questions. A little practice will help.'),
+    h('div.row-btns', sugg.map((c) => h('button.btn.btn-teal', { type: 'button', onclick: () => nav.chapter(c.id) }, `${c.icon} ${c.title}`)))) : null;
 
   const learn = h('div.card.learncard', h('b', 'Learn and prizes'), h('p.small', 'Chapters that explain each IMO and NSO topic, with worked examples and practice. Treasure puzzles unlock as you complete sessions.'),
     h('div.row-btns', h('button.btn.btn-primary', { type: 'button', onclick: nav.learn }, '📖 Learn chapters'), h('button.btn.btn-sun', { type: 'button', onclick: nav.puzzles }, '🗝️ Treasure puzzles')));
@@ -109,7 +113,7 @@ export function homeScreen(root, nav) {
     h('div.row-btns', h('button.btn.btn-teal', { type: 'button', onclick: () => nav.mock('IMO') }, 'IMO mock'), h('button.btn.btn-teal', { type: 'button', onclick: () => nav.mock('NSO') }, 'NSO mock'))) : null;
 
   root.append(h('div.screen-in', top, DEMO ? demoBanner() : null,
-    h('div.hello', h('div.bubble', greet(st))), cta, petCard, garden, records, learn, mock, free,
+    h('div.hello', h('div.bubble', greet(st))), cta, practiseCard, petCard, garden, records, learn, mock, free,
     pend ? h('p.small.muted', `${pend} result batch${pend === 1 ? '' : 'es'} waiting to upload. `, h('button.link', { type: 'button', onclick: async () => { const s = await sync(); toast(s.ok ? 'Uploaded.' : 'Still offline.'); homeScreen(root, nav); } }, 'Try now')) : null,
     h('p.small.muted.center', 'These games are memory and attention practice. They are not an IQ test.')));
 }
