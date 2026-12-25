@@ -2,7 +2,7 @@
 // Rewards follow effort and showing up, never rank or raw score.
 import { app, touch } from './state.js';
 import { todayIST, addDays, weekday, mondayOf, R } from './util.js';
-import { stageFor } from './pet.js';
+import { stageFor, petSessions, TOP_STAGE, NEXT_PETS, PETS, petKind } from './pet.js';
 import { noteProgress, allowedStage, startNewMark, GATE_FROM } from './progress.js';
 
 export const BADGES = [
@@ -70,13 +70,41 @@ export function completeSessionDay() {
   r.sessionsDone += 1;
   const before = r.petStage;
   noteProgress(app.state);
-  r.petStage = allowedStage(app.state, stageFor(r.sessionsDone));
+  r.petStage = allowedStage(app.state, stageFor(petSessions(r)));
   if (r.petStage > before) {
     ev.push('grew');
     if (r.petStage >= GATE_FROM) startNewMark(app.state, today);
-  } else if (stageFor(r.sessionsDone) > r.petStage) ev.push('waitAreas');
+    if (r.petStage >= TOP_STAGE) ev.push('fullyGrown');
+  } else if (stageFor(petSessions(r)) > r.petStage) ev.push('waitAreas');
   touch();
   return ev;
+}
+
+/* ------------------------------------------------------- next pet --- */
+/** Animals she can pick next: those not raised yet, or all four once each has been raised. */
+export function petChoices(r = app.state.rewards) {
+  const had = new Set([petKind(r), ...(r.garden || []).map((g) => g.kind)]);
+  const fresh = NEXT_PETS.filter((k) => !had.has(k));
+  return fresh.length ? fresh : NEXT_PETS.slice();
+}
+export function canChoosePet(r = app.state.rewards) { return (r.petStage || 0) >= TOP_STAGE; }
+
+/**
+ * The fully grown pet moves to the Friends garden, wearing its things, and the new
+ * baby starts at stage 0 with its own session count. Owned items, stars, streak,
+ * badges, game levels and Olympiad ratings are untouched.
+ */
+export function chooseNextPet(kind) {
+  const r = app.state.rewards;
+  if (!canChoosePet(r) || !PETS[kind] || kind === 'bird') return false;
+  r.garden = (r.garden || []).concat({ kind: petKind(r), wearing: { ...(r.wearing || {}) }, on: todayIST() });
+  r.pet = { kind, start: r.sessionsDone };
+  r.petStage = 0;
+  delete r.growth;
+  const keep = r.wearing || {};
+  r.wearing = { bg: keep.bg || null, nest: keep.nest || null };
+  touch();
+  return true;
 }
 
 /** Award any newly earned badges; returns the new ones. */
@@ -126,7 +154,7 @@ const LINES = {
   ],
   freeze: ['You missed one day, so your weekly freeze kept your streak safe.'],
   restart: ['A fresh streak starts today. Day 1 is the most important one.'],
-  grew: ['Your bird has grown! It is now a {stage}.', 'Look at your bird: it grew into a {stage}.'],
+  grew: ['Your {pet} has grown! It is now a {stage}.', 'Look at your {pet}: it grew into a {stage}.'],
   generic: [
     'You finished all of today’s blocks.',
     'Session done: games, breaks and questions.',
@@ -140,7 +168,7 @@ export function praise(events) {
     const bank = LINES[e.type];
     if (!bank) continue;
     let line = R.pick(bank);
-    line = line.replace(/\{(\w+)\}/g, (_, k) => (e[k] !== undefined ? e[k] : ''));
+    line = line.replace(/\{(\w+)\}/g, (_, k) => (e[k] !== undefined ? e[k] : k === 'pet' ? 'pet' : ''));
     return line;
   }
   return R.pick(LINES.generic);

@@ -60,9 +60,13 @@ function paperProgress(state, base, paper) {
 }
 
 /** Make sure the growth record exists (older saved states have none). */
+// Kept inside state.rewards, because the data service stores only its listed state keys.
 export function ensureGrowth(state = app.state) {
-  if (!state.growth && (state.rewards.petStage || 0) >= GATE_FROM) state.growth = snapshot(state, '');
-  return state.growth || null;
+  const r = state.rewards;
+  if (state.growth && !r.growth) r.growth = state.growth;   // older local copies
+  delete state.growth;
+  if (!r.growth && (r.petStage || 0) >= GATE_FROM) r.growth = snapshot(state, '');
+  return r.growth || null;
 }
 
 /** Check all areas now and keep any newly earned marks. Returns the marks. */
@@ -104,7 +108,8 @@ export function allowedStage(state, sessionStage) {
 
 /** Start a new mark after the bird grows to or past Fledgling. */
 export function startNewMark(state, date) {
-  state.growth = snapshot(state, date);
+  delete state.growth;
+  state.rewards.growth = snapshot(state, date);
 }
 
 /** Games of an area, by name, for the hint line. */

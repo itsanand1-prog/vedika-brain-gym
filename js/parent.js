@@ -4,7 +4,6 @@ import { login, parentData, control, logout, getToken, DEMO } from './api.js';
 import { pinPad, errText, demoBanner } from './screens.js';
 import { GAMES } from './games/index.js';
 import { topicName } from './olympiad/topics.js';
-import { STAGES } from './pet.js';
 import { SITE_NAME } from './config.js';
 
 export function parentApp(root, back) {
@@ -54,7 +53,7 @@ function stat(label, value) { return h('div.statbox', h('b', String(value)), h('
 function thisWeek(v, d) {
   const w = d.thisWeek;
   v.append(h('h3', `Week from ${w.weekStart}`),
-    h('div.statgrid', stat('sessions done (of 6)', w.sessionsDone), stat('minutes', w.minutes), stat('day streak', w.streak), stat('pet stage', STAGES[w.petStage || 0].name), stat('stars', w.stars), stat('in mistake box', d.mistakeBoxSize)),
+    h('div.statgrid', stat('sessions done (of 6)', w.sessionsDone), stat('minutes', w.minutes), stat('day streak', w.streak), stat('pet stage (of 8)', (w.petStage || 0) + 1), stat('stars', w.stars), stat('in mistake box', d.mistakeBoxSize)),
     d.childLockedUntil ? h('p.note.note-warn', `Child PIN is locked until ${new Date(d.childLockedUntil).toLocaleTimeString('en-IN')}. Use Controls to clear it.`) : null,
     h('p.small', 'Brain games are memory and attention practice; controlled studies show gains on the games and similar tasks, not on IQ or school marks. Olympiad scores come from the question practice.'));
 }

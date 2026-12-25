@@ -12,7 +12,7 @@ import { pickNew, dueMistakes, buildMock, materialise } from './olympiad/engine.
 import { flaggedSet } from './state.js';
 import { practice, timedTest } from './olympiad/quiz.js';
 import { addStars, completeSessionDay, checkBadges, allPraise, count } from './rewards.js';
-import { birdSVG, STAGES, stageFor } from './pet.js';
+import { myPetSVG, stageFor, petSessions, petKind, PETS, stageName, TOP_STAGE } from './pet.js';
 import { areaStatus, noteProgress, GATE_FROM } from './progress.js';
 import { say } from './speech.js';
 import { topicName } from './olympiad/topics.js';
@@ -67,7 +67,7 @@ function altGame(first) {
 
 const BLOCK_LABEL = (b) => ({
   hello: 'Hello and Balloon Breathing', check: 'Monthly memory check', move: 'Movement break', 'oly-new': 'Olympiad: new questions',
-  minitest: 'Saturday mini-test', 'oly-review': 'Olympiad: mistake box', wrap: 'Stars and your bird',
+  minitest: 'Saturday mini-test', 'oly-review': 'Olympiad: mistake box', wrap: 'Stars and your pet',
 }[b] || (b.startsWith('game:') ? GAME[b.slice(5)].name : b.startsWith('pick:') ? 'Your choice of game' : b));
 
 /** Planned seconds per part, used for the on-screen countdown. */
@@ -183,7 +183,7 @@ export async function runDaily(root, onExit) {
     if (b !== 'wrap') { p.stars += 1; addStars(1); }
     if (b === 'oly-new' || b === 'minitest') {
       const ev = completeSessionDay();
-      ev.forEach((type) => p.events.push(type === 'grew' ? { type, stage: STAGES[app.state.rewards.petStage].name } : { type }));
+      ev.forEach((type) => p.events.push(type === 'grew' ? { type, stage: stageName(petKind(app.state.rewards), app.state.rewards.petStage), pet: PETS[petKind(app.state.rewards)].name } : { type }));
       p.events.push({ type: 'streak', n: app.state.rewards.streak });
       app.state.rotation.next = (app.state.rotation.next + 1) % ROTATION.length;
     }
@@ -227,7 +227,7 @@ async function hello(stage) {
   const r = app.state.rewards;
   const go = h('button.btn.btn-primary.btn-lg', { type: 'button' }, 'Start breathing');
   const line = r.sessionsDone === 0 ? `Hello ${app.profile.name}! I am your egg. Play with me every day and I will hatch.` : `Hello ${app.profile.name}! Ready for today's session?`;
-  stage.append(h('div.hello', h('div.bob', { html: birdSVG(r.petStage, r.wearing, { talking: true }) }), h('div.bubble', line)), go);
+  stage.append(h('div.hello', h('div.bob', { html: myPetSVG(r, { talking: true }) }), h('div.bubble', line)), go);
   say(line);
   await new Promise((res) => go.addEventListener('click', res, { once: true }));
   await balloonBreathing(stage, 60);
@@ -279,14 +279,16 @@ async function wrapUp(stage, p, ctx) {
   const grew = p.events.some((e) => e.type === 'grew');
   stage.append(
     h('div.card.party', h('h2.title', '✅ Session done for today!'),
-      h('div.wrap-row', h('div' + (grew ? '.grow-anim' : '.bob'), { html: birdSVG(r.petStage, r.wearing, { size: 170 }) }),
+      h('div.wrap-row', h('div' + (grew ? '.grow-anim' : '.bob'), { html: myPetSVG(r, { size: 170 }) }),
         h('div', h('div.statline', `⭐ ${p.stars} stars today · ${r.stars} in all`), h('div.statline', `🔥 Streak: ${r.streak} day${r.streak === 1 ? '' : 's'}`),
           h('ul.praise', lines.map((l) => h('li', l)))))));
-  const waiting = r.petStage >= GATE_FROM && stageFor(r.sessionsDone) > r.petStage;
+  const waiting = r.petStage >= GATE_FROM && stageFor(petSessions(r)) > r.petStage;
+  const petName = PETS[petKind(r)].name;
   const need = waiting ? areaStatus().filter((a) => !a.ok) : [];
-  if (need.length) stage.appendChild(h('div.card.growcard', h('b', '🪺 Your bird is ready to grow!'), h('p.small', `It grows when you show progress in: ${need.map(areaLabel).join(', ')}. Beat your best level in a game, or get more Olympiad questions right.`)));
+  if (need.length) stage.appendChild(h('div.card.growcard', h('b', `🪺 Your ${petName} is ready to grow!`), h('p.small', `It grows when you show progress in: ${need.map(areaLabel).join(', ')}. Beat your best level in a game, or get more Olympiad questions right.`)));
   if (newBadges.length) stage.appendChild(h('div.card', h('b', 'New badge' + (newBadges.length > 1 ? 's' : '') + ': '), newBadges.map((b) => h('span.badge.got.inline', b.icon + ' ' + b.name))));
-  say(lines[0] + (grew ? ' Your bird has grown!' : ''));
+  if (grew && r.petStage >= TOP_STAGE) stage.appendChild(h('div.card.growcard', h('b', `🎉 Your ${petName} is fully grown!`), h('p.small', 'On the home screen you can now choose your next friend.')));
+  say(lines[0] + (grew ? ` Your ${petName} has grown!` : ''));
   const syncNote = h('p.small', 'Saving your progress…');
   const done = h('button.btn.btn-primary.btn-lg', { type: 'button' }, 'Back to home');
   stage.append(syncNote, done);
@@ -331,7 +333,7 @@ export async function freePlay(root, gameId, onExit) {
   setHomeMode('nav');
   const back = h('button.btn.btn-primary', { type: 'button', onclick: onExit }, 'Back to home');
   const area = newMark ? areaStatus().find((a) => a.games && a.games.includes(g.id)) : null;
-  root.append(h('div.card', h('h2.title', 'Nice practice!'), h('p', `${g.name}: you reached level ${res.maxLevel}.`), area ? h('p.note', `${area.icon} ${area.name}: done! Your bird counts this progress.`) : null, back));
+  root.append(h('div.card', h('h2.title', 'Nice practice!'), h('p', `${g.name}: you reached level ${res.maxLevel}.`), area ? h('p.note', `${area.icon} ${area.name}: done! Your pet counts this progress.`) : null, back));
   await sleep(0);
 }
 

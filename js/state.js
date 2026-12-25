@@ -14,7 +14,7 @@ export function freshState() {
     levels: {},
     ratings: {},
     mistakes: {},
-    rewards: { stars: 0, streak: 0, bestStreak: 0, lastDay: '', freezeWeek: '', sessionsDone: 0, petStage: 0, owned: [], wearing: {}, badges: [], counters: {} },
+    rewards: { stars: 0, streak: 0, bestStreak: 0, lastDay: '', freezeWeek: '', sessionsDone: 0, petStage: 0, pet: { kind: 'bird', start: 0 }, garden: [], owned: [], wearing: {}, badges: [], counters: {} },
     rotation: { next: 0 },
     seen: [],
     checks: { last: '', history: [] },
@@ -28,6 +28,9 @@ export function normalise(s) {
   out.meta = Object.assign(freshState().meta, out.meta || {});
   out.rewards = Object.assign(freshState().rewards, out.rewards || {});
   out.rewards.counters = out.rewards.counters || {};
+  if (!out.rewards.pet || !out.rewards.pet.kind) out.rewards.pet = { kind: 'bird', start: 0 };
+  if (!Array.isArray(out.rewards.garden)) out.rewards.garden = [];
+  if (!out.rewards.wearing) out.rewards.wearing = {};
   out.checks = Object.assign(freshState().checks, out.checks || {});
   out.rotation = Object.assign(freshState().rotation, out.rotation || {});
   if (!Array.isArray(out.seen)) out.seen = [];

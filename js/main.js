@@ -3,7 +3,7 @@
 if (window.top !== window.self) { document.body.textContent = 'Open this site directly.'; throw new Error('framed'); }
 import { app, normalise } from './state.js';
 import { getToken, fetchState, queue, sync } from './api.js';
-import { loginScreen, homeScreen, badgesScreen, shopScreen } from './screens.js';
+import { loginScreen, homeScreen, badgesScreen, shopScreen, choosePetScreen } from './screens.js';
 import { runDaily, runMock, freePlay, closeStale, todayStatus, fixMistakes } from './session.js';
 import { loadBank } from './olympiad/engine.js';
 import { parentApp } from './parent.js';
@@ -39,6 +39,7 @@ const nav = {
   puzzles: () => { window.scrollTo(0, 0); puzzlesScreen(root, nav); },
   badges: () => { setHomeMode('nav'); badgesScreen(root, nav.home); },
   shop: () => { setHomeMode('nav'); shopScreen(root, nav.home); },
+  choosePet: () => { window.scrollTo(0, 0); setHomeMode('nav'); choosePetScreen(root, nav.home); },
 };
 
 initHome(() => (app.state ? nav.home() : nav.login()));

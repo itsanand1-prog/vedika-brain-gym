@@ -2,7 +2,9 @@
 import { h, clear, toast, weekday, addDays } from './util.js';
 import { app, touch } from './state.js';
 import { login, DEMO, pendingCount, logout, enqueue, sync } from './api.js';
-import { birdSVG, STAGES, SHOP } from './pet.js';
+import { birdSVG, petSVG, myPetSVG, PETS, petKind, petSessions, stageName, TOP_STAGE } from './pet.js';
+import { SHOP, KIND_NAMES, shopItems, newItems, markSeen, nextBatchIn, ITEM } from './shop.js';
+import { petChoices, canChoosePet, chooseNextPet } from './rewards.js';
 import { areaStatus, areaGames, GATE_FROM } from './progress.js';
 import { BADGES } from './rewards.js';
 import { GAMES } from './games/index.js';
@@ -83,13 +85,18 @@ export function homeScreen(root, nav) {
   const cta = sessionHero(st, nav);
 
   const weekend = st.sunday || weekday(st.today) === 6;
+  const kind = petKind(r);
+  const fresh = newItems(r).length;
   const petCard = h('div.card.petcard',
-    h('div.bob', { html: birdSVG(r.petStage, r.wearing, { size: 150 }) }),
-    h('div', h('b', `Your bird: ${STAGES[r.petStage].name}`),
+    h('div.bob', { html: myPetSVG(r, { size: 150 }) }),
+    h('div', h('b', `Your ${PETS[kind].name}: ${stageName(kind, r.petStage)}`),
       growLine(r),
+      canChoosePet(r) ? h('button.btn.btn-primary.choosebtn', { type: 'button', onclick: nav.choosePet }, '🎉 Choose your next friend') : null,
       growAreas(r),
+      fresh ? h('p.note.newshop', `🛍️ New in the shop: ${fresh} new thing${fresh === 1 ? '' : 's'}!`) : null,
       h('div.statline', `⭐ ${r.stars}  ·  🔥 ${r.streak}  ·  🏅 ${r.badges.length}`),
-      h('div.row-btns', h('button.btn.btn-sm.btn-sun', { type: 'button', onclick: nav.shop }, 'Pet shop'), h('button.btn.btn-sm', { type: 'button', onclick: nav.badges }, 'Badges'))));
+      h('div.row-btns', h('button.btn.btn-sm.btn-sun', { type: 'button', onclick: nav.shop }, fresh ? `Pet shop (${fresh} new)` : 'Pet shop'), h('button.btn.btn-sm', { type: 'button', onclick: nav.badges }, 'Badges'))));
+  const garden = gardenCard(r);
 
   const learn = h('div.card.learncard', h('b', 'Learn and prizes'), h('p.small', 'Chapters that explain each IMO and NSO topic, with worked examples and practice. Treasure puzzles unlock as you complete sessions.'),
     h('div.row-btns', h('button.btn.btn-primary', { type: 'button', onclick: nav.learn }, '📖 Learn chapters'), h('button.btn.btn-sun', { type: 'button', onclick: nav.puzzles }, '🗝️ Treasure puzzles')));
@@ -102,31 +109,59 @@ export function homeScreen(root, nav) {
     h('div.row-btns', h('button.btn.btn-teal', { type: 'button', onclick: () => nav.mock('IMO') }, 'IMO mock'), h('button.btn.btn-teal', { type: 'button', onclick: () => nav.mock('NSO') }, 'NSO mock'))) : null;
 
   root.append(h('div.screen-in', top, DEMO ? demoBanner() : null,
-    h('div.hello', h('div.bubble', greet(st))), cta, petCard, records, learn, mock, free,
+    h('div.hello', h('div.bubble', greet(st))), cta, petCard, garden, records, learn, mock, free,
     pend ? h('p.small.muted', `${pend} result batch${pend === 1 ? '' : 'es'} waiting to upload. `, h('button.link', { type: 'button', onclick: async () => { const s = await sync(); toast(s.ok ? 'Uploaded.' : 'Still offline.'); homeScreen(root, nav); } }, 'Try now')) : null,
     h('p.small.muted.center', 'These games are memory and attention practice. They are not an IQ test.')));
 }
 
-/** How far the bird is from its next stage: sessions first, then the five areas. */
+/** How far the pet is from its next stage: sessions first, then the five areas. */
 function growLine(r) {
-  const nxt = STAGES[r.petStage + 1];
-  if (!nxt) return h('p.small', 'Fully grown. Wise bird!');
-  const left = nxt.at - r.sessionsDone;
+  const kind = petKind(r);
+  const nxt = PETS[kind].stages[r.petStage + 1];
+  if (!nxt) return h('p.small', `Fully grown: ${stageName(kind, r.petStage)}!`);
+  const left = nxt.at - petSessions(r);
   if (r.petStage < GATE_FROM) return h('p.small', `${left} more session${left === 1 ? '' : 's'} to grow`);
   const need = areaStatus().filter((a) => !a.ok).length;
   if (left > 0) return h('p.small', `To grow: ${left} more session${left === 1 ? '' : 's'}${need ? ', and progress in every area below' : ''}.`);
   return h('p.small', need ? 'Ready to grow! Show progress in every area below, then finish a session.' : 'Ready to grow at the end of your next session!');
 }
 
-/** The five areas with a tick for each one done since the bird last grew. */
+/** The five areas with a tick for each one done since the pet last grew. */
 function growAreas(r) {
-  if (r.petStage < GATE_FROM || !STAGES[r.petStage + 1]) return null;
+  if (r.petStage < GATE_FROM || r.petStage >= TOP_STAGE) return null;
   const rows = areaStatus().map((a) => {
     const name = a.parts ? `${a.name}: ${a.parts.map((x) => `${x.label} ${x.ok ? '✓' : '○'}`).join(', ')}` : a.name;
     const hint = a.ok ? '' : a.games ? `Beat your best in ${areaGames(a).join(', ')}` : 'Get more questions right than before';
     return h('div.arearow' + (a.ok ? '.ok' : ''), h('span.areatick', a.ok ? '✅' : '⬜'), h('span', `${a.icon} ${name}`), hint ? h('span.small.areahint', hint) : null);
   });
-  return h('div.areas', h('b.small', 'Grow your bird: progress in all 5'), rows);
+  return h('div.areas', h('b.small', `Grow your ${PETS[petKind(r)].name}: progress in all 5`), rows);
+}
+
+/** Fully grown pets, each wearing what it wore when it moved in. */
+function gardenCard(r) {
+  if (!(r.garden || []).length) return null;
+  return h('div.card.garden', h('b', '🌳 Friends garden'), h('p.small', 'Your fully grown friends live here.'),
+    h('div.gardenrow', r.garden.map((g) => h('div.friend', { html: petSVG(g.kind, TOP_STAGE, g.wearing, { size: 90 }) + `<span class="small">${stageName(g.kind, TOP_STAGE)}</span>` }))));
+}
+
+/** When a pet is fully grown: pick the next baby friend. */
+export function choosePetScreen(root, back) {
+  clear(root);
+  const r = app.state.rewards;
+  if (!canChoosePet(r)) return back();
+  const now = PETS[petKind(r)].name;
+  const pick = (k) => {
+    clear(root);
+    root.append(h('div.screen-in', h('div.card.center', h('h2.title', `Choose the ${PETS[k].title.toLowerCase()}?`),
+      h('div.bob.center', { html: petSVG(k, 2, {}, { size: 160 }) }),
+      h('p', `Your ${now} moves to the Friends garden, and your new ${PETS[k].name} starts as a baby. Your stars, things, games and questions all stay as they are.`),
+      h('div.row-btns', h('button.btn.btn-primary', { type: 'button', onclick: () => { if (chooseNextPet(k)) { enqueue(null, touch()); sync(); say(`Welcome, little ${PETS[k].name}!`); } back(); } }, `Yes, choose the ${PETS[k].name}`),
+        h('button.btn', { type: 'button', onclick: () => choosePetScreen(root, back) }, 'Look again')))));
+  };
+  root.append(h('div.screen-in', h('div.topbar', h('h2.title', 'Choose your next friend'), h('button.btn.btn-sm', { type: 'button', onclick: back }, 'Later')),
+    h('p', `Your ${now} is fully grown. Pick a new baby friend to look after. It grows the same way: by sessions, and then by progress in all 5 areas.`),
+    h('div.petpick', petChoices(r).map((k) => h('div.card.pickcard', h('div.center', { html: petSVG(k, 2, {}, { size: 130 }) }), h('b', PETS[k].title), h('p.small', PETS[k].blurb),
+      h('button.btn.btn-sun', { type: 'button', onclick: () => pick(k) }, `Choose ${PETS[k].title.toLowerCase()}`))))));
 }
 
 /** Personal bests only: no ranks, no comparisons with anyone else. */
@@ -214,20 +249,43 @@ export function badgesScreen(root, back) {
 export function shopScreen(root, back) {
   clear(root);
   const r = app.state.rewards;
-  const pet = h('div.center', { html: birdSVG(Math.max(2, r.petStage), r.wearing, { size: 170 }) });
-  const list = h('div.shopgrid');
+  const kind = petKind(r);
+  const fresh = new Set(newItems(r).map((it) => it.id));
+  markSeen(r);
+  touch(); enqueue(null, app.state);
+  let trying = null;
+  const pet = h('div.center');
+  const head = h('h2.title');
+  const list = h('div');
+  const look = () => { const w = { ...r.wearing }; if (trying) w[ITEM[trying].kind] = trying; return w; };
   const draw = () => {
-    pet.innerHTML = birdSVG(Math.max(2, r.petStage), r.wearing, { size: 170 });
+    head.textContent = `Pet shop · ⭐ ${r.stars}`;
+    pet.innerHTML = petSVG(kind, Math.max(2, r.petStage), look(), { size: 170 });
     clear(list);
-    for (const it of SHOP) {
-      const owned = r.owned.includes(it.id);
-      const wearing = r.wearing[it.kind] === it.id;
-      list.appendChild(h('div.shopitem' + (wearing ? '.on' : ''), h('b', it.name), h('span.small', owned ? (wearing ? 'Wearing' : 'Owned') : `⭐ ${it.cost}`),
-        owned ? h('button.btn.btn-sm', { type: 'button', onclick: () => { r.wearing[it.kind] = wearing ? null : it.id; touch(); enqueue(null, app.state); draw(); } }, wearing ? 'Take off' : 'Use')
-          : h('button.btn.btn-sm.btn-sun', { type: 'button', disabled: r.stars < it.cost, onclick: () => { if (r.stars < it.cost) return; r.stars -= it.cost; r.owned.push(it.id); r.wearing[it.kind] = it.id; touch(); enqueue(null, app.state); sync(); say('Thank you!'); draw(); } }, 'Buy')));
+    const items = shopItems(r).filter((it) => !it.animal || it.animal === kind);
+    for (const k of Object.keys(KIND_NAMES)) {
+      const group = items.filter((it) => it.kind === k);
+      if (!group.length) continue;
+      list.appendChild(h('h3.shophead', KIND_NAMES[k]));
+      const grid = h('div.shopgrid');
+      for (const it of group) {
+        const owned = r.owned.includes(it.id);
+        const wearing = r.wearing[it.kind] === it.id;
+        const tag = fresh.has(it.id) ? h('span.newtag', 'New!') : null;
+        grid.appendChild(h('div.shopitem' + (wearing ? '.on' : '') + (trying === it.id ? '.trying' : ''),
+          h('div.shopname', h('b', it.name), tag),
+          h('span.small', owned ? (wearing ? 'Wearing' : 'Owned') : `⭐ ${it.cost}`),
+          owned ? h('button.btn.btn-sm', { type: 'button', onclick: () => { r.wearing[it.kind] = wearing ? null : it.id; trying = null; touch(); enqueue(null, app.state); draw(); } }, wearing ? 'Take off' : 'Use')
+            : h('div.row-btns',
+              h('button.btn.btn-sm', { type: 'button', onclick: () => { trying = trying === it.id ? null : it.id; draw(); } }, trying === it.id ? 'Stop' : 'Try'),
+              h('button.btn.btn-sm.btn-sun', { type: 'button', disabled: r.stars < it.cost, onclick: () => { if (r.stars < it.cost) return; r.stars -= it.cost; r.owned.push(it.id); r.wearing[it.kind] = it.id; trying = null; touch(); enqueue(null, app.state); sync(); say('Thank you!'); draw(); } }, 'Buy'))));
+      }
+      list.appendChild(grid);
     }
   };
   draw();
-  root.append(h('div.screen-in', h('div.topbar', h('h2.title', `Pet shop · ⭐ ${r.stars}`), h('button.btn.btn-sm', { type: 'button', onclick: back }, 'Back')),
-    r.petStage < 2 ? h('p.note', 'Hats fit once your bird is a Chick (3 sessions). You can buy them now.') : null, pet, list));
+  const nb = nextBatchIn(r);
+  root.append(h('div.screen-in', h('div.topbar', head, h('button.btn.btn-sm', { type: 'button', onclick: back }, 'Back')),
+    r.petStage < 2 ? h('p.note', `Hats and glasses show once your ${PETS[kind].name} is a little older (3 sessions). You can buy them now.`) : null, pet, list,
+    h('p.small.muted.center', nb ? `6 more things arrive in the shop in ${nb} session${nb === 1 ? '' : 's'}.` : 'Everything is in the shop now. More things are coming.')));
 }

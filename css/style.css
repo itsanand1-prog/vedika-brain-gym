@@ -374,3 +374,16 @@ h2, h3, p { margin: 0 0 8px; }
 .petcard .arearow.ok { opacity: .75; }
 .petcard .areahint { flex-basis: 100%; margin-left: 28px; color: #5b6275; }
 .growcard { border-color: #0c8f8f; }
+
+/* Next pet, Friends garden, bigger shop */
+.petcard .choosebtn { margin: 6px 0; }
+.petcard .newshop { margin: 6px 0; }
+.garden .gardenrow { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.garden .friend { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.petpick { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.pickcard { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
+.shophead { margin: 14px 0 6px; font-size: 1.05rem; }
+.shopname { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: center; }
+.newtag { background: #e5477d; color: #fff; border-radius: 8px; padding: 0 6px; font-size: .75rem; font-weight: 800; }
+.shopitem.trying { outline: 3px dashed #0c8f8f; outline-offset: 2px; }
+.shopitem .row-btns { justify-content: center; }
