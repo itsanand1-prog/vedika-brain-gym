@@ -2,7 +2,8 @@
 // timed tests (mini-test and mock: answers checked at the end).
 import { h, clear, sleep, uid } from '../util.js';
 import { say, stop, voiceOn } from '../speech.js';
-import { noteAnswer, message } from '../careful.js';
+import { noteAnswer, message, chapterFor, suggestChapter } from '../careful.js';
+import { app } from '../state.js';
 import { topicName } from './topics.js';
 const shortTopic = (k) => topicName(k).replace(/ \(.*\)$/, '');
 import { recordAnswer } from './engine.js';
@@ -39,6 +40,42 @@ async function popup(root, text) {
   await new Promise((res) => btn.addEventListener('click', res, { once: true }));
   stop();
   box.remove();
+}
+
+/** Times this question has been got wrong, from the Mistake box (0 if not in it). */
+export function missCount(item) {
+  const m = app.state.mistakes && app.state.mistakes[item.id];
+  return m ? (m.misses || 1) : 0;
+}
+
+/**
+ * Help after a second miss on the same Mistake box question (approved by Prasad, Dec 26):
+ * the matching chapter's worked example, one step at a time, and the chapter put on the
+ * home screen. Resolves when every step has been shown.
+ */
+function twoMissHelp(item, misses) {
+  const ch = chapterFor(item.topic);
+  if (!ch || !ch.examples || !ch.examples.length) return null;
+  suggestChapter(item.topic);
+  const ex = ch.examples[misses % ch.examples.length];
+  const steps = h('ol.steps');
+  const ans = h('p.exans', 'Answer: ', h('b', ex.ans));
+  ans.hidden = true;
+  const btn = h('button.btn.btn-sm.btn-teal', { type: 'button' }, 'Show the first step');
+  let shown = 0, finish;
+  const done = new Promise((res) => (finish = res));
+  btn.addEventListener('click', () => {
+    steps.appendChild(h('li', ex.steps[shown]));
+    say(ex.steps[shown], { force: true });
+    shown++;
+    if (shown >= ex.steps.length) { ans.hidden = false; btn.remove(); finish(); }
+    else btn.textContent = 'Next step';
+  });
+  const el = h('div.twomiss',
+    h('b', '🧩 This question has tricked you more than once. Here is how to solve this kind, step by step.'),
+    h('p', h('b', 'Example: '), ex.q), steps, ans, btn,
+    h('p.small', `"${ch.title}" is waiting on your home screen if you want to practise more.`));
+  return { el, done, intro: 'This question has tricked you more than once. Let us go through an example together. Tap to see each step.' };
 }
 
 /**
@@ -100,6 +137,14 @@ export async function practice(root, { title, getNext, seconds, maxItems = 99, m
         await say('Let us look at why. ' + item.exp);
         const left = (voiceOn() ? 3000 : 8000) - (performance.now() - t);
         if (left > 0) await sleep(left);
+        const misses = (mode === 'review' || mode === 'extra') ? missCount(item) : 0;
+        const help = misses >= 2 ? twoMissHelp(item, misses) : null;
+        if (help) {
+          fb.appendChild(help.el);
+          next.textContent = '👆 Go through the steps first';
+          say(help.intro);
+          await help.done;
+        }
         next.disabled = false;
         next.textContent = label;
       } else if (warn) say(warn, { force: true });

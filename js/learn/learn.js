@@ -60,7 +60,8 @@ export function chapterScreen(root, nav, id) {
   const c = chapterById(id);
   const L = store();
   const s = L.ch[id] = L.ch[id] || {};
-  if (!s.read) { s.read = todayIST(); touch(); enqueue(null, app.state); }
+  if (!s.read) s.read = todayIST();
+  if (s.opened !== todayIST()) { s.opened = todayIST(); touch(); enqueue(null, app.state); }
   clear(root);
   const read = () => say([c.title, c.intro, ...c.points].join('. '), { force: true });
   const examples = c.examples.map((ex, i) => {

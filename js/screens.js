@@ -6,6 +6,7 @@ import { birdSVG, petSVG, myPetSVG, PETS, petKind, petSessions, stageName, TOP_S
 import { SHOP, KIND_NAMES, shopItems, newItems, markSeen, nextBatchIn, ITEM } from './shop.js';
 import { petChoices, canChoosePet, chooseNextPet } from './rewards.js';
 import { suggestions } from './careful.js';
+import { chapterOfDay } from './chapterday.js';
 import { areaStatus, areaGames, GATE_FROM } from './progress.js';
 import { BADGES } from './rewards.js';
 import { GAMES } from './games/index.js';
@@ -102,18 +103,22 @@ export function homeScreen(root, nav) {
   const practiseCard = sugg.length && nav.chapter ? h('div.card.suggest', h('b', '📖 Practise these'), h('p.small', 'You found these tricky in your questions. A little practice will help.'),
     h('div.row-btns', sugg.map((c) => h('button.btn.btn-teal', { type: 'button', onclick: () => nav.chapter(c.id) }, `${c.icon} ${c.title}`)))) : null;
 
+  const cday = nav.chapter ? chapterOfDay() : null;
+  const dayCard = cday ? h('div.card.chday', h('b', `📖 Chapter to try today: ${cday.icon} ${cday.title}`),
+    h('p.small', cday.paper === 'NSO' ? 'A science chapter you have not opened yet. Read it, try the examples, then practise 5 questions.' : 'A maths chapter you have not opened yet. Its questions come up in your Olympiad practice.'),
+    h('button.btn.btn-teal', { type: 'button', onclick: () => nav.chapter(cday.id) }, 'Open the chapter')) : null;
   const learn = h('div.card.learncard', h('b', 'Learn and prizes'), h('p.small', 'Chapters that explain each IMO and NSO topic, with worked examples and practice. Treasure puzzles unlock as you complete sessions.'),
     h('div.row-btns', h('button.btn.btn-primary', { type: 'button', onclick: nav.learn }, '📖 Learn chapters'), h('button.btn.btn-sun', { type: 'button', onclick: nav.puzzles }, '🗝️ Treasure puzzles')));
   const records = recordsCard();
   const boxN = Object.keys(app.state.mistakes || {}).length;
   const free = h('div.card', h('b', 'Free play'), h('p.small', 'Extra practice of any game. It does not change your streak.'),
     nav.mistakes ? h('button.btn.btn-sun.fixbtn', { type: 'button', onclick: nav.mistakes }, `🧰 Fix my mistakes${boxN ? ` (${boxN} in the box)` : ''}`) : null,
-    h('div.gamegrid', GAMES.map((g) => h('button.gametile', { type: 'button', onclick: () => nav.free(g.id) }, h('span.gicon', g.icon), h('span', g.name), h('span.small', 'Level ' + (app.state.levels[g.id]?.best || 1))))));
+    h('div.gamegrid', GAMES.map((g) => { const isNew = !(app.state.levels[g.id] && app.state.levels[g.id].plays > 0); return h('button.gametile' + (isNew ? '.isnew' : ''), { type: 'button', onclick: () => nav.free(g.id) }, isNew ? h('span.newtag', 'New!') : null, h('span.gicon', g.icon), h('span', g.name), h('span.small', isNew ? 'Not tried yet' : 'Level ' + (app.state.levels[g.id]?.best || 1))); })));
   const mock = weekend ? h('div.card', h('b', 'Weekend mock test (once a month)'), h('p.small', '35 questions in 60 minutes, like the real paper.'),
     h('div.row-btns', h('button.btn.btn-teal', { type: 'button', onclick: () => nav.mock('IMO') }, 'IMO mock'), h('button.btn.btn-teal', { type: 'button', onclick: () => nav.mock('NSO') }, 'NSO mock'))) : null;
 
   root.append(h('div.screen-in', top, DEMO ? demoBanner() : null,
-    h('div.hello', h('div.bubble', greet(st))), cta, practiseCard, petCard, garden, records, learn, mock, free,
+    h('div.hello', h('div.bubble', greet(st))), cta, practiseCard, dayCard, petCard, garden, records, learn, mock, free,
     pend ? h('p.small.muted', `${pend} result batch${pend === 1 ? '' : 'es'} waiting to upload. `, h('button.link', { type: 'button', onclick: async () => { const s = await sync(); toast(s.ok ? 'Uploaded.' : 'Still offline.'); homeScreen(root, nav); } }, 'Try now')) : null,
     h('p.small.muted.center', 'These games are memory and attention practice. They are not an IQ test.')));
 }

@@ -201,9 +201,10 @@ export function recordAnswer(item, correct, mode) {
       m.wins = (m.wins || 0) + 1;
       if (m.wins >= 2) { delete s.mistakes[item.id]; ev.push({ type: 'retired' }); weekCounter('mRetired'); s.rewards.counters.retired = (s.rewards.counters.retired || 0) + 1; }
       else { m.box = Math.min(INTERVALS.length - 1, (m.box || 0) + 1); m.due = addDays(today, INTERVALS[m.box]); }
-    } else { m.box = 0; m.wins = 0; m.due = addDays(today, INTERVALS[0]); }
+    } else { m.box = 0; m.wins = 0; m.due = addDays(today, INTERVALS[0]); m.misses = (m.misses || 1) + 1; }
   } else if (!correct) {
-    s.mistakes[item.id] = { box: 0, wins: 0, due: addDays(today, INTERVALS[0]), added: today, topic: item.topic };
+    // misses: how many times this question has been got wrong (the first miss put it in the box)
+    s.mistakes[item.id] = { box: 0, wins: 0, due: addDays(today, INTERVALS[0]), added: m ? m.added : today, topic: item.topic, misses: m ? (m.misses || 1) + 1 : 1 };
     weekCounter('mAdded');
   }
   s.rewards.counters.answered = (s.rewards.counters.answered || 0) + 1;

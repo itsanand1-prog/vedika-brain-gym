@@ -20,6 +20,13 @@ export const GAMES = [skysteps, numberecho, whichsecond, starcatcher, quickspot,
 export const THINKING = ['logicgrid', 'beaverlab'];
 // Games offered as the second choice on choice days, in turn.
 export const SECOND_POOL = ['quickspot', 'switchtrail', 'stopgo', 'clocklab', 'pairs'];
+// Games she has never played are offered as one of the two choices on choice days,
+// one at a time, until each has had a turn (approved by Prasad, Dec 26).
+export const SPOTLIGHT = ['pairs', 'sudoku', 'takeaway', 'steplink', 'stopgo', 'clocklab', 'whichsecond'];
+export const neverPlayed = (state, id) => !(state.levels[id] && state.levels[id].plays > 0);
+export function spotlightGame(state, exclude = []) {
+  return SPOTLIGHT.find((id) => !exclude.includes(id) && neverPlayed(state, id)) || null;
+}
 export const GAME = Object.fromEntries(GAMES.map((g) => [g.id, g]));
 registerGames(GAME);
 

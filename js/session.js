@@ -4,7 +4,7 @@
 import { h, clear, uid, todayIST, istParts, weekday, daysBetween, isoNow, sleep } from './util.js';
 import { app, touch } from './state.js';
 import { enqueue, sync } from './api.js';
-import { GAME, ROTATION, THINKING, SECOND_POOL, startLevelFor, recordLevel } from './games/index.js';
+import { GAME, ROTATION, THINKING, SECOND_POOL, startLevelFor, recordLevel, spotlightGame, neverPlayed } from './games/index.js';
 import { runBlock } from './games/engine.js';
 import { spanTrial } from './games/numberecho.js';
 import { balloonBreathing, moveLikeMe, freezePose } from './breaks.js';
@@ -38,10 +38,10 @@ export function todayStatus() {
 /** Close an unfinished session from an earlier day. */
 export function closeStale() {
   const p = progress();
-  if (p && p.date !== todayIST() && !p.finished) {
+  if (p && p.date !== todayIST() && !p.finished && !p.wrapped) {
     enqueue({ sessions: [{ sessionId: p.sessionId, date: p.date, type: p.type, startedAt: p.startedAt, endedAt: p.lastAt || p.startedAt, minutes: +(p.activeSec / 60).toFixed(1), completed: false, stars: p.stars, games: p.games.join(',') }] }, touch());
     saveProgress(null);
-  } else if (p && p.finished && p.date !== todayIST()) saveProgress(null);
+  } else if (p && (p.finished || p.wrapped) && p.date !== todayIST()) saveProgress(null);
 }
 
 function plan(today) {
@@ -61,6 +61,8 @@ function plan(today) {
 }
 export const THINKING_DAYS = [3, 5]; // Wednesday, Friday
 function altGame(first) {
+  const fresh = spotlightGame(app.state, [first]);
+  if (fresh) return fresh;
   const pool = SECOND_POOL.filter((g) => g !== first);
   return pool[(app.state.rotation.next + (app.state.rewards.sessionsDone || 0)) % pool.length];
 }
@@ -201,9 +203,12 @@ export async function runDaily(root, onExit) {
 /** Let the child pick the second game of the day. */
 async function chooseGame(stage, ids) {
   clear(stage);
-  const tiles = ids.filter((id) => GAME[id]).map((id) => h('button.gametile.choice', { type: 'button', 'data-v': id }, h('span.gicon', GAME[id].icon), h('b', GAME[id].name), h('span.small', GAME[id].skill)));
-  stage.append(h('div.card', h('h2.title', 'You choose!'), h('p.lead', 'Which game would you like to play next?'), h('div.gamegrid.choicegrid', tiles)));
-  say('You choose! Which game would you like to play next?');
+  const fresh = ids.filter((id) => GAME[id] && neverPlayed(app.state, id));
+  const tiles = ids.filter((id) => GAME[id]).map((id) => h('button.gametile.choice' + (fresh.includes(id) ? '.isnew' : ''), { type: 'button', 'data-v': id },
+    fresh.includes(id) ? h('span.newtag', 'New!') : null, h('span.gicon', GAME[id].icon), h('b', GAME[id].name), h('span.small', GAME[id].skill)));
+  const line = fresh.length ? `You choose! ${GAME[fresh[0]].name} is a new game you have not tried yet. Which one would you like to play?` : 'You choose! Which game would you like to play next?';
+  stage.append(h('div.card', h('h2.title', 'You choose!'), h('p.lead', fresh.length ? `${GAME[fresh[0]].name} is new for you. Which game would you like to play?` : 'Which game would you like to play next?'), h('div.gamegrid.choicegrid', tiles)));
+  say(line);
   return new Promise((res) => tiles.forEach((t) => t.addEventListener('click', () => res(t.dataset.v), { once: true })));
 }
 
@@ -269,12 +274,19 @@ export function areaLabel(a) {
 
 async function wrapUp(stage, p, ctx) {
   clear(stage);
-  addStars(3);
-  p.stars += 3;
-  const newBadges = checkBadges();
+  // The end screen can open twice (a reload before "Back to home" is tapped):
+  // the 3 stars and the session row are sent the first time only.
+  let newBadges = [];
+  if (!p.wrapped) {
+    addStars(3);
+    p.stars += 3;
+    newBadges = checkBadges();
+    p.wrapped = true;
+    saveProgress(p);
+    const sessionRow = { sessionId: ctx.sessionId, date: ctx.date, type: 'daily', startedAt: p.startedAt, endedAt: isoNow(), minutes: +(p.activeSec / 60).toFixed(1), completed: true, stars: p.stars, games: p.games.join(',') };
+    enqueue({ sessions: [sessionRow] }, touch());
+  }
   const r = app.state.rewards;
-  const sessionRow = { sessionId: ctx.sessionId, date: ctx.date, type: 'daily', startedAt: p.startedAt, endedAt: isoNow(), minutes: +(p.activeSec / 60).toFixed(1), completed: true, stars: p.stars, games: p.games.join(',') };
-  enqueue({ sessions: [sessionRow] }, touch());
   const lines = allPraise(p.events, 3);
   const grew = p.events.some((e) => e.type === 'grew');
   stage.append(

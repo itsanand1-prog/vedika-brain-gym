@@ -67,6 +67,8 @@ function suggest(r, topic) {
   r.suggest = (r.suggest || []).filter((x) => x.ch !== ch.id).concat({ ch: ch.id, topic, on: todayIST() }).slice(-4);
   return ch;
 }
+/** Put a topic's chapter on the home screen's "Practise these" card. */
+export function suggestChapter(topic) { return suggest(app.state.rewards, topic); }
 /** Practice done in a chapter: its suggestion is no longer needed. */
 export function clearSuggestion(chId, rewards = app.state.rewards) {
   rewards.suggest = (rewards.suggest || []).filter((x) => x.ch !== chId);
