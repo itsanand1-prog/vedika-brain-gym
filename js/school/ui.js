@@ -16,8 +16,35 @@ const LET = ['A', 'B', 'C', 'D'];
 export const school = () => (app.state.school = E.normaliseSchool(app.state.school));
 export const focusList = () => String(app.settings.schoolFocus || '').split(',').map((x) => x.trim()).filter(Boolean);
 
+/**
+ * One-time Revision Nest import (stage 3): the parent loads the file on the Parent page; the data script
+ * keeps it as a setting. Applied once: chapter levels (never lowered), answer counts, stars, badges,
+ * open Revision Nest mistakes (they make their chapters come up sooner) and the session history.
+ */
+export function applyImport() {
+  let imp = null;
+  try { imp = app.settings.schoolImport ? JSON.parse(app.settings.schoolImport) : null; } catch { imp = null; }
+  const s = school();
+  if (!imp || !imp.v || s.imp === imp.v) return false;
+  for (const [id, m] of Object.entries(imp.mods || {})) {
+    const cs = E.chState(s, id);
+    cs.lvl = Math.max(cs.lvl, Math.min(3, Math.max(1, m.lvl | 0)));
+    cs.att += m.att | 0; cs.tot += m.tot | 0; cs.cor += m.cor | 0;
+    if (m.last && (!cs.last || m.last > cs.last)) cs.last = m.last;
+  }
+  const base = {}; for (const id of Object.keys(imp.mods || {})) base[id] = E.chState(s, id).tot;
+  s.rn = { base, badges: (imp.badges || []).map((b) => b.label || b.id), mistakes: (imp.mistakes || []).map((x) => ({ label: x.label, chapter: x.chapter, wrong: x.wrong, right: x.right })), sessions: (imp.sessions || []).length, from: (imp.sessions || [])[0] ? imp.sessions[0].d : '', to: (imp.sessions || []).length ? imp.sessions[imp.sessions.length - 1].d : '', stars: imp.stars | 0 };
+  if (imp.stars > 0) addStars(Math.min(500, imp.stars | 0));
+  s.imp = imp.v;
+  touch();
+  enqueue(null, app.state); // keep it with her saved progress, so it is applied only once on any device
+  sync().catch(() => {});
+  return true;
+}
+
 /* ------------------------------------------------------------ home card --- */
 export function schoolCard(nav) {
+  const fresh = applyImport();
   const s = school();
   const due = Object.values(s.m).filter((m) => m[1] <= todayIST()).length;
   const n = focusList().length;
@@ -28,7 +55,9 @@ export function schoolCard(nav) {
       h('button.btn.btn-primary', { type: 'button', disabled: !n, onclick: nav.school }, '▶ Start school revision'),
       h('button.btn.btn-teal', { type: 'button', disabled: !n, onclick: nav.schoolNotes }, '📒 School notes'),
       h('button.btn.btn-sun', { type: 'button', disabled: !Object.keys(s.m).length, onclick: nav.schoolFix }, `🧰 Fix school mistakes${Object.keys(s.m).length ? ` (${Object.keys(s.m).length})` : ''}`)),
-    due ? h('p.small', `${due} school mistake${due === 1 ? ' is' : 's are'} ready to try again.`) : null);
+    due ? h('p.small', `${due} school mistake${due === 1 ? ' is' : 's are'} ready to try again.`) : null,
+    s.rn && s.rn.badges.length ? h('p.small', `🏅 From Revision Nest: ${s.rn.badges.join(', ')}.`) : null,
+    fresh && s.rn ? h('p.note', `🎁 Your Revision Nest progress has arrived: ${s.rn.stars} stars and ${s.rn.badges.length} badges.`) : null);
 }
 
 /* ------------------------------------------------------- reading a part --- */
@@ -40,7 +69,8 @@ function partView(ch, pi) {
   const sets = (p.sets || []).map((s) => h('div.setbox', h('b', s.name),
     s.pairs ? h('ul.setlist', s.pairs.map((pr) => h('li', h('b', pr[0]), ' → ', pr[1]))) :
     s.cats ? h('div.catgrid', Object.entries(s.cats).map(([c, it]) => h('div', h('b', c), h('p.small', it.join(', '))))) :
-    s.steps ? h('ol.steps', s.steps.map((x) => h('li', x))) : null));
+    s.steps ? h('ol.steps', s.steps.map((x) => h('li', x))) :
+    s.words ? h('p.wordlist', { lang: s.lang === 'hi' ? 'hi' : 'en' }, s.words.map((w) => (typeof w === 'string' ? w : w.w)).join(' · ')) : null));
   return h('div', h('h3.title', p.t), h('ul.readlist', (p.lines || []).map((x) => lineEl(typeof x === 'string' ? x : x.x))), sets);
 }
 function partSpeech(ch, pi) {
@@ -381,7 +411,8 @@ export async function runSchool(root, back, { mode = 'school', chapters = null, 
   const chosen = chapters || E.chooseChapters(ix, s, focusList(), today);
   if (!chosen.length) { clear(root).append(h('div.card', h('h2.title', 'School revision'), h('p', 'No chapters are ticked yet. A parent ticks the chapters done in school on the Parent page.'), h('button.btn.btn-primary', { type: 'button', onclick: back }, 'Back'))); return; }
   const ctx = { sessionId: uid('sch'), date: today, mode };
-  E.OPT.speak = app.settings.schoolSpeak !== 'off' && listenAvailable(); // "Say it" questions: Parent page switch, and the browser must be able to listen
+  E.OPT.speak = app.settings.schoolSpeak !== 'off' && listenAvailable();
+  applyImport(); // "Say it" questions: Parent page switch, and the browser must be able to listen
   const sess = E.newSess(chosen);
   clear(root);
   const timer = h('span.clock', ''), body = h('div');

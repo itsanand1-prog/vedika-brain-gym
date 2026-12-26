@@ -333,7 +333,9 @@ export function chooseChapters(ix, school, focus, today, R = rng(Date.now() >>> 
     const acc = cs.tot ? cs.cor / cs.tot : 0.5;
     const stale = cs.last ? Math.min(7, Math.max(0, (Date.parse(today) - Date.parse(cs.last)) / 86400000)) / 7 : 1;
     const unread = nextUnread(ch, cs) !== null ? 0.6 : 0;
-    const misses = Object.keys(school.m).filter((k) => k.startsWith(id + '.')).length;
+    // an open Revision Nest mistake brings its chapter up sooner, until she has answered 10 questions in it here
+    const rnOpen = school.rn && school.rn.mistakes && (cs.tot - ((school.rn.base || {})[id] || 0)) < 10 ? school.rn.mistakes.filter((x) => x.chapter === id).length : 0;
+    const misses = Object.keys(school.m).filter((k) => k.startsWith(id + '.')).length + rnOpen;
     return { id, subject: ch.subject, v: (1 - acc) * 2 + stale + unread + Math.min(misses, 4) * 0.2 + R() * 0.5 };
   }).sort((a, b) => b.v - a.v);
   const out = [];

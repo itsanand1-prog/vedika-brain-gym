@@ -33,7 +33,7 @@ async function load(root, back) {
   try { d = await parentData(); } catch (e) { d = { ok: false, error: 'offline' }; }
   if (d && d.settings) normaliseSettings(d.settings);
   if (!d.ok) { logout('parent'); if (d.error === 'auth') return parentApp(root, back); clear(root).appendChild(h('div.card', 'Could not load data. Check the internet connection.', h('button.btn', { onclick: back }, 'Back'))); return; }
-  const tabs = ['Overview', 'Brain games', 'Olympiad', 'Weekly sheet', 'Controls'];
+  const tabs = ['Overview', 'Brain games', 'Olympiad', 'School', 'Weekly sheet', 'Controls'];
   let cur = 0;
   const tabbar = h('div.tabs');
   const view = h('div.card.tabview');
@@ -41,7 +41,7 @@ async function load(root, back) {
     clear(tabbar);
     tabs.forEach((t, i) => tabbar.appendChild(h('button' + (i === cur ? '.on' : ''), { type: 'button', onclick: () => { cur = i; draw(); } }, t)));
     clear(view);
-    [thisWeek, games, olympiad, weekly, controls][cur](view, d, () => load(root, back));
+    [thisWeek, games, olympiad, schoolView, weekly, controls][cur](view, d, () => load(root, back));
   };
   clear(root).appendChild(h('div.screen-in.parent',
     h('div.topbar', h('div.brand.small', `${d.profile.name} · Parent page`), h('div.topbtns', h('button.chip', { type: 'button', onclick: () => load(root, back) }, 'Refresh'), h('button.chip', { type: 'button', onclick: () => { logout('parent'); back(); } }, 'Log out'))),
@@ -243,6 +243,50 @@ function controls(v, d, reload) {
   );
 }
 
+/** School tab: chapter levels and coverage, week-by-week % correct by subject, open mistakes, Revision Nest. */
+function schoolView(v, d) {
+  const sc = d.school || {};
+  const c = sc.c || {}, m = sc.m || {};
+  const SUB = { evs: 'EVS', maths: 'Maths', english: 'English', hindi: 'Hindi' };
+  v.append(h('h3', 'School revision'), h('p.small', `${sc.n || 0} school sessions done here. ${Object.keys(m).length} school mistakes waiting to be fixed.`));
+  // week by week, % correct by subject
+  const weeks = Object.keys(d.schoolWeeks || {}).sort().slice(-8);
+  if (weeks.length) {
+    v.append(h('h3', 'Correct answers by week'), h('table.tbl', h('thead', h('tr', h('th', 'Week from'), ...Object.values(SUB).map((x) => h('th', x)))),
+      h('tbody', weeks.map((wk) => h('tr', h('td', wk), ...Object.keys(SUB).map((s) => { const e = d.schoolWeeks[wk][s]; return h('td', e && e.n ? `${Math.round((100 * e.right) / e.n)}% (${e.n})` : '–'); }))))));
+  } else v.append(h('p.small.muted', 'No school answers in the last 12 weeks yet.'));
+  const list = h('div', h('p.small.muted', 'Loading chapters…'));
+  v.append(h('h3', 'Chapters'), list);
+  loadSchool().then((ix) => {
+    clear(list);
+    if (!ix) { list.append(h('p.small.muted', 'Load the school content file on the Controls tab to see chapters.')); return; }
+    const focus = new Set(String(d.settings.schoolFocus || '').split(',').filter(Boolean));
+    for (const sub of Object.keys(SUB)) {
+      const chs = [...ix.chapters.values()].filter((ch) => ch.subject === sub && (focus.has(ch.id) || c[ch.id]));
+      if (!chs.length) continue;
+      list.append(h('b', SUB[sub]), h('table.tbl', h('thead', h('tr', h('th', 'Chapter'), h('th', 'Level'), h('th', 'Correct'), h('th', 'Parts read'), h('th', 'Facts asked'), h('th', 'Mistakes'))),
+        h('tbody', chs.map((ch) => {
+          const cs = c[ch.id] || { lvl: 1, cor: 0, tot: 0, rd: 0, fu: '' };
+          const read = ch.parts.filter((_, i) => cs.rd & (1 << i)).length;
+          const asked = ch.facts.filter((f) => (cs.fu || '').length > f.idx && parseInt(cs.fu[f.idx], 36)).length;
+          const miss = Object.keys(m).filter((k) => k.startsWith(ch.id + '.')).length;
+          return h('tr', h('td', ch.title, focus.has(ch.id) ? '' : h('span.small.muted', ' (not ticked)')), h('td', String(cs.lvl || 1)), h('td', cs.tot ? `${Math.round((100 * cs.cor) / cs.tot)}% of ${cs.tot}` : '–'), h('td', `${read} of ${ch.parts.length}`), h('td', ch.facts.length ? `${Math.round((100 * asked) / ch.facts.length)}%` : '–'), h('td', miss ? String(miss) : '–'));
+        }))));
+    }
+  });
+  // Revision Nest
+  let imp = null; try { imp = d.settings.schoolImport ? JSON.parse(d.settings.schoolImport) : null; } catch (e) { imp = null; }
+  if (imp) {
+    v.append(h('h3', 'From Revision Nest'),
+      h('p.small', `${(imp.sessions || []).length} sessions from ${imp.sessions && imp.sessions[0] ? imp.sessions[0].d : ''} to ${imp.sessions && imp.sessions.length ? imp.sessions[imp.sessions.length - 1].d : ''}. ${imp.stars || 0} stars and these badges came across: ${(imp.badges || []).map((b) => b.label).join(', ')}.`),
+      sc.imp === imp.v ? null : h('p.note', 'This reaches her the next time she opens Brain Gym.'));
+    if ((imp.mistakes || []).length) v.append(h('b', 'Mistakes still open in Revision Nest'), h('ul.small', imp.mistakes.map((x) => h('li', `${x.label}: wrote "${x.wrong}", right is "${x.right}"`))));
+    if (Object.keys(imp.writing || {}).length) v.append(h('b', 'Writing practice (stays in Revision Nest)'), h('ul.small', Object.values(imp.writing).map((w) => h('li', `${w.title}: level ${w.lvl}, ${w.cor} of ${w.tot} marks, last ${w.last}`))));
+    v.append(h('details', h('summary', 'Revision Nest session history'), h('table.tbl', h('thead', h('tr', h('th', 'Date'), h('th', 'Subject'), h('th', 'Session'), h('th', 'Score'))),
+      h('tbody', (imp.sessions || []).slice().reverse().map((x) => h('tr', h('td', x.d), h('td', x.subject), h('td', x.title), h('td', x.max ? `${x.score} / ${x.max}` : '–')))))));
+  }
+}
+
 /** School revision: load the content file, and tick the chapters done in school. */
 function schoolControls(d, act, reload) {
   const box = h('div.ctl', h('b', 'School revision'));
@@ -259,6 +303,17 @@ function schoolControls(d, act, reload) {
     load.disabled = false;
   } }, 'Load');
   box.append(h('p.small', d.settings.schoolVersion ? `Content loaded: version ${d.settings.schoolVersion}.` : 'No school content loaded yet.'), h('div.row-btns', file, load, prog));
+  // Revision Nest import (stage 3): one file, applied once on her device.
+  const rnFile = h('input', { type: 'file', accept: '.json,application/json', 'aria-label': 'Revision Nest import file' });
+  let rnDone = null; try { rnDone = d.settings.schoolImport ? JSON.parse(d.settings.schoolImport) : null; } catch (e) { rnDone = null; }
+  box.append(h('p.small', h('b', 'Revision Nest progress: '), rnDone ? `loaded (${Object.keys(rnDone.mods || {}).length} chapters, ${rnDone.stars || 0} stars, ${(rnDone.badges || []).length} badges). It reaches her the next time she opens Brain Gym.` : 'not loaded yet.'),
+    h('div.row-btns', rnFile, h('button.btn.btn-sm', { type: 'button', onclick: async () => {
+      const f = rnFile.files && rnFile.files[0];
+      if (!f) return toast('Choose the Revision Nest import file first.');
+      const text = await f.text();
+      try { const j = JSON.parse(text); if (!j.v || !j.mods) throw new Error('x'); } catch (e) { return toast('That is not a Revision Nest import file.'); }
+      act('schoolImport', { value: text }, 'Revision Nest progress loaded.');
+    } }, 'Load')));
   // "Say it" questions: Chrome sends the recording to Google to turn it into text.
   const speakOn = d.settings.schoolSpeak !== 'off';
   box.append(h('p.small', h('b', '"Say it" questions: '), speakOn ? 'on. ' : 'off. ', 'She reads a word aloud and Chrome checks it. Chrome sends the recording to Google to recognise it.'),
