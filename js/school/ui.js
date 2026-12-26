@@ -4,7 +4,7 @@
 import { h, clear, uid, todayIST, isoNow, sleep, toast, R as RAND } from '../util.js';
 import { app, touch } from '../state.js';
 import { enqueue, sync } from '../api.js';
-import { say, stop, voiceOn } from '../speech.js';
+import { say, stop, voiceOn, listen, listenAvailable } from '../speech.js';
 import { addStars } from '../rewards.js';
 import { loadSchool } from './content.js';
 import * as E from './engine.js';
@@ -56,12 +56,12 @@ async function readPart(body, ch, pi, { first = true } = {}) {
   const btn = h('button.btn.btn-primary.btn-lg', { type: 'button', disabled: true }, '⏳ Read it first…');
   const card = h('div.card.readcard',
     h('div.q-head', h('span.pill', `${SUBJ[ch.subject][1]} ${ch.title} · part ${pi + 1} of ${ch.parts.length}`),
-      h('button.say-again', { type: 'button', 'aria-label': 'Read aloud', onclick: () => say(partSpeech(ch, pi), { force: true, rate: 0.9 }) }, '🔊')),
+      h('button.say-again', { type: 'button', 'aria-label': 'Read aloud', onclick: () => say(partSpeech(ch, pi), { force: true, rate: 0.9, lang: ch.lang }) }, '🔊')),
     h('p.small', first ? 'Read this carefully. The questions that follow are only about what is here.' : 'Read this part.'),
     partView(ch, pi), h('div.sess-foot', btn));
   body.appendChild(card);
   const t0 = performance.now();
-  if (voiceOn()) say(partSpeech(ch, pi), { rate: 0.9 });
+  if (voiceOn()) say(partSpeech(ch, pi), { rate: 0.9, lang: ch.lang });
   const need = Math.min(45000, Math.max(8000, words * 250));
   while (performance.now() - t0 < need) { await sleep(500); }
   btn.disabled = false; btn.textContent = 'I have read it ✓';
@@ -75,12 +75,12 @@ async function readPart(body, ch, pi, { first = true } = {}) {
 function qHead(q, ix, n) {
   const ch = ix.chapters.get(q.ch);
   return h('div.q-head', h('span.pill', `${SUBJ[ch.subject][1]} ${ch.title} · ${n}`),
-    h('button.say-again', { type: 'button', 'aria-label': 'Read aloud', onclick: () => say(speakQ(q), { force: true }) }, '🔊'));
+    h('button.say-again', { type: 'button', 'aria-label': 'Read aloud', onclick: () => say(q.audio || speakQ(q), { force: true, lang: q.lang }) }, '🔊'));
 }
 function speakQ(q) {
   let t = q.prompt.replace(/____/g, ' blank ');
   if (q.type === 'mcq') t += ' Options: ' + q.opts.map((o, i) => `${LET[i]}, ${o}`).join('. ');
-  if (q.type === 'tf') t += ' True or false?';
+  if (q.type === 'tf') t += q.lang === 'hi' ? ' सही या गलत?' : ' True or false?';
   return t.replace(/(\d+)\/(\d+)/g, '$1 over $2').replace(/−/g, ' minus ').replace(/×/g, ' times ').replace(/÷/g, ' divided by ');
 }
 const tapOnce = (els) => new Promise((res) => els.forEach((b, i) => b.addEventListener('click', () => res(i), { once: true })));
@@ -97,6 +97,12 @@ async function askQ(card, q, ix) {
   look.addEventListener('click', () => { looked = true; lookBox.hidden = false; clear(lookBox).append(h('b', 'From your summary:'), h('ul.readlist', q.look.map(lineEl))); look.disabled = true; });
   const foot = h('div.sess-foot', q.look && q.look.length && q.subject !== 'maths' ? look : null);
   card.append(h('div.qprompt', q.prompt), q.fig ? h('div.fig', { html: q.fig }) : null);
+  if (q.audio) {
+    // listening questions: the word is said, never shown
+    card.append(h('div.row-btns', h('button.btn.btn-teal', { type: 'button', onclick: () => say(q.audio, { force: true, rate: 0.8, lang: q.lang }) }, '🔊 Hear it again')));
+    say(q.audio, { force: true, rate: 0.8, lang: q.lang });
+  }
+  const HI = q.lang === 'hi';
   let res;
   if (q.type === 'mcq') {
     const opts = h('div.opt-grid', q.opts.map((o, i) => h('button.opt', { type: 'button' }, h('span.optlet', LET[i]), h('span', o))));
@@ -106,7 +112,7 @@ async function askQ(card, q, ix) {
     [...opts.children].forEach((b, i) => { b.disabled = true; if (i === q.ans) b.classList.add('right'); if (i === pick && !ok) b.classList.add('wrong'); });
     res = { ok, given: q.opts[pick] };
   } else if (q.type === 'tf') {
-    const row = h('div.opt-row', h('button.opt.opt-big', { type: 'button' }, '✔ True'), h('button.opt.opt-big', { type: 'button' }, '✘ False'));
+    const row = h('div.opt-row', h('button.opt.opt-big', { type: 'button' }, HI ? '✔ सही' : '✔ True'), h('button.opt.opt-big', { type: 'button' }, HI ? '✘ गलत' : '✘ False'));
     card.append(row, lookBox, foot);
     const pick = (await tapOnce([...row.children])) === 0;
     const ok = pick === q.ans;
@@ -124,8 +130,60 @@ async function askQ(card, q, ix) {
   else if (q.type === 'sort') res = await sortQ(card, q, lookBox, foot);
   else if (q.type === 'order') res = await orderQ(card, q, lookBox, foot);
   else if (q.type === 'num' || q.type === 'steps') res = await mathsQ(card, q, foot);
+  else if (q.type === 'tiles') res = await tilesQ(card, q, foot);
+  else if (q.type === 'speak') res = await speakQ2(card, q, foot);
   look.disabled = true;
   return { ...res, looked };
+}
+
+/** Build the heard word from tiles (letters, or written syllables in Hindi). */
+function tilesQ(card, q, foot) {
+  return new Promise((done) => {
+    const picked = [];
+    const slot = h('div.tileslot', { 'aria-live': 'polite' });
+    const tiles = q.tiles.map((t, i) => h('button.tile', { type: 'button', 'data-i': i }, t));
+    const pool = h('div.tilepool', tiles);
+    const undo = h('button.btn.btn-sm', { type: 'button' }, '⌫ Undo');
+    const go = h('button.btn.btn-primary', { type: 'button', disabled: true }, 'Done');
+    const draw = () => { slot.textContent = picked.map((i) => q.tiles[i]).join('') || ' '; tiles.forEach((b, i) => { b.disabled = picked.includes(i); }); go.disabled = !picked.length; };
+    tiles.forEach((b, i) => b.addEventListener('click', () => { picked.push(i); draw(); }));
+    undo.addEventListener('click', () => { picked.pop(); draw(); });
+    go.addEventListener('click', () => {
+      tiles.forEach((b) => { b.disabled = true; }); undo.disabled = true; go.disabled = true;
+      const given = picked.map((i) => q.tiles[i]).join('');
+      const ok = given.normalize('NFC') === q.answerText.normalize('NFC');
+      slot.classList.add(ok ? 'right' : 'wrong');
+      done({ ok, given });
+    });
+    card.append(slot, pool, h('div.row-btns', undo, go), foot);
+    draw();
+  });
+}
+
+/** "Say it": she reads the word aloud and the browser checks it. After two tries she can mark it herself. */
+function speakQ2(card, q, foot) {
+  return new Promise((done) => {
+    const word = h('div.sayword', { lang: q.lang === 'hi' ? 'hi' : 'en' }, q.word);
+    const status = h('p.small', 'Press the microphone, then say the word.');
+    const mic = h('button.btn.btn-primary.btn-lg', { type: 'button' }, '🎤 Say it');
+    const self = h('button.btn.btn-sm', { type: 'button', hidden: true }, '🙋 I said it');
+    const hear = h('button.btn.btn-sm.btn-teal', { type: 'button' }, '🔊 How does it sound?');
+    let tries = 0;
+    hear.addEventListener('click', () => say(q.word, { force: true, rate: 0.8, lang: q.lang }));
+    const norm = (s) => String(s || '').normalize('NFC').toLowerCase().replace(/[\u093C\u0901]/g, '').replace(/[.,!?।'"]/g, '').replace(/\s+/g, '').trim();
+    mic.addEventListener('click', async () => {
+      mic.disabled = true; status.textContent = '👂 Listening…';
+      const heard = await listen(q.lang, 6000);
+      tries++;
+      const ok = heard.some((x) => q.accept.some((a) => norm(x) === norm(a) || norm(x).split(' ').includes(norm(a))));
+      if (ok) { status.textContent = `✅ I heard "${heard[0]}".`; self.hidden = true; hear.disabled = true; done({ ok: true, given: heard[0] }); return; }
+      status.textContent = heard.length ? `I heard "${heard[0]}". Try again, slowly and clearly.` : 'I did not hear anything. Try again, a little louder.';
+      mic.disabled = false;
+      if (tries >= 2) self.hidden = false;
+    });
+    self.addEventListener('click', () => { mic.disabled = true; self.disabled = true; hear.disabled = true; done({ ok: true, given: '(said it)', self: true }); });
+    card.append(word, q.hint ? h('p.small.muted', q.hint) : null, h('div.row-btns', mic, hear, self), status, foot);
+  });
 }
 
 function matchQ(card, q, lookBox, foot) {
@@ -272,12 +330,13 @@ async function feedback(card, q, res) {
   const ok = res.ok && !res.looked;
   const lines = [];
   if (res.looked && res.ok) lines.push(h('b', '👀 Good, you found it in your summary. It will come back later so you can remember it without looking.'));
+  else if (res.self) lines.push(h('b', '🙋 Thank you. Say it once more to yourself, slowly.'));
   else if (res.ok) lines.push(h('b', '✅ Correct!'));
   else lines.push(h('b', res.score ? `Not all right this time: ${res.score} of ${res.max}.` : 'Not this time.'));
   if (!res.ok) {
     if (q.type === 'mcq') lines.push(h('p', 'The answer is ', h('b', q.opts[q.ans]), '.'));
     if (q.type === 'tf') lines.push(h('p', q.ans ? 'This sentence is true.' : ['This sentence is false. ', q.fix ? h('span', 'Correct: ', h('b', q.fix)) : null]));
-    if (q.type === 'type') lines.push(h('p', 'The answer is ', h('b', q.answerText), '.'));
+    if (q.type === 'type' || q.type === 'tiles') lines.push(h('p', 'The answer is ', h('b', q.answerText), '.'));
     if (q.type === 'match') lines.push(h('ul.readlist', q.pairs.map((p) => h('li', h('b', p[0]), ' → ', p[1]))));
     if (q.type === 'sort' && res.fixText) lines.push(h('p', 'These go here: ', h('b', res.fixText)));
     if (q.type === 'order') lines.push(h('ol.steps', q.seq.map((x) => h('li', x))));
@@ -295,7 +354,7 @@ async function feedback(card, q, res) {
   if (!res.ok) {
     next.disabled = true; next.textContent = '📒 Read why first…';
     const t = performance.now();
-    if (q.subject !== 'maths' && q.look) await say('Let us look at your summary. ' + q.look.map(plainLine).join(' '));
+    if (q.subject !== 'maths' && q.look) await say((q.lang === 'hi' ? 'अपना सार देखो। ' : 'Let us look at your summary. ') + q.look.map(plainLine).join(' '), { lang: q.lang });
     else if (q.explain) await say(q.explain.replace(/−/g, ' minus ').replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/(\d+)\/(\d+)/g, '$1 over $2'));
     const left = (voiceOn() ? 2000 : 6000) - (performance.now() - t);
     if (left > 0) await sleep(left);
@@ -322,6 +381,7 @@ export async function runSchool(root, back, { mode = 'school', chapters = null, 
   const chosen = chapters || E.chooseChapters(ix, s, focusList(), today);
   if (!chosen.length) { clear(root).append(h('div.card', h('h2.title', 'School revision'), h('p', 'No chapters are ticked yet. A parent ticks the chapters done in school on the Parent page.'), h('button.btn.btn-primary', { type: 'button', onclick: back }, 'Back'))); return; }
   const ctx = { sessionId: uid('sch'), date: today, mode };
+  E.OPT.speak = app.settings.schoolSpeak !== 'off' && listenAvailable(); // "Say it" questions: Parent page switch, and the browser must be able to listen
   const sess = E.newSess(chosen);
   clear(root);
   const timer = h('span.clock', ''), body = h('div');
@@ -354,8 +414,8 @@ export async function runSchool(root, back, { mode = 'school', chapters = null, 
       const res = await askQ(card, q, ix);
       stop();
       const ms = performance.now() - qs;
-      const good = res.ok && !res.looked;
-      E.recordSchool(ix, s, q, good, today, sess);
+      const good = res.ok && !res.looked && !res.self;
+      E.recordSchool(ix, s, q, good, today, sess, { self: !!res.self });
       if (good) { right++; if (stars < (mode === 'fix' ? 5 : 10)) { stars++; addStars(1); } } // at most 10 stars a sub-session (5 for fixing), to keep the shop fair
       rows.push(answerRow(q, ctx, res, ms));
       touch();
@@ -416,7 +476,7 @@ function chapterNotes(root, ch, back) {
   ch.parts.forEach((p, pi) => {
     const read = E.partRead(cs, pi);
     const mark = h('button.btn.btn-sm' + (read ? '' : '.btn-teal'), { type: 'button', disabled: read, onclick: (e) => { E.markRead(s, ch.id, pi); touch(); enqueue(null, app.state); e.currentTarget.disabled = true; e.currentTarget.textContent = '✓ Read'; } }, read ? '✓ Read' : 'I have read this part');
-    root.append(h('div.card.readcard', h('div.q-head', h('span.pill', `Part ${pi + 1} of ${ch.parts.length}`), h('button.say-again', { type: 'button', 'aria-label': 'Read aloud', onclick: () => say(partSpeech(ch, pi), { force: true, rate: 0.9 }) }, '🔊')), partView(ch, pi), h('div.sess-foot', mark)));
+    root.append(h('div.card.readcard', h('div.q-head', h('span.pill', `Part ${pi + 1} of ${ch.parts.length}`), h('button.say-again', { type: 'button', 'aria-label': 'Read aloud', onclick: () => say(partSpeech(ch, pi), { force: true, rate: 0.9, lang: ch.lang }) }, '🔊')), partView(ch, pi), h('div.sess-foot', mark)));
   });
   root.append(h('div.sess-foot', h('button.btn', { type: 'button', onclick: () => { stop(); back(); } }, 'Back to notes')));
 }

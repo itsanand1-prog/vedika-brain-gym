@@ -9,7 +9,17 @@ import { GENS } from './maths.js';
 
 /* ------------------------------------------------------------ content --- */
 const MARK = /\[\[([^\]]+)\]\]/;
-const FORM_BITS = { blank: 1, tfT: 2, tfF: 4, q: 8, type: 16, match: 1, askR: 2, askL: 4, tfP: 8, sort: 1, which: 2, tfS: 4, order: 1, after: 2, before: 4, gen: 1 };
+const FORM_BITS = { blank: 1, tfT: 2, tfF: 4, q: 8, type: 16, match: 1, askR: 2, askL: 4, tfP: 8, sort: 1, which: 2, tfS: 4, order: 1, after: 2, before: 4, gen: 1, hear: 1, spell: 2, speak: 4 };
+
+/** Options set by the screens: speak = "Say it" questions allowed (Parent page switch and the browser can listen). */
+export const OPT = { speak: false };
+
+// Built-in words for question wording, by chapter language.
+export const TX = {
+  en: { match: 'Match each one: ', sort: 'Sort them: ', order: 'Put these in the right order: ', after: (n, x) => `${n}: what comes just after "${x}"?`, before: (n, x) => `${n}: what comes just before "${x}"?`, hear: 'Listen. Which spelling is right?', spell: 'Listen and spell the word.', speak: 'Say this word aloud.' },
+  hi: { match: 'मिलान करो: ', sort: 'सही समूह में रखो: ', order: 'सही क्रम में लगाओ: ', after: (n, x) => `${n}: "${x}" के ठीक बाद क्या आता है?`, before: (n, x) => `${n}: "${x}" के ठीक पहले क्या आता है?`, hear: 'सुनो। सही वर्तनी कौन-सी है?', spell: 'सुनो और शब्द बनाओ।', speak: 'यह शब्द बोलकर पढ़ो।' },
+};
+const tx = (lang) => TX[lang] || TX.en;
 
 /** Split "text [[ans|w1|w2|w3]] text" into parts. */
 export function parseLine(x) {
@@ -29,12 +39,13 @@ export function chapterFacts(ch) {
       const L = typeof ln === 'string' ? { x: ln } : ln;
       const pl = parseLine(L.x);
       if (!pl.ans) return; // a line without a key word is reading only
-      out.push({ id: `${ch.id}.${pi}.l${li}`, ch: ch.id, part: pi, kind: 'line', x: L.x, q: L.q || null, typed: L.typed !== false, ...pl });
+      out.push({ id: `${ch.id}.${pi}.l${li}`, ch: ch.id, part: pi, kind: 'line', x: L.x, q: L.q || null, typed: L.typed !== false && (ch.lang || 'en') !== 'hi', ...pl }); // no typing in Hindi: tiles and choices only
     });
     (p.sets || []).forEach((s, si) => {
       if (s.pairs) s.pairs.forEach((pr, k) => out.push({ id: `${ch.id}.${pi}.p${si}.${k}`, ch: ch.id, part: pi, kind: 'pair', set: s, l: pr[0], r: pr[1] }));
       else if (s.cats) Object.entries(s.cats).forEach(([c, items]) => items.forEach((it, k) => out.push({ id: `${ch.id}.${pi}.s${si}.${c}.${k}`, ch: ch.id, part: pi, kind: 'sort', set: s, item: it, cat: c })));
       else if (s.steps) s.steps.forEach((st, k) => out.push({ id: `${ch.id}.${pi}.o${si}.${k}`, ch: ch.id, part: pi, kind: 'step', set: s, step: st, k }));
+      else if (s.words) s.words.forEach((wd, k) => { const W = typeof wd === 'string' ? { w: wd } : wd; out.push({ id: `${ch.id}.${pi}.w${si}.${k}`, ch: ch.id, part: pi, kind: 'word', set: s, w: W.w, m: W.m || '', alt: W.alt || [], lang: s.lang || ch.lang || 'en' }); });
     });
     (p.gens || []).forEach((g) => { if (GENS[g]) out.push({ id: `${ch.id}.${pi}.g.${g}`, ch: ch.id, part: pi, kind: 'gen', gen: g }); });
   });
@@ -91,6 +102,7 @@ function formsFor(f, lvl) {
     case 'sort': return [lvl >= 2 ? 'sort' : null, f.set.ask ? 'which' : null, f.set.say ? 'tfS' : null].filter(Boolean);
     case 'step': return [lvl >= 2 && f.set.steps.length >= 4 ? 'order' : null, f.k < f.set.steps.length - 1 ? 'after' : null, lvl >= 2 && f.k > 0 ? 'before' : null].filter(Boolean);
     case 'gen': return ['gen'];
+    case 'word': return [f.set.hear !== false && variants(f.w, f.lang).length >= 2 ? 'hear' : null, (lvl >= 2 || f.set.hear === false) && f.set.spell !== false ? 'spell' : null, OPT.speak && f.set.speak !== false ? 'speak' : null].filter(Boolean);
     default: return [];
   }
 }
@@ -145,7 +157,7 @@ export function buildQuestion(ix, chId, f, form, R, cs) {
     if (form === 'match') {
       const pick = [[f.l, f.r], ...R.sample(others, Math.min(3, others.length))];
       const fids = pick.map((p) => `${chId}.${f.part}.p${lookPart.sets.indexOf(s)}.${s.pairs.findIndex((q) => q[0] === p[0])}`);
-      return { ...base, fids, key: `${f.id}:match:${pick.map((p) => p[0]).sort().join('/')}`, type: 'match', prompt: s.matchq || `Match each one: ${s.name}`, pairs: pick, look: pick.map((p) => fill(s.say || '{l}: {r}', { l: p[0], r: p[1] })) };
+      return { ...base, fids, key: `${f.id}:match:${pick.map((p) => p[0]).sort().join('/')}`, type: 'match', prompt: s.matchq || tx(base.lang).match + s.name, pairs: pick, look: pick.map((p) => fill(s.say || '{l}: {r}', { l: p[0], r: p[1] })) };
     }
     if (form === 'askR') return { ...base, key: `${f.id}:askR`, type: 'mcq', prompt: cap(fill(s.ask, { l: f.l })), ...optsWith(R, f.r, others.map((p) => p[1]).concat(s.extraR || [])) };
     if (form === 'askL') return { ...base, key: `${f.id}:askL`, type: 'mcq', prompt: cap(fill(s.askl, { r: f.r })), ...optsWith(R, f.l, others.map((p) => p[0])) };
@@ -166,7 +178,7 @@ export function buildQuestion(ix, chId, f, form, R, cs) {
       // make sure at least two bins are used
       const items = R.shuffle(chosen);
       const fids = items.map((it) => `${chId}.${f.part}.s${lookPart.sets.indexOf(s)}.${it.bin}.${s.cats[it.bin].indexOf(it.t)}`);
-      return { ...base, fids, key: `${f.id}:sort:${items.map((i) => i.t).sort().join('/')}`, type: 'sort', prompt: s.sortq || `Sort them: ${s.name}`, bins, items: items.map((i) => ({ t: i.t, bin: bins.indexOf(i.bin) })), look: items.map((i) => fill(s.say || '{i}: {c}', { i: i.t, c: i.bin })) };
+      return { ...base, fids, key: `${f.id}:sort:${items.map((i) => i.t).sort().join('/')}`, type: 'sort', prompt: s.sortq || tx(base.lang).sort + s.name, bins, items: items.map((i) => ({ t: i.t, bin: bins.indexOf(i.bin) })), look: items.map((i) => fill(s.say || '{i}: {c}', { i: i.t, c: i.bin })) };
     }
     if (form === 'which') {
       const wrong = cats.filter((c) => c !== f.cat).flatMap((c) => s.cats[c]);
@@ -188,10 +200,27 @@ export function buildQuestion(ix, chId, f, form, R, cs) {
       const start = Math.max(0, Math.min(f.k - R.int(0, n - 1), s.steps.length - n));
       const seq = s.steps.slice(start, start + n);
       const fids = seq.map((_, j) => `${chId}.${f.part}.o${lookPart.sets.indexOf(s)}.${start + j}`);
-      return { ...base, fids, key: `${f.id}:order:${start}:${n}`, type: 'order', prompt: s.orderq || `Put these in the right order: ${s.name}`, seq };
+      return { ...base, fids, key: `${f.id}:order:${start}:${n}`, type: 'order', prompt: s.orderq || tx(base.lang).order + s.name, seq };
     }
-    if (form === 'after') return { ...base, key: `${f.id}:after`, type: 'mcq', prompt: `${s.name}: what comes just after "${f.step}"?`, ...optsWith(R, s.steps[f.k + 1], s.steps.filter((_, j) => j !== f.k + 1 && j !== f.k)) };
-    if (form === 'before') return { ...base, key: `${f.id}:before`, type: 'mcq', prompt: `${s.name}: what comes just before "${f.step}"?`, ...optsWith(R, s.steps[f.k - 1], s.steps.filter((_, j) => j !== f.k - 1 && j !== f.k)) };
+    if (form === 'after') return { ...base, key: `${f.id}:after`, type: 'mcq', prompt: tx(base.lang).after(s.name, f.step), ...optsWith(R, s.steps[f.k + 1], s.steps.filter((_, j) => j !== f.k + 1 && j !== f.k)) };
+    if (form === 'before') return { ...base, key: `${f.id}:before`, type: 'mcq', prompt: tx(base.lang).before(s.name, f.step), ...optsWith(R, s.steps[f.k - 1], s.steps.filter((_, j) => j !== f.k - 1 && j !== f.k)) };
+  }
+  if (f.kind === 'word') {
+    const T = tx(f.lang);
+    base.lang = f.lang;
+    base.look = [f.m ? `${f.w}: ${f.m}` : f.w];
+    if (form === 'hear') {
+      const w = R.sample(variants(f.w, f.lang), 3);
+      return { ...base, key: `${f.id}:hear:${w.join('/')}`, type: 'mcq', prompt: T.hear + (f.m ? ` (${f.m})` : ''), audio: f.w, ...optsWith(R, f.w, w) };
+    }
+    if (form === 'spell') {
+      const parts = splitWord(f.w, f.lang);
+      const want = Math.min(3, Math.max(2, Math.round(parts.length / 3)));
+      let extra = R.sample(uniq(variants(f.w, f.lang).flatMap((v) => splitWord(v, f.lang)).filter((t) => !parts.includes(t))), want);
+      if (extra.length < want) extra = extra.concat(R.sample(uniq(f.set.words.map((x) => (typeof x === 'string' ? x : x.w)).filter((x) => x !== f.w).flatMap((x) => splitWord(x, f.lang)).filter((t) => !parts.includes(t) && !extra.includes(t))), want - extra.length));
+      return { ...base, key: `${f.id}:spell`, type: 'tiles', prompt: T.spell + (f.m ? ` (${f.m})` : ''), audio: f.w, answerText: f.w, tiles: R.shuffle([...parts, ...extra]), need: parts.length };
+    }
+    if (form === 'speak') return { ...base, key: `${f.id}:speak`, type: 'speak', prompt: T.speak, word: f.w, hint: f.m, accept: [f.w, ...f.alt], answerText: f.w };
   }
   if (f.kind === 'gen') {
     const lvl = cs ? cs.lvl : 1;
@@ -250,9 +279,10 @@ export function pickQuestion(ix, school, sess, today, R = rng(Date.now() >>> 0))
 
 /* ----------------------------------------------------------- recording --- */
 /** Record an answer: forms used, round progress, levels, separate school mistakes. */
-export function recordSchool(ix, school, q, correct, today, sess) {
+export function recordSchool(ix, school, q, correct, today, sess, { self = false } = {}) {
   const cs = chState(school, q.ch);
-  cs.tot++; if (correct) cs.cor++; cs.last = today;
+  if (!self) { cs.tot++; if (correct) cs.cor++; }
+  cs.last = today;
   for (const fid of q.fids) {
     const f = ix.facts.get(fid);
     if (!f) continue;
@@ -263,6 +293,7 @@ export function recordSchool(ix, school, q, correct, today, sess) {
   }
   const main = q.fids[0];
   const m = school.m[main];
+  if (self) { if (sess) { sess.asked.add(q.key); sess.n++; } return; } // "I said it": counted as asked, never moves levels or mistakes
   if (!correct) {
     school.m[main] = [0, addDays(today, 1), (m ? m[2] : 0) + 1];
     if (sess) sess.since.set(main, sess.n);
@@ -325,4 +356,31 @@ function lev(a, b) {
   for (let j = 1; j <= b.length; j++) d[0][j] = j;
   for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
   return d[a.length][b.length];
+}
+
+/* ------------------------------------------------- spellings and tiles --- */
+const HI_SWAP = [['ि', 'ी'], ['ी', 'ि'], ['ु', 'ू'], ['ू', 'ु'], ['े', 'ै'], ['ै', 'े'], ['ो', 'ौ'], ['ौ', 'ो'], ['ं', 'ँ'], ['ँ', 'ं'], ['श', 'स'], ['स', 'श'], ['ष', 'श'], ['ब', 'व'], ['व', 'ब'], ['ण', 'न'], ['न', 'ण'], ['ड़', 'ड'], ['ढ़', 'ढ'], ['ृ', 'ि'], ['इ', 'ई'], ['ई', 'इ'], ['उ', 'ऊ'], ['ऊ', 'उ']];
+const EN_SWAP = [['ee', 'ea'], ['ea', 'ee'], ['ie', 'ei'], ['ei', 'ie'], ['ph', 'f'], ['ck', 'k'], ['c', 'k'], ['k', 'c'], ['s', 'c'], ['tion', 'shun'], ['ou', 'ow'], ['ow', 'ou'], ['ai', 'ay'], ['ay', 'ai'], ['oa', 'o'], ['er', 'ar'], ['ar', 'er'], ['y', 'ie'], ['le', 'el'], ['a', 'e'], ['e', 'a'], ['i', 'e'], ['o', 'u'], ['u', 'o']];
+/** Wrong spellings of a word, one change each (a vowel sign, a doubled letter, a look-alike letter). */
+export function variants(w, lang = 'en') {
+  const out = new Set();
+  const swaps = lang === 'hi' ? HI_SWAP : EN_SWAP;
+  for (const [a, b] of swaps) {
+    let i = w.indexOf(a);
+    while (i >= 0) { out.add(w.slice(0, i) + b + w.slice(i + a.length)); i = w.indexOf(a, i + 1); }
+  }
+  if (lang !== 'hi') {
+    for (let i = 1; i < w.length; i++) if (w[i] === w[i - 1] && /[a-z]/.test(w[i])) out.add(w.slice(0, i) + w.slice(i + 1)); // drop a double letter
+    for (let i = 1; i < w.length - 1; i++) if (/[bcdfglmnprst]/.test(w[i]) && /[aeiou]/.test(w[i - 1]) && w[i + 1] !== w[i] && /[aeiouy]/.test(w[i + 1])) { out.add(w.slice(0, i + 1) + w[i] + w.slice(i + 1)); break; } // double a letter
+    if (/e$/.test(w) && w.length > 3) out.add(w.slice(0, -1));
+  }
+  out.delete(w);
+  return [...out].filter((v) => v && v.trim() && !/^\s|\s$/.test(v) && v.replace(/\s/g, '').length >= 2);
+}
+/** Split a word into tiles: letters in English, written syllables (aksharas) in Hindi. */
+export function splitWord(w, lang = 'en') {
+  if (lang !== 'hi') return [...w.replace(/\s+/g, ' ')].filter((c) => c !== ' ');
+  // akshara: a consonant cluster (joined by ्) with its vowel sign and nasal marks, or a vowel letter
+  const re = /(?:[\u0915-\u0939\u0958-\u095F]\u093C?\u094D)*[\u0915-\u0939\u0958-\u095F]\u093C?[\u093E-\u094C\u0962\u0963]?[\u0901\u0902\u0903]?|[\u0904-\u0914\u0960\u0961][\u0901\u0902\u0903]?|\S/gu;
+  return (w.replace(/\s+/g, '').match(re) || []);
 }

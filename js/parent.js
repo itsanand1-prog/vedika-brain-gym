@@ -259,6 +259,10 @@ function schoolControls(d, act, reload) {
     load.disabled = false;
   } }, 'Load');
   box.append(h('p.small', d.settings.schoolVersion ? `Content loaded: version ${d.settings.schoolVersion}.` : 'No school content loaded yet.'), h('div.row-btns', file, load, prog));
+  // "Say it" questions: Chrome sends the recording to Google to turn it into text.
+  const speakOn = d.settings.schoolSpeak !== 'off';
+  box.append(h('p.small', h('b', '"Say it" questions: '), speakOn ? 'on. ' : 'off. ', 'She reads a word aloud and Chrome checks it. Chrome sends the recording to Google to recognise it.'),
+    h('div.row-btns', h('button.btn.btn-sm', { type: 'button', onclick: () => act('setSchoolSpeak', { value: speakOn ? 'off' : 'on' }, speakOn ? '"Say it" questions turned off.' : '"Say it" questions turned on.') }, speakOn ? 'Turn off' : 'Turn on')));
   const list = h('div.ticklist', h('p.small.muted', 'Loading chapters…'));
   box.append(h('p.small', 'Tick the chapters done in school. Only these come into her school revision.'), list);
   loadSchool().then((ix) => {

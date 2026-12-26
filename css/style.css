@@ -445,3 +445,12 @@ h2, h3, p { margin: 0 0 8px; }
 .notebtn { display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 2px; }
 .ticklist { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
 .tick { display: flex; gap: 6px; align-items: center; }
+
+/* school revision: spelling tiles and "Say it" (stage 2) */
+.tileslot { min-height: 3rem; font-size: 2rem; font-weight: 800; text-align: center; letter-spacing: .05em; border: 3px dashed var(--line, #c9c2a8); border-radius: 14px; padding: .4rem 1rem; margin: .6rem 0; }
+.tileslot.right { border-color: #2e9e4f; background: #eaf7ee; }
+.tileslot.wrong { border-color: #d0453a; background: #fdeceb; }
+.tilepool { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; margin: .5rem 0; }
+.tile { min-width: 3rem; min-height: 3rem; font-size: 1.6rem; font-weight: 700; border-radius: 12px; border: 2px solid #3657c9; background: #fff; cursor: pointer; }
+.tile:disabled { opacity: .3; }
+.sayword { font-size: 2.6rem; font-weight: 800; text-align: center; margin: .8rem 0; }
