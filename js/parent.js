@@ -1,6 +1,7 @@
 // Parent page: opens with the 6-digit parent PIN. Four views plus the weekly rows.
 import { h, clear, toast, mondayOf, todayIST, addDays, normaliseSettings } from './util.js';
-import { login, parentData, control, logout, getToken, DEMO } from './api.js';
+import { login, parentData, control, logout, getToken, DEMO, uploadSchoolContent } from './api.js';
+import { loadSchool } from './school/content.js';
 import { pinPad, errText, demoBanner } from './screens.js';
 import { GAMES } from './games/index.js';
 import { topicName } from './olympiad/topics.js';
@@ -238,5 +239,41 @@ function controls(v, d, reload) {
     h('div.ctl', h('b', 'Flag a wrong question'), h('p.small', 'Each explanation shows its question id. A flagged question is withdrawn at the next sync.'),
       h('div.row-btns', qid, note, h('button.btn.btn-sm', { type: 'button', onclick: () => { if (!qid.value.trim()) return toast('Enter a question id.'); act('flag', { qid: qid.value.trim(), note: note.value }, 'Question withdrawn.'); } }, 'Flag')),
       flagged.length ? h('ul.small', flagged.map((f) => h('li', f, ' ', h('button.link', { type: 'button', onclick: () => act('unflag', { qid: f }, 'Restored.') }, 'restore')))) : null),
+    schoolControls(d, act, reload),
   );
+}
+
+/** School revision: load the content file, and tick the chapters done in school. */
+function schoolControls(d, act, reload) {
+  const box = h('div.ctl', h('b', 'School revision'));
+  const file = h('input', { type: 'file', accept: '.json,application/json', 'aria-label': 'School content file' });
+  const prog = h('span.small');
+  const load = h('button.btn.btn-sm', { type: 'button', onclick: async () => {
+    const f = file.files && file.files[0];
+    if (!f) return toast('Choose the school content file first.');
+    const text = await f.text();
+    try { const c = JSON.parse(text); if (!Array.isArray(c.chapters)) throw new Error('x'); } catch (e) { return toast('That is not a school content file.'); }
+    load.disabled = true;
+    try { const r = await uploadSchoolContent(text, (i, n) => { prog.textContent = ` Uploading part ${i} of ${n}…`; }); toast(r.ok ? 'School content loaded.' : 'Not loaded: ' + (r.error || 'error')); if (r.ok) reload(); }
+    catch (e) { toast('No internet connection.'); }
+    load.disabled = false;
+  } }, 'Load');
+  box.append(h('p.small', d.settings.schoolVersion ? `Content loaded: version ${d.settings.schoolVersion}.` : 'No school content loaded yet.'), h('div.row-btns', file, load, prog));
+  const list = h('div.ticklist', h('p.small.muted', 'Loading chapters…'));
+  box.append(h('p.small', 'Tick the chapters done in school. Only these come into her school revision.'), list);
+  loadSchool().then((ix) => {
+    clear(list);
+    if (!ix) { list.append(h('p.small.muted', 'Load the content file to see the chapters.')); return; }
+    const on = new Set(String(d.settings.schoolFocus || '').split(',').filter(Boolean));
+    const boxes = [];
+    const SUB = { evs: 'EVS', maths: 'Maths', english: 'English', hindi: 'Hindi' };
+    for (const sub of Object.keys(SUB)) {
+      const chs = [...ix.chapters.values()].filter((c) => c.subject === sub);
+      if (!chs.length) continue;
+      list.append(h('b.small', SUB[sub]));
+      chs.forEach((c) => { const cb = h('input', { type: 'checkbox', value: c.id }); cb.checked = on.has(c.id); boxes.push(cb); list.append(h('label.tick', cb, ' ', c.title, c.book ? h('span.small.muted', ` (${c.book})`) : null)); });
+    }
+    list.append(h('div.row-btns', h('button.btn.btn-sm.btn-teal', { type: 'button', onclick: () => act('setSchoolFocus', { value: boxes.filter((b) => b.checked).map((b) => b.value).join(',') }, 'Chapters saved.') }, 'Save ticked chapters')));
+  });
+  return box;
 }

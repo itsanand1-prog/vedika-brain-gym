@@ -406,3 +406,42 @@ h2, h3, p { margin: 0 0 8px; }
 .card.chday { border-color: var(--teal); background: #e6f6f4; }
 .twomiss { margin-top: 10px; border: 3px dashed var(--teal); border-radius: 14px; padding: 10px 12px; background: #eefaf8; }
 .twomiss .steps li { margin-bottom: 4px; }
+
+/* ---------------------------------------------------- school revision --- */
+.schoolcard { border-color: var(--blue); box-shadow: 4px 4px 0 var(--blue); }
+.readcard .readlist { font-size: 1.12rem; line-height: 1.55; }
+.readlist { margin: 6px 0; padding-left: 22px; } .readlist li { margin: 4px 0; }
+.readlist b { background: #fff1b8; padding: 0 3px; border-radius: 4px; }
+.setbox { border: 2.5px dashed var(--teal); border-radius: 14px; padding: 8px 12px; margin-top: 10px; background: #f4fbfa; }
+.setlist { margin: 4px 0; padding-left: 20px; }
+.catgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; } .catgrid p { margin: 2px 0; }
+.lookbtn { align-self: flex-start; }
+.lookbox { border: 2.5px solid var(--sun); background: #fff8e1; border-radius: 14px; padding: 8px 12px; }
+.typerow { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.typein, .numin { font-size: 1.25rem; max-width: 260px; }
+.numin { max-width: 150px; text-align: center; font-weight: 800; }
+.numin.right { border-color: var(--green); background: #ddf3d4; } .numin.wrong { border-color: var(--orange); background: #ffe1d6; }
+.numform { display: flex; flex-direction: column; gap: 8px; }
+.numrow { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-weight: 700; font-size: 1.1rem; }
+.unit { font-weight: 800; }
+.checkpanel { border: 3px solid var(--blue); background: #eef1ff; border-radius: 16px; padding: 10px 14px; display: flex; flex-direction: column; gap: 6px; }
+.checkpanel p { margin: 2px 0; }
+.good { color: var(--green); font-weight: 800; } .bad { color: var(--orange); font-weight: 800; }
+.matchgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mcol { display: flex; flex-direction: column; gap: 8px; }
+.mitem { justify-content: center; text-align: center; }
+.chippool { display: flex; flex-wrap: wrap; gap: 8px; }
+.chipitem { padding: 6px 12px; font-size: 1rem; }
+.bingrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+.bin { border: 3px dashed var(--ink); border-radius: 16px; padding: 8px; min-height: 90px; display: flex; flex-direction: column; gap: 6px; background: #fff; }
+.binitems { display: flex; flex-wrap: wrap; gap: 6px; }
+.orderlist { margin: 6px 0; padding-left: 26px; font-weight: 700; font-size: 1.05rem; }
+.orderlist li.good { color: var(--green); } .orderlist li.bad { color: var(--orange); }
+.animbox { margin-top: 10px; border: 3px solid var(--teal); border-radius: 16px; padding: 10px; background: #fff; display: flex; flex-direction: column; gap: 6px; }
+.animfig { min-height: 120px; }
+.animcap { font-weight: 800; font-size: 1.1rem; margin: 0; text-align: center; min-height: 1.5em; }
+.animctl { display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.notelist { display: flex; flex-direction: column; gap: 8px; }
+.notebtn { display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 2px; }
+.ticklist { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.tick { display: flex; gap: 6px; align-items: center; }

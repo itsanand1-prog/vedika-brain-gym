@@ -284,7 +284,7 @@ export const TEMPLATES = [
       const rects = cells.map((on, i) => `<rect x="${10 + (i % cols) * w}" y="${10 + Math.floor(i / cols) * hh}" width="${w}" height="${hh}" fill="${on ? '#ffb703' : '#fff'}" stroke="${INK}" stroke-width="2.5"/>`).join('');
       const fig = `<svg viewBox="0 0 220 ${20 + rows * hh}" width="220">${rects}</svg>`;
       const { opts, ans } = pack(r, `${n}/${d}`, [`${d - n}/${d}`, `${n}/${d - n}`, `${n + 1}/${d}`]);
-      return { q: 'What fraction of the shape is shaded?', fig, opts, ans, exp: `There are ${d} equal parts and ${n} are shaded, so the fraction is ${n}/${d}.` };
+      return { q: 'What fraction of the shape is shaded?', fig, opts, ans, anim: { kind: 'imoShaded', cells, cols, rows }, exp: `There are ${d} equal parts and ${n} are shaded, so the fraction is ${n}/${d}.` };
     },
   },
   {

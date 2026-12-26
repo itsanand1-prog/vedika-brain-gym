@@ -1,7 +1,7 @@
 // Service worker: network first, cached copy when offline, so edited files go
 // live at once and a session can still start on a weak connection.
 // Requests to the data service (script.google.com) are never cached.
-const CACHE = 'vbg-v13';
+const CACHE = 'vbg-v14';
 const SHELL = [
   './', 'index.html', 'css/style.css', 'manifest.webmanifest', 'icons/icon.svg',
   'fonts/baloo2-latin.woff2', 'js/pow.js',
@@ -11,6 +11,7 @@ const SHELL = [
   'js/games/whichsecond.js', 'js/games/starcatcher.js', 'js/games/quickspot.js', 'js/games/switchtrail.js',
   'js/games/stopgo.js', 'js/games/clocklab.js', 'js/games/logicgrid.js', 'js/games/logicgrid-core.js', 'js/games/beaverlab.js', 'js/games/beaverlab-core.js', 'js/games/pairs.js', 'js/games/takeaway.js', 'js/games/sudoku.js', 'js/games/steplink.js',
   'js/olympiad/engine.js', 'js/olympiad/quiz.js', 'js/olympiad/templates.js', 'js/olympiad/figures.js', 'js/olympiad/topics.js',
+  'js/school/engine.js', 'js/school/maths.js', 'js/school/figs.js', 'js/school/anim.js', 'js/school/content.js', 'js/school/player.js', 'js/school/ui.js',
   'data/bank/index.json',
 ];
 

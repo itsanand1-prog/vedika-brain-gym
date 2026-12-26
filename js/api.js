@@ -105,6 +105,25 @@ export async function control(op, extra = {}) {
   return post({ action: 'control', token, op, ...extra });
 }
 
+/** School revision content (child or parent sign-in). have = version already held here. */
+export async function schoolContent(have = '') {
+  const token = getToken('child') || getToken('parent');
+  if (!token) return { ok: false, error: 'auth' };
+  return post({ action: 'school', token, have });
+}
+/** Parent: load a new school content file into the data script, in parts (each request stays under the size limit). */
+export async function uploadSchoolContent(text, onProgress = () => {}) {
+  const size = 200000, parts = Math.ceil(text.length / size);
+  let r = await control('schoolBegin', { parts });
+  if (!r.ok) return r;
+  for (let i = 0; i < parts; i++) {
+    r = await control('schoolPart', { index: i, data: text.slice(i * size, (i + 1) * size) });
+    if (!r.ok) return r;
+    onProgress(i + 1, parts);
+  }
+  return control('schoolCommit', { parts });
+}
+
 /* ----------------------------------------------------------------- demo --- */
 // Local stand-in for the Apps Script service, used only while API_URL is empty.
 const D = 'vbg_demo';
@@ -134,12 +153,22 @@ function demo(req) {
         return { ok: true, accepted: acc, settings: db.settings };
       }
       case 'parent': return auth() === 'parent' ? demoParent(db) : { ok: false, error: 'auth' };
+      case 'school': {
+        if (!auth()) return { ok: false, error: 'auth' };
+        if (!db.school) return { ok: true, none: true };
+        const v = db.settings.schoolVersion || '';
+        return req.have && req.have === v ? { ok: true, same: true, version: v } : { ok: true, version: v, content: db.school };
+      }
       case 'control': {
         if (auth() !== 'parent') return { ok: false, error: 'auth' };
         if (req.op === 'setCutoff') db.settings.cutoff = req.value;
         if (req.op === 'pauseStreak') db.settings.streakPausedUntil = req.value || '';
         if (req.op === 'flag') db.settings.flagged = [db.settings.flagged, req.qid].filter(Boolean).join(',');
         if (req.op === 'unflag') db.settings.flagged = String(db.settings.flagged).split(',').filter((x) => x && x !== req.qid).join(',');
+        if (req.op === 'setSchoolFocus') db.settings.schoolFocus = String(req.value || '');
+        if (req.op === 'schoolBegin') db.schoolUp = [];
+        if (req.op === 'schoolPart') db.schoolUp[req.index] = req.data;
+        if (req.op === 'schoolCommit') { const t = (db.schoolUp || []).join(''); try { const c = JSON.parse(t); db.school = t; db.settings.schoolVersion = c.version || ''; } catch (e) { return { ok: false, error: 'bad_json' }; } }
         return { ok: true };
       }
       case 'logout': delete db.tokens[req.token]; return { ok: true };
@@ -166,7 +195,7 @@ function demoParent(db) {
   }
   const topics = {};
   for (const a of db.answers) {
-    if (a.mode === 'mock') continue;
+    if (a.mode === 'mock' || a.paper === 'SCH') continue;
     const t = topics[a.topic] = topics[a.topic] || { topic: a.topic, paper: a.paper, section: a.section, n: 0, right: 0 };
     t.n++; if (a.correct) t.right++;
   }
@@ -174,7 +203,7 @@ function demoParent(db) {
   for (let i = 11; i >= 0; i--) { const d = new Date(wk + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - 7 * i); trend.weeks.push(d.toISOString().slice(0, 10)); }
   for (const s of db.sessions) if (s.type === 'daily' && s.completed) { const w = mon(s.date); trend.sessions[w] = (trend.sessions[w] || 0) + 1; trend.minutes[w] = Math.round((trend.minutes[w] || 0) + (s.minutes || 0)); }
   for (const a of db.answers) {
-    if (a.mode === 'mock') continue;
+    if (a.mode === 'mock' || a.paper === 'SCH') continue;
     const w = mon(a.date); const p = a.paper === 'NSO' ? 'NSO' : 'IMO';
     const e = trend.answers[w] = trend.answers[w] || { IMO: { n: 0, right: 0 }, NSO: { n: 0, right: 0 } };
     e[p].n++; if (a.correct) e[p].right++;

@@ -44,7 +44,7 @@ export function genClock(r, { step = 5, seconds = false } = {}) {
   let k = 1; while (cand.size < 4) cand.add(timeText(((h + k++) % 12) + 1, m, s));
   const opts = r.shuffle([...cand]);
   return {
-    q: 'What time does the clock show?', fig: clockSVG(h, m, s), opts, svgOpts: false, ans: opts.indexOf(ans),
+    q: 'What time does the clock show?', fig: clockSVG(h, m, s), opts, svgOpts: false, ans: opts.indexOf(ans), anim: { kind: 'clockRead', h, m, s },
     exp: `The short hand is ${m === 0 ? 'on ' + h : 'between ' + h + ' and ' + (h % 12 + 1)}, so the hour is ${h}. The long hand shows ${m} minutes (each number on the dial is 5 minutes, each small mark 1 minute)${s !== null ? '; the thin red hand shows ' + s + ' seconds' : ''}. Time: ${ans}.`,
   };
 }
@@ -184,7 +184,7 @@ export function genCountTriangles(r) {
   const opts = nums(r, ans, Math.max(3, Math.round(ans / 3)));
   return {
     q: 'How many triangles are there in the figure?', fig: `<svg viewBox="0 0 120 120" width="150" height="150">${lines}</svg>`,
-    opts, svgOpts: false, ans: opts.indexOf(String(ans)),
+    opts, svgOpts: false, ans: opts.indexOf(String(ans)), anim: { kind: 'imoTri', k, hz },
     exp: `Every triangle here has its top at the top corner and its base on one of the ${hz + 1} flat line${hz ? 's' : ''}. Each flat line is cut into ${k + 1} parts, which gives 1 + 2 + … + ${k + 1} = ${(k + 1) * (k + 2) / 2} triangles on it. Total: ${hz + 1} × ${(k + 1) * (k + 2) / 2} = ${ans}.`,
   };
 }
@@ -197,7 +197,7 @@ export function genCountSquares(r) {
   const opts = nums(r, ans, 4);
   return {
     q: `How many squares are there in this ${n} by ${n} grid?`, fig: `<svg viewBox="0 0 120 120" width="150" height="150">${g}</svg>`,
-    opts, svgOpts: false, ans: opts.indexOf(String(ans)),
+    opts, svgOpts: false, ans: opts.indexOf(String(ans)), anim: { kind: 'countSq', n },
     exp: `Count by size: ${Array.from({ length: n }, (_, i) => `${(n - i) ** 2} of size ${i + 1}`).join(', ')}. Total ${ans}.`,
   };
 }

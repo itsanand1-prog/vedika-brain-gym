@@ -4,7 +4,7 @@ import { todayIST, mondayOf } from './util.js';
 
 export const app = {
   state: null,
-  settings: { cutoff: '20:30', streakPausedUntil: '', flagged: '' },
+  settings: { cutoff: '20:30', streakPausedUntil: '', flagged: '', schoolFocus: '' },
   profile: { name: 'Vedika', classLevel: 4 },
 };
 
@@ -18,6 +18,7 @@ export function freshState() {
     rotation: { next: 0 },
     seen: [],
     checks: { last: '', history: [] },
+    school: {},
   };
 }
 
@@ -34,6 +35,7 @@ export function normalise(s) {
   out.checks = Object.assign(freshState().checks, out.checks || {});
   out.rotation = Object.assign(freshState().rotation, out.rotation || {});
   if (!Array.isArray(out.seen)) out.seen = [];
+  if (!out.school || typeof out.school !== 'object') out.school = {};
   return out;
 }
 

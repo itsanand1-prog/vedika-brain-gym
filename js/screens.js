@@ -1,5 +1,6 @@
 // Child-facing screens: PIN login, home, badges, pet shop, free play.
 import { h, clear, toast, weekday, addDays } from './util.js';
+import { schoolCard } from './school/ui.js';
 import { app, touch } from './state.js';
 import { login, DEMO, pendingCount, logout, enqueue, sync } from './api.js';
 import { birdSVG, petSVG, myPetSVG, PETS, petKind, petSessions, stageName, TOP_STAGE } from './pet.js';
@@ -103,6 +104,7 @@ export function homeScreen(root, nav) {
   const practiseCard = sugg.length && nav.chapter ? h('div.card.suggest', h('b', '📖 Practise these'), h('p.small', 'You found these tricky in your questions. A little practice will help.'),
     h('div.row-btns', sugg.map((c) => h('button.btn.btn-teal', { type: 'button', onclick: () => nav.chapter(c.id) }, `${c.icon} ${c.title}`)))) : null;
 
+  const schoolBox = nav.school ? schoolCard(nav) : null;
   const cday = nav.chapter ? chapterOfDay() : null;
   const dayCard = cday ? h('div.card.chday', h('b', `📖 Chapter to try today: ${cday.icon} ${cday.title}`),
     h('p.small', cday.paper === 'NSO' ? 'A science chapter you have not opened yet. Read it, try the examples, then practise 5 questions.' : 'A maths chapter you have not opened yet. Its questions come up in your Olympiad practice.'),
@@ -118,7 +120,7 @@ export function homeScreen(root, nav) {
     h('div.row-btns', h('button.btn.btn-teal', { type: 'button', onclick: () => nav.mock('IMO') }, 'IMO mock'), h('button.btn.btn-teal', { type: 'button', onclick: () => nav.mock('NSO') }, 'NSO mock'))) : null;
 
   root.append(h('div.screen-in', top, DEMO ? demoBanner() : null,
-    h('div.hello', h('div.bubble', greet(st))), cta, practiseCard, dayCard, petCard, garden, records, learn, mock, free,
+    h('div.hello', h('div.bubble', greet(st))), cta, schoolBox, practiseCard, dayCard, petCard, garden, records, learn, mock, free,
     pend ? h('p.small.muted', `${pend} result batch${pend === 1 ? '' : 'es'} waiting to upload. `, h('button.link', { type: 'button', onclick: async () => { const s = await sync(); toast(s.ok ? 'Uploaded.' : 'Still offline.'); homeScreen(root, nav); } }, 'Try now')) : null,
     h('p.small.muted.center', 'These games are memory and attention practice. They are not an IQ test.')));
 }

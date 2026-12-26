@@ -7,6 +7,7 @@ import { app } from '../state.js';
 import { topicName } from './topics.js';
 const shortTopic = (k) => topicName(k).replace(/ \(.*\)$/, '');
 import { recordAnswer } from './engine.js';
+import { animHelp } from '../school/player.js';
 
 const LET = ['A', 'B', 'C', 'D'];
 
@@ -137,6 +138,10 @@ export async function practice(root, { title, getNext, seconds, maxItems = 99, m
         await say('Let us look at why. ' + item.exp);
         const left = (voiceOn() ? 3000 : 8000) - (performance.now() - t);
         if (left > 0) await sleep(left);
+        // step-by-step animation for picture questions (counting shapes, shaded parts, clocks).
+        // Next is never held back by it; the first miss of a kind only offers "Show me".
+        const anim = item.anim ? animHelp(item.anim, 'imo:' + item.anim.kind) : null;
+        if (anim) fb.appendChild(anim.el);
         const misses = (mode === 'review' || mode === 'extra') ? missCount(item) : 0;
         const help = misses >= 2 ? twoMissHelp(item, misses) : null;
         if (help) {
