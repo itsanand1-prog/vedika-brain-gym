@@ -42,6 +42,25 @@ export function applyImport() {
   return true;
 }
 
+/* ------------------------------------------------------ Saturday check --- */
+const isSaturday = (ymd) => new Date(ymd + 'T00:00:00Z').getUTCDay() === 6;
+/** Chapters for the Saturday check: ticked chapters she worked on in the past week, else any ticked chapter with a part read. */
+export function weekChapters(today = todayIST()) {
+  const s = school();
+  const from = new Date(Date.parse(today + 'T00:00:00Z') - 6 * 86400000).toISOString().slice(0, 10);
+  const ticked = focusList().filter((id) => s.c[id] && s.c[id].rd);
+  const week = ticked.filter((id) => (s.c[id].last || '') >= from);
+  return week.length ? week : ticked;
+}
+/** The Saturday check is due: a Saturday from 2 January 2027, not yet done today, with something read. */
+export function checkDue(today = todayIST()) {
+  const s = school();
+  return isSaturday(today) && today >= C.SCHOOL_CHECK_FROM && !(s.wk && s.wk[today]) && weekChapters(today).length > 0;
+}
+export function schoolCheck(root, back) {
+  return runSchool(root, back, { mode: 'check', chapters: weekChapters(), maxQ: C.SCHOOL_CHECK_Q, seconds: 15 * 60, title: '📝 Saturday school check' });
+}
+
 /* ------------------------------------------------------------ home card --- */
 export function schoolCard(nav) {
   const fresh = applyImport();
@@ -51,6 +70,7 @@ export function schoolCard(nav) {
   return h('div.card.schoolcard',
     h('b', '📚 School revision'),
     h('p.small', n ? `Read a short summary, then answer questions on it. About ${Math.round(C.SCHOOL_SEC / 60)} minutes. Separate from your daily session.` : 'A parent ticks the chapters done in school on the Parent page. Then your school revision starts here.'),
+    checkDue() && nav.schoolCheck ? h('div.row-btns', h('button.btn.btn-primary.btn-lg', { type: 'button', onclick: nav.schoolCheck }, `📝 Saturday school check (${C.SCHOOL_CHECK_Q} questions)`)) : null,
     h('div.row-btns',
       h('button.btn.btn-primary', { type: 'button', disabled: !n, onclick: nav.school }, '▶ Start school revision'),
       h('button.btn.btn-teal', { type: 'button', disabled: !n, onclick: nav.schoolNotes }, '📒 School notes'),
@@ -447,22 +467,24 @@ export async function runSchool(root, back, { mode = 'school', chapters = null, 
       const ms = performance.now() - qs;
       const good = res.ok && !res.looked && !res.self;
       E.recordSchool(ix, s, q, good, today, sess, { self: !!res.self });
-      if (good) { right++; if (stars < (mode === 'fix' ? 5 : 10)) { stars++; addStars(1); } } // at most 10 stars a sub-session (5 for fixing), to keep the shop fair
+      if (good) { right++; if (stars < (mode === 'school' ? 10 : 5)) { stars++; addStars(1); } } // at most 10 stars a sub-session (5 for fixing), to keep the shop fair
       rows.push(answerRow(q, ctx, res, ms));
       touch();
       await feedback(card, q, res);
     }
   } finally { clearInterval(tick); }
-  const ups = E.closeSession(s, sess);
+  // the Saturday check never moves chapter levels; its score is kept by date for the Parent page
+  const ups = mode === 'check' ? [] : E.closeSession(s, sess);
+  if (mode === 'check') { s.wk = s.wk || {}; s.wk[today] = { r: right, n, ch: chosen }; const ks = Object.keys(s.wk).sort(); while (ks.length > 26) delete s.wk[ks.shift()]; }
   s.st = (s.st || 0) + stars;
   touch();
   const minutes = +((performance.now() - t0) / 60000).toFixed(1);
-  enqueue({ answers: rows, sessions: [{ sessionId: ctx.sessionId, date: today, type: mode === 'fix' ? 'school-fix' : 'school', startedAt: new Date(Date.now() - minutes * 60000).toISOString(), endedAt: isoNow(), minutes, completed: true, stars, games: chosen.join(','), score: right, maxScore: n }] }, touch());
+  enqueue({ answers: rows, sessions: [{ sessionId: ctx.sessionId, date: today, type: mode === 'fix' ? 'school-fix' : mode === 'check' ? 'school-check' : 'school', startedAt: new Date(Date.now() - minutes * 60000).toISOString(), endedAt: isoNow(), minutes, completed: true, stars, games: chosen.join(','), score: right, maxScore: n }] }, touch());
   sync();
   clear(root);
   const names = chosen.map((id) => ix.chapters.get(id).title);
   root.append(h('div.card.scorecard', h('div.score', String(right), h('span', ' / ' + n)),
-    h('div', h('b', 'School revision done'), h('p', `${names.join(' and ')}. ${readN ? `You read ${readN} new part${readN > 1 ? 's' : ''}. ` : ''}⭐ ${stars} star${stars === 1 ? '' : 's'}.`),
+    h('div', h('b', mode === 'check' ? 'Saturday school check done' : 'School revision done'), h('p', `${names.join(' and ')}. ${readN ? `You read ${readN} new part${readN > 1 ? 's' : ''}. ` : ''}⭐ ${stars} star${stars === 1 ? '' : 's'}.`),
       ups.length ? h('p.good', `🎉 Level up in ${ups.map((id) => ix.chapters.get(id).title).join(', ')}!`) : null,
       Object.keys(s.m).length ? h('p.small', `School mistakes to fix: ${Object.keys(s.m).length}. They come back on later days in a new way.`) : null)));
   say(`School revision done. ${right} out of ${n} correct.`);

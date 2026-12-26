@@ -249,6 +249,9 @@ function schoolView(v, d) {
   const c = sc.c || {}, m = sc.m || {};
   const SUB = { evs: 'EVS', maths: 'Maths', english: 'English', hindi: 'Hindi' };
   v.append(h('h3', 'School revision'), h('p.small', `${sc.n || 0} school sessions done here. ${Object.keys(m).length} school mistakes waiting to be fixed.`));
+  // Saturday school checks (from 2 January 2027)
+  const wk = Object.entries(sc.wk || {}).sort((a, b) => (a[0] < b[0] ? 1 : -1));
+  v.append(h('h3', 'Saturday school checks'), wk.length ? h('table.tbl', h('thead', h('tr', h('th', 'Saturday'), h('th', 'Score'))), h('tbody', wk.map(([dt, x]) => h('tr', h('td', dt), h('td', `${x.r} / ${x.n}`))))) : h('p.small.muted', 'The first Saturday check is on 2 January 2027: 10 questions from the chapters she worked on that week.'));
   // week by week, % correct by subject
   const weeks = Object.keys(d.schoolWeeks || {}).sort().slice(-8);
   if (weeks.length) {

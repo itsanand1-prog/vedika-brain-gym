@@ -13,3 +13,5 @@ export const OLY_REVIEW_SEC = 180;    // 3 minutes of review
 export const MINITEST_QUESTIONS = 8;
 export const MINITEST_SEC = 8 * 103;  // SOF pace: 60 min for 35 questions
 export const SCHOOL_SEC = 12 * 60;    // school revision sub-session (separate from the daily session)
+export const SCHOOL_CHECK_FROM = '2027-01-02'; // first Saturday school check (Prasad, 26 Dec 2026: "count from next Saturday")
+export const SCHOOL_CHECK_Q = 10;

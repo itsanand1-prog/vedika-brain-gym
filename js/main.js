@@ -10,7 +10,7 @@ import { parentApp } from './parent.js';
 import { h, clear, toast, normaliseSettings } from './util.js';
 import { initHome, setHomeMode } from './homebtn.js';
 import { learnHome, puzzlesScreen, chapterScreen } from './learn/learn.js';
-import { runSchool, schoolNotes, fixSchool } from './school/ui.js';
+import { runSchool, schoolNotes, fixSchool, schoolCheck } from './school/ui.js';
 
 const root = document.getElementById('app');
 
@@ -40,6 +40,7 @@ const nav = {
   school: () => { window.scrollTo(0, 0); setHomeMode('activity'); runSchool(root, nav.home); },
   schoolFix: () => { window.scrollTo(0, 0); setHomeMode('activity'); fixSchool(root, nav.home); },
   schoolNotes: () => { window.scrollTo(0, 0); setHomeMode('nav'); schoolNotes(root, nav.home); },
+  schoolCheck: () => { window.scrollTo(0, 0); setHomeMode('activity'); schoolCheck(root, nav.home); },
   chapter: (id) => { window.scrollTo(0, 0); chapterScreen(root, nav, id); },
   puzzles: () => { window.scrollTo(0, 0); puzzlesScreen(root, nav); },
   badges: () => { setHomeMode('nav'); badgesScreen(root, nav.home); },
