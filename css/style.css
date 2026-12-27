@@ -488,3 +488,26 @@ h2, h3, p { margin: 0 0 8px; }
 .helpflags { border-color: var(--orange); }
 .chartcard.flagged { border-color: var(--orange); }
 .flagtxt { color: var(--orange); font-weight: 700; }
+
+/* Build projects (27 Dec 2026) */
+.buildcard { border-color: var(--orange); box-shadow: 4px 4px 0 var(--orange); }
+.buildrow { display: grid; grid-template-columns: auto 1fr auto auto; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1.5px dashed #1b244030; }
+.buildrow.locked { opacity: .55; }
+.bweek { font-weight: 800; color: var(--orange); white-space: nowrap; }
+.btitle { font-weight: 700; }
+@media (max-width: 520px) { .buildrow { grid-template-columns: auto 1fr; } }
+.build .stepcard { display: flex; flex-direction: column; gap: 10px; }
+.stepsvg, .bchart .svgwrap { background: #fffdf6; border: 2px solid var(--ink); border-radius: 14px; overflow: hidden; }
+.bsvg { display: block; width: 100%; height: auto; }
+.stepno { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 800; }
+.stepdots { display: flex; gap: 6px; justify-content: center; }
+.stepdots span { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink); background: #fff; }
+.stepdots span.on { background: var(--orange); }
+.sagrow { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
+.sagcell { display: flex; flex-direction: column; gap: 2px; }
+.sagcell .inp { width: 100%; font-size: 16px; }
+.bchart { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.blegend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .9rem; font-weight: 700; }
+.blegend i { display: inline-block; width: 14px; height: 6px; border-radius: 3px; margin-right: 5px; vertical-align: middle; }
+.bbar { display: grid; grid-template-columns: 80px 1fr 60px; gap: 8px; align-items: center; }
+.bbarfill { display: block; height: 18px; border-radius: 6px; border: 2px solid var(--ink); min-width: 2px; }

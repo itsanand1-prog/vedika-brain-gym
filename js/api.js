@@ -166,6 +166,7 @@ function demo(req) {
         if (req.op === 'flag') db.settings.flagged = [db.settings.flagged, req.qid].filter(Boolean).join(',');
         if (req.op === 'unflag') db.settings.flagged = String(db.settings.flagged).split(',').filter((x) => x && x !== req.qid).join(',');
         if (req.op === 'setSchoolFocus') db.settings.schoolFocus = String(req.value || '');
+        if (req.op === 'buildTick') { if (!/^[a-z0-9]{1,20}$/.test(String(req.id || ''))) return { ok: false, error: 'bad_id' }; const m = String(db.settings.buildsBuilt || '').split(',').filter((x) => x && x.split(':')[0] !== req.id); if (req.value !== 'off') m.push(req.id + ':' + new Date().toISOString().slice(0, 10)); db.settings.buildsBuilt = m.join(','); }
         if (req.op === 'setSchoolSpeak') db.settings.schoolSpeak = req.value === 'off' ? 'off' : 'on';
         if (req.op === 'schoolImport') { try { const j = JSON.parse(String(req.value || '')); if (!j.v || !j.mods) throw new Error('x'); db.settings.schoolImport = String(req.value); } catch (e) { return { ok: false, error: 'bad_file' }; } }
         if (req.op === 'schoolBegin') db.schoolUp = [];
@@ -218,6 +219,7 @@ function demoParent(db) {
   return {
     ok: true, profile: { name: 'Vedika', classLevel: 4 }, settings: db.settings,
     school: db.state.school || null,
+    builds: db.state.builds || null,
     schoolWeeks: db.answers.filter((a) => a.paper === 'SCH').reduce((acc, a) => { const w = mon(a.date); const e = ((acc[w] = acc[w] || {})[a.section] = acc[w][a.section] || { n: 0, right: 0 }); e.n++; if (a.correct) e.right++; return acc; }, {}),
     thisWeek: { weekStart: wk, sessionsDone: daily.length, minutes: Math.round(daily.reduce((a, s) => a + s.minutes, 0)), streak: db.state.rewards?.streak || 0, petStage: db.state.rewards?.petStage || 0, stars: db.state.rewards?.stars || 0, careless: db.state.rewards?.careful?.week?.[wk] || 0 },
     trend, games, recent, topics: topicList, mistakeBoxSize: Object.keys(db.state.mistakes || {}).length,

@@ -11,6 +11,7 @@ import { h, clear, toast, normaliseSettings } from './util.js';
 import { initHome, setHomeMode } from './homebtn.js';
 import { learnHome, puzzlesScreen, chapterScreen } from './learn/learn.js';
 import { runSchool, schoolNotes, fixSchool, schoolCheck } from './school/ui.js';
+import { runBuild, buildsList } from './builds/ui.js';
 
 const root = document.getElementById('app');
 
@@ -41,6 +42,8 @@ const nav = {
   schoolFix: () => { window.scrollTo(0, 0); setHomeMode('activity'); fixSchool(root, nav.home); },
   schoolNotes: () => { window.scrollTo(0, 0); setHomeMode('nav'); schoolNotes(root, nav.home); },
   schoolCheck: () => { window.scrollTo(0, 0); setHomeMode('activity'); schoolCheck(root, nav.home); },
+  build: (id) => { window.scrollTo(0, 0); setHomeMode('nav'); runBuild(root, id, nav.home); },
+  builds: () => { window.scrollTo(0, 0); setHomeMode('nav'); buildsList(root, nav); },
   chapter: (id) => { window.scrollTo(0, 0); chapterScreen(root, nav, id); },
   puzzles: () => { window.scrollTo(0, 0); puzzlesScreen(root, nav); },
   badges: () => { setHomeMode('nav'); badgesScreen(root, nav.home); },

@@ -4,6 +4,7 @@ import { app, touch } from './state.js';
 import { todayIST, addDays, weekday, mondayOf, R } from './util.js';
 import { stageFor, petSessions, TOP_STAGE, NEXT_PETS, PETS, petKind } from './pet.js';
 import { noteProgress, allowedStage, startNewMark, GATE_FROM } from './progress.js';
+import { BRIDGE_IDS, MACHINE_IDS, SOUND_SHAPE_IDS } from './builds/specs.js';
 
 export const BADGES = [
   { id: 'first', icon: '🥚', name: 'First session', test: (r) => r.sessionsDone >= 1 },
@@ -29,6 +30,10 @@ export const BADGES = [
   { id: 'puzzle5', icon: '💎', name: '5 treasure puzzles', test: (r) => Object.values(r.learn?.pz || {}).filter((p) => p.solved).length >= 5 },
   { id: 'detective', icon: '🕵️', name: 'Detective: a 4-child grid', test: (r) => (r.counters.lgBig || 0) >= 1 },
   { id: 'codebreaker', icon: '🦫', name: 'Code Breaker: 10 Beaver Lab puzzles', test: (r) => (r.counters.beaverlabSolved || 0) >= 10 },
+  { id: 'bridges5', icon: '🌉', name: 'Bridge builder: 5 bridges built', test: (r, s) => builtCount(s, BRIDGE_IDS) >= 5 },
+  { id: 'machines8', icon: '⚙️', name: 'Machine maker: 8 machines built', test: (r, s) => builtCount(s, MACHINE_IDS) >= 8 },
+  { id: 'soundshape4', icon: '🎵', name: 'Sound and shape explorer: 4 builds', test: (r, s) => builtCount(s, SOUND_SHAPE_IDS) >= 4 },
+  { id: 'master18', icon: '🏗️', name: 'Master maker: all 18 builds', test: (r, s) => builtCount(s, [...BRIDGE_IDS, 'tower', ...MACHINE_IDS, ...SOUND_SHAPE_IDS]) >= 18 },
   { id: 'strategist', icon: '♟️', name: 'Strategist: beat the bird at the top level', test: (r) => (r.counters.beatBirdTop || 0) >= 1 },
 ];
 
@@ -36,6 +41,7 @@ function maxSpan(s) {
   const span = (lv) => [0, 3, 4, 5, 6, 4, 7, 5, 8, 6, 9, 7, 8, 9][lv] || 0;
   return Math.max(span(s.levels.skysteps?.best || 0), span(s.levels.numberecho?.best || 0));
 }
+function builtCount(s, ids) { const cr = (s.builds && s.builds.cr) || {}; return ids.filter((id) => cr[id]).length; }
 function topicsTried(s, paper) { return Object.keys(s.ratings).filter((t) => t.startsWith(paper + '.')).length; }
 
 export function addStars(n) { app.state.rewards.stars += n; touch(); }

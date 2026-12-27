@@ -19,6 +19,7 @@ export function freshState() {
     seen: [],
     checks: { last: '', history: [] },
     school: {},
+    builds: {},
   };
 }
 
@@ -36,6 +37,7 @@ export function normalise(s) {
   out.rotation = Object.assign(freshState().rotation, out.rotation || {});
   if (!Array.isArray(out.seen)) out.seen = [];
   if (!out.school || typeof out.school !== 'object') out.school = {};
+  if (!out.builds || typeof out.builds !== 'object') out.builds = {};
   return out;
 }
 

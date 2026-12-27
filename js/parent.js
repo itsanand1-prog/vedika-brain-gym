@@ -7,6 +7,8 @@ import { GAMES } from './games/index.js';
 import { topicName } from './olympiad/topics.js';
 import { AREAS } from './progress.js';
 import { SITE_NAME } from './config.js';
+import { released, tickedMap, buildChart, STARS_BUILT } from './builds/ui.js';
+import { SPECS } from './builds/specs.js';
 
 export function parentApp(root, back) {
   if (getToken('parent')) return load(root, back);
@@ -33,7 +35,7 @@ async function load(root, back) {
   try { d = await parentData(); } catch (e) { d = { ok: false, error: 'offline' }; }
   if (d && d.settings) normaliseSettings(d.settings);
   if (!d.ok) { logout('parent'); if (d.error === 'auth') return parentApp(root, back); clear(root).appendChild(h('div.card', 'Could not load data. Check the internet connection.', h('button.btn', { onclick: back }, 'Back'))); return; }
-  const tabs = ['Overview', 'Brain games', 'Olympiad', 'School', 'Weekly sheet', 'Controls'];
+  const tabs = ['Overview', 'Brain games', 'Olympiad', 'School', 'Builds', 'Weekly sheet', 'Controls'];
   let cur = 0;
   const tabbar = h('div.tabs');
   const view = h('div.card.tabview');
@@ -41,7 +43,7 @@ async function load(root, back) {
     clear(tabbar);
     tabs.forEach((t, i) => tabbar.appendChild(h('button' + (i === cur ? '.on' : ''), { type: 'button', onclick: () => { cur = i; draw(); } }, t)));
     clear(view);
-    [thisWeek, games, olympiad, schoolView, weekly, controls][cur](view, d, () => load(root, back));
+    [thisWeek, games, olympiad, schoolView, buildsView, weekly, controls][cur](view, d, () => load(root, back));
   };
   clear(root).appendChild(h('div.screen-in.parent',
     h('div.topbar', h('div.brand.small', `${d.profile.name} · Parent page`), h('div.topbtns', h('button.chip', { type: 'button', onclick: () => load(root, back) }, 'Refresh'), h('button.chip', { type: 'button', onclick: () => { logout('parent'); back(); } }, 'Log out'))),
@@ -267,6 +269,35 @@ function controls(v, d, reload) {
       flagged.length ? h('ul.small', flagged.map((f) => h('li', f, ' ', h('button.link', { type: 'button', onclick: () => act('unflag', { qid: f }, 'Restored.') }, 'restore')))) : null),
     schoolControls(d, act, reload),
   );
+}
+
+/** Builds tab: tick "Built it" (gives her the build stars), and see her guess, results and chart. */
+function buildsView(v, d, reload) {
+  const act = async (op, extra, okMsg) => {
+    try { const r = await control(op, extra); toast(r.ok ? okMsg : 'Not saved: ' + (r.error || 'error')); if (r.ok) reload(); }
+    catch (e) { toast('No internet connection.'); }
+  };
+  const st = { builds: JSON.parse(JSON.stringify(d.builds || {})) };
+  const p = (st.builds && st.builds.p) || {};
+  const cr = (st.builds && st.builds.cr) || {};
+  const ticks = tickedMap(d.settings);
+  v.append(h('h3', 'Build projects'), h('p.small', `One build a week, shown on her home screen on Sundays. Tick "Built it" once she has built it with you: that gives her ${STARS_BUILT} stars the next time she opens Brain Gym. Recording all her results gives 5 more. Builds do not change pet growth. The tick needs data script 1.4.4.`));
+  for (const b of released()) {
+    const mine = p[b.id] || {};
+    const sp = SPECS[b.id];
+    const res = mine.res || {};
+    let found = '';
+    try { found = sp.find(res, p, mine.pred).text; } catch (e) { found = ''; }
+    const has = Object.keys(res).length > 0;
+    const on = ticks[b.id] !== undefined;
+    v.append(h('div.ctl', h('b', `Week ${b.week}: ${b.title}`),
+      h('p.small', on ? `Built it: ticked ${ticks[b.id]}${cr[b.id] ? ', stars given.' : '. Stars reach her when she next opens Brain Gym.'}` : 'Not ticked yet.',
+        mine.pred !== undefined ? ` Her guess: ${mine.pred}${sp.predict.unit ? ' ' + sp.predict.unit : ''}.` : ' No guess yet.', mine.rec ? ` Results recorded ${mine.rec}.` : ''),
+      has && found ? h('p.small', found) : null,
+      has ? buildChart(b.id, res, st, mine.pred) : null,
+      h('div.row-btns', on ? h('button.btn.btn-sm', { type: 'button', onclick: () => act('buildTick', { id: b.id, value: 'off' }, 'Tick removed.') }, 'Remove tick')
+        : h('button.btn.btn-sm.btn-teal', { type: 'button', onclick: () => act('buildTick', { id: b.id, value: 'on' }, '"Built it" ticked.') }, '✅ Tick "Built it"'))));
+  }
 }
 
 /** School tab: chapter levels and coverage, week-by-week % correct by subject, open mistakes, Revision Nest. */
