@@ -93,6 +93,7 @@ async function findAll(level, area) {
 export default {
   id: 'quickspot', name: 'Quick Spot', icon: '🔍', skill: 'Speed and spotting (processing speed)',
   maxLevel: LEVELS.length - 1,
+  review: true, // short trials: can take a Quick review round
   intro: 'Look at the shape at the top. Find the same one in the box and tap it before the bar runs out. Sometimes you must find them ALL.',
   describe: (lv) => `${LEVELS[lv].set} things to search`,
   async trial(level, area, opts = {}) {

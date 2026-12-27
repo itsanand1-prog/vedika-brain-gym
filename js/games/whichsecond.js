@@ -44,6 +44,7 @@ async function missing(list, pool, k, area, msg, show) {
 export default {
   id: 'whichsecond', name: 'Which Came Second?', icon: '🔁', skill: 'Keeping track of order (updating)',
   maxLevel: LEVELS.length - 1,
+  review: true, // short trials: can take a Quick review round
   intro: 'Things appear one at a time. Remember their order. Then answer a question like "What came after 3?" or "Which one is missing?"',
   describe: (lv) => `${LEVELS[lv].len} items`,
   async trial(level, area) {

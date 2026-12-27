@@ -18,8 +18,8 @@ const RATING_CEILING = 1500;     // above this, 10 answers in the paper count in
 const CEILING_ANSWERS = 10;
 
 export const AREAS = [
-  { id: 'memory', icon: '🧠', name: 'Memory', games: ['skysteps', 'numberecho', 'whichsecond', 'pairs'] },
-  { id: 'focus', icon: '🎯', name: 'Focus', games: ['starcatcher', 'quickspot', 'stopgo'] },
+  { id: 'memory', icon: '🧠', name: 'Memory', games: ['skysteps', 'numberecho', 'whichsecond', 'pairs', 'gardenorders'] },
+  { id: 'focus', icon: '🎯', name: 'Focus', games: ['starcatcher', 'quickspot', 'stopgo', 'earspy'] },
   { id: 'flex', icon: '🔀', name: 'Flexible thinking', games: ['switchtrail', 'clocklab', 'steplink'] },
   { id: 'puzzles', icon: '🧩', name: 'Puzzles', games: ['logicgrid', 'beaverlab', 'sudoku', 'takeaway'] },
   { id: 'olympiad', icon: '✏️', name: 'Olympiad', papers: ['IMO', 'NSO'] },

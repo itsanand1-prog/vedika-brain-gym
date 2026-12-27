@@ -1,7 +1,10 @@
 // Step and Link: two quick thinking tasks that take turns.
 // Step Order: tap the steps of an everyday job in the right order (planning).
 // Word Trios: find the two words that belong with a given word (analogy and
-// classification). All content is original.
+// classification).
+// Link Detective: complete an analogy; the link is first said in words, then only
+// implied, and at the top level she names the link (Fast ForWord review, 27 Dec 2026).
+// All content is original.
 import { h, R } from '../util.js';
 import { verdict } from './engine.js';
 import { say } from '../speech.js';
@@ -51,9 +54,9 @@ let turn = 0;
 export default {
   id: 'steplink', name: 'Step and Link', icon: '🔗', skill: 'Planning steps and seeing links (reasoning)',
   maxLevel: SL_LEVELS.length - 1,
-  intro: 'Put the steps of a job in the right order, and find words that belong together.',
+  intro: 'Put the steps of a job in the right order, find words that belong together, and spot the link between word pairs.',
   describe: (lv) => SL_LEVELS[lv].label,
-  trial(level, area) { return (turn++ % 2 === 0) ? stepOrder(level, area) : wordTrio(level, area); },
+  trial(level, area) { const k = turn++ % 3; return k === 0 ? stepOrder(level, area) : k === 1 ? wordTrio(level, area) : linkDetective(level, area); },
 };
 
 /** Tap the steps in order. Uses the first `n` steps of a job, or a run of n steps. */
@@ -115,5 +118,78 @@ export async function wordTrio(level, area, r = R) {
   [...cb.children, ...cc.children].forEach((b) => { b.disabled = true; if (b.dataset.v === t[1] || b.dataset.v === t[2]) b.classList.add('right'); else if (b.classList.contains('sel')) b.classList.add('wrong'); });
   area.appendChild(h('div.fb' + (correct ? '.ok' : '.bad'), h('b', `${t[0]}, ${t[1]}, ${t[2]}`)));
   await verdict(area, correct, correct ? 700 : 1800);
+  return { correct, rt: performance.now() - t0 };
+}
+
+/* ------------------------------------------------------- Link Detective --- */
+// Each link: name, a sentence that says the link, and pairs [first, second].
+export const LINKS = {
+  opposite: { name: 'Opposites', say: (a, b) => `${cap(a)} is the opposite of ${b}`,
+    pairs: [['hot', 'cold'], ['big', 'small'], ['day', 'night'], ['up', 'down'], ['wet', 'dry'], ['fast', 'slow'], ['open', 'closed'], ['full', 'empty'], ['light', 'heavy'], ['early', 'late'], ['happy', 'sad'], ['push', 'pull']] },
+  part: { name: 'Part of a whole', say: (a, b) => `${art(a, true)} is part of ${art(b)}`,
+    pairs: [['petal', 'flower'], ['wheel', 'bicycle'], ['page', 'book'], ['finger', 'hand'], ['branch', 'tree'], ['roof', 'house'], ['wing', 'bird'], ['key', 'keyboard'], ['string', 'guitar'], ['yolk', 'egg']] },
+  young: { name: 'Young one', say: (a, b) => `${art(a, true)} is a young ${b}`,
+    pairs: [['kitten', 'cat'], ['puppy', 'dog'], ['calf', 'cow'], ['chick', 'hen'], ['cub', 'lion'], ['lamb', 'sheep'], ['foal', 'horse'], ['tadpole', 'frog'], ['duckling', 'duck'], ['joey', 'kangaroo']] },
+  tool: { name: 'Tool and its job', say: (a, b) => `${art(a, true)} ${a === 'scissors' ? 'are' : 'is'} used to ${b}`,
+    pairs: [['broom', 'sweep'], ['needle', 'sew'], ['pen', 'write'], ['scissors', 'cut'], ['spoon', 'stir'], ['brush', 'paint'], ['shovel', 'dig'], ['ruler', 'measure'], ['key', 'unlock'], ['bucket', 'carry water']] },
+  home: { name: 'Where it lives', say: (a, b) => `${art(a, true)} lives in ${art(b)}`,
+    pairs: [['bee', 'hive'], ['bird', 'nest'], ['lion', 'den'], ['spider', 'web'], ['rabbit', 'burrow'], ['horse', 'stable'], ['dog', 'kennel'], ['ant', 'anthill'], ['cow', 'shed'], ['fish', 'pond']] },
+  made: { name: 'Made from', say: (a, b) => `${art(a, true)} is made from ${b}`,
+    pairs: [['shirt', 'cotton'], ['sweater', 'wool'], ['table', 'wood'], ['window', 'glass'], ['pot', 'clay'], ['bread', 'flour'], ['curd', 'milk'], ['coin', 'metal'], ['candle', 'wax'], ['jam', 'fruit']] },
+  cause: { name: 'Cause and result', say: (a, b) => `${cap(a)} can cause ${b}`,
+    pairs: [['rain', 'floods'], ['fire', 'smoke'], ['germs', 'illness'], ['wind', 'waves'], ['too much sun', 'sunburn'], ['exercise', 'sweat'], ['cold', 'shivering'], ['practice', 'progress']] },
+};
+const REL = Object.keys(LINKS);
+function cap(s) { return s[0].toUpperCase() + s.slice(1); }
+function art(w, capital = false) {
+  const bare = ['scissors'];
+  const a = bare.includes(w) ? '' : (/^[aeiou]/.test(w) ? 'an ' : 'a ');
+  const out = (bare.includes(w) ? '' : a) + w;
+  return capital ? cap(out) : out;
+}
+
+// level: how the question is asked, choices, and whether she names the link
+const LD_LEVELS = [null, { form: 'say', opts: 3 }, { form: 'as', opts: 3 }, { form: 'as', opts: 4 }, { form: 'as', opts: 4, name: true }];
+
+/** An analogy question: { rel, p, q, prompt, opts, ans, why }. */
+export function makeLink(level, r = R) {
+  const L = LD_LEVELS[level];
+  const rel = r.pick(REL);
+  const D = LINKS[rel];
+  const [p, q] = r.sample(D.pairs, 2);
+  const wrong = r.shuffle(D.pairs.filter((x) => x !== q && x[1] !== q[1] && x[1] !== q[0] && x[1] !== p[1]).map((x) => x[1]))
+    .filter((w, i, a) => a.indexOf(w) === i).slice(0, L.opts - 1);
+  const opts = r.shuffle([q[1], ...wrong]);
+  const prompt = L.form === 'say'
+    ? `${D.say(p[0], p[1])}, like ${D.say(q[0], '___').replace(/^./, (c) => c.toLowerCase())}.`
+    : `${cap(p[0])} is to ${p[1]} as ${q[0]} is to ___.`;
+  return { rel, p, q, prompt, opts, ans: q[1], why: `${D.say(p[0], p[1])}. ${D.say(q[0], q[1])}.` };
+}
+
+export async function linkDetective(level, area, r = R) {
+  const L = LD_LEVELS[level];
+  const Q = makeLink(level, r);
+  const msg = h('div.game-msg', '🔎 Link Detective: find the word that fits.');
+  const prompt = h('div.ld-prompt', Q.prompt);
+  const row = h('div.ld-opts', Q.opts.map((o) => h('button.opt.ld-opt', { type: 'button', 'data-v': o }, o)));
+  area.append(msg, prompt, row);
+  say(Q.prompt.replace('___', 'blank'));
+  const t0 = performance.now();
+  const pick = await new Promise((res) => row.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => res(b.dataset.v), { once: true })));
+  row.querySelectorAll('button').forEach((b) => { b.disabled = true; if (b.dataset.v === Q.ans) b.classList.add('right'); else if (b.dataset.v === pick) b.classList.add('wrong'); });
+  let correct = pick === Q.ans;
+  if (correct && L.name) {
+    // name the link
+    const names = r.shuffle([Q.rel, ...r.sample(REL.filter((x) => x !== Q.rel), 3)]);
+    const ask = h('div.game-msg.ld-ask', 'Right! Now, what is the link?');
+    const nrow = h('div.ld-opts', names.map((n) => h('button.opt.ld-name', { type: 'button', 'data-v': n }, LINKS[n].name)));
+    area.append(ask, nrow);
+    say('Right! Now, what is the link?');
+    const np = await new Promise((res) => nrow.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => res(b.dataset.v), { once: true })));
+    nrow.querySelectorAll('button').forEach((b) => { b.disabled = true; if (b.dataset.v === Q.rel) b.classList.add('right'); else if (b.dataset.v === np) b.classList.add('wrong'); });
+    correct = np === Q.rel;
+  }
+  area.appendChild(h('div.fb' + (correct ? '.ok' : '.bad'), h('b', `Link: ${LINKS[Q.rel].name}. `), Q.why));
+  await verdict(area, correct, correct ? 900 : 2400);
   return { correct, rt: performance.now() - t0 };
 }

@@ -50,6 +50,7 @@ let trialNo = 0;
 export default {
   id: 'clocklab', name: 'Clock and Mirror Lab', icon: '🕰️', skill: 'Relating symbols and space (clocks, mirrors)',
   maxLevel: LEVELS.length - 1,
+  review: true, // short trials: can take a Quick review round
   intro: 'Read the clocks, find mirror and water images, spot hidden shapes, and tell left from right.',
   describe: (lv) => LEVELS[lv].label,
   async trial(level, area) {

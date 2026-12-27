@@ -138,6 +138,31 @@ const tapOnce = (els) => new Promise((res) => els.forEach((b, i) => b.addEventLi
 /** For the automated tests only: lets a test bot see the current question. */
 export const testHooks = {};
 
+/** Re-read and try again after a wrong answer (Fast ForWord review, 27 Dec 2026): reading questions with 3 or more choices. */
+export const canRetry = (q) => q.type === 'mcq' && q.subject !== 'maths' && !!(q.look && q.look.length) && q.opts.length >= 3;
+
+/** The second try: tried choice taken away, summary shown and read out. No star; the first answer is what counts. */
+async function retryQ(card, q, res) {
+  const HI = q.lang === 'hi';
+  const box = h('div.fb.bad.retrybox', h('b', HI ? 'इस बार नहीं। अपना सार फिर से पढ़ो, फिर एक बार और चुनो।' : 'Not this time. Read your summary again, then choose once more.'),
+    h('div.lookbox', h('b', '📒 From your summary:'), h('ul.readlist', q.look.map(lineEl))));
+  card.appendChild(box);
+  const t = performance.now();
+  await say((HI ? 'अपना सार फिर से पढ़ो। ' : 'Read your summary again. ') + q.look.map(plainLine).join(' '), { lang: q.lang });
+  const left = (voiceOn() ? 1500 : 6000) - (performance.now() - t);
+  if (left > 0) await sleep(left);
+  const btns = [...res.retry.opts.children];
+  btns.forEach((b, i) => { if (i !== res.retry.pick) b.disabled = false; else b.classList.add('gone'); });
+  box.appendChild(h('p', HI ? 'अब फिर से चुनो।' : 'Now choose again.'));
+  const live = btns.filter((_, i) => i !== res.retry.pick);
+  const p2 = btns.indexOf(live[await tapOnce(live)]);
+  const ok2 = p2 === q.ans;
+  btns.forEach((b, i) => { b.disabled = true; if (i === q.ans) b.classList.add('right'); if (i === p2 && !ok2) b.classList.add('wrong'); });
+  box.appendChild(h('p', ok2 ? h('b', HI ? '✅ हाँ, यही है। सार ने मदद की!' : '✅ Yes, that is it. Reading again helped!') : ['The answer is ', h('b', q.opts[q.ans]), '.']));
+  say(ok2 ? (HI ? 'हाँ, यही है।' : 'Yes, that is it.') : '', { lang: q.lang });
+  return ok2;
+}
+
 /** Ask one question; resolves { ok, given, looked, score, max } once she has answered. */
 async function askQ(card, q, ix) {
   if (testHooks.ask) testHooks.ask(q);
@@ -159,8 +184,10 @@ async function askQ(card, q, ix) {
     card.append(opts, lookBox, foot);
     const pick = await tapOnce([...opts.children]);
     const ok = pick === q.ans;
-    [...opts.children].forEach((b, i) => { b.disabled = true; if (i === q.ans) b.classList.add('right'); if (i === pick && !ok) b.classList.add('wrong'); });
-    res = { ok, given: q.opts[pick] };
+    // a wrong answer on a reading question: the answer stays hidden, she re-reads and tries again (see feedback)
+    const retry = !ok && !looked && canRetry(q);
+    [...opts.children].forEach((b, i) => { b.disabled = true; if (i === q.ans && !retry) b.classList.add('right'); if (i === pick && !ok) b.classList.add('wrong'); });
+    res = { ok, given: q.opts[pick], retry: retry ? { opts, pick } : null };
   } else if (q.type === 'tf') {
     const row = h('div.opt-row', h('button.opt.opt-big', { type: 'button' }, HI ? '✔ सही' : '✔ True'), h('button.opt.opt-big', { type: 'button' }, HI ? '✘ गलत' : '✘ False'));
     card.append(row, lookBox, foot);
@@ -392,6 +419,17 @@ async function feedback(card, q, res) {
     if (q.type === 'order') lines.push(h('ol.steps', q.seq.map((x) => h('li', x))));
     if (q.type === 'num') lines.push(h('p', 'The answer is ', h('b', String(q.ans) + (q.unit ? ' ' + q.unit : '')), '.'));
     if (q.type === 'steps') lines.push(h('ol.steps', q.steps.map((s) => h('li', s.label, ' ', h('b', String(s.ans))))));
+  }
+  if (res.retry) {
+    // second try first; then the usual Next (no second reading of the summary)
+    await retryQ(card, q, res);
+    if (q.explain) card.appendChild(h('p', q.explain));
+    const nx = h('button.btn.btn-primary.btn-lg', { type: 'button' }, 'Next');
+    card.appendChild(h('div.sess-foot', nx));
+    nx.focus();
+    await new Promise((r) => nx.addEventListener('click', r, { once: true }));
+    stop();
+    return;
   }
   const fb = h('div.fb.' + (ok ? 'ok' : 'bad'), lines);
   if (!res.ok && q.subject !== 'maths' && q.look && q.look.length) fb.append(h('div.lookbox', h('b', '📒 From your summary:'), h('ul.readlist', q.look.map(lineEl))));

@@ -195,6 +195,8 @@ function demoParent(db) {
     const v = b.mode === 'check' ? b.maxLevel : b.endLevel;
     games[key][w] = Math.max(games[key][w] || 0, v);
   }
+  const recent = {};
+  for (const b of db.blocks) if (b.mode === 'train' || b.mode === 'free') { const a = recent[b.game] = recent[b.game] || []; a.push(b.endLevel); if (a.length > 8) a.shift(); }
   const topics = {};
   for (const a of db.answers) {
     if (a.mode === 'mock' || a.paper === 'SCH') continue;
@@ -218,7 +220,7 @@ function demoParent(db) {
     school: db.state.school || null,
     schoolWeeks: db.answers.filter((a) => a.paper === 'SCH').reduce((acc, a) => { const w = mon(a.date); const e = ((acc[w] = acc[w] || {})[a.section] = acc[w][a.section] || { n: 0, right: 0 }); e.n++; if (a.correct) e.right++; return acc; }, {}),
     thisWeek: { weekStart: wk, sessionsDone: daily.length, minutes: Math.round(daily.reduce((a, s) => a + s.minutes, 0)), streak: db.state.rewards?.streak || 0, petStage: db.state.rewards?.petStage || 0, stars: db.state.rewards?.stars || 0, careless: db.state.rewards?.careful?.week?.[wk] || 0 },
-    trend, games, topics: topicList, mistakeBoxSize: Object.keys(db.state.mistakes || {}).length,
+    trend, games, recent, topics: topicList, mistakeBoxSize: Object.keys(db.state.mistakes || {}).length,
     tests: db.sessions.filter((s) => s.type !== 'daily').map((s) => ({ date: s.date, type: s.type, score: s.score, maxScore: s.maxScore })),
     weekly: [], childLockedUntil: 0, flags: [],
   };

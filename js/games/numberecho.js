@@ -107,6 +107,7 @@ let trialNo = 0;
 export default {
   id: 'numberecho', name: 'Number Echo', icon: '🔢', skill: 'Listening memory (verbal working memory)',
   maxLevel: SPAN_MAX,
+  review: true, // short trials: can take a Quick review round
   intro: 'You will hear and see numbers, letters or words. Tap them back in the same order. Later you tap them backwards. Sometimes you pack a bag that grows one thing at a time.',
   describe: spanText,
   async trial(level, area) {

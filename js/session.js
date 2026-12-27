@@ -142,8 +142,11 @@ export async function runDaily(root, onExit) {
       const g = GAME[b.slice(5)];
       await intro(stage, g.icon + ' ' + g.name, g.intro, g.skill);
       const prevBest = app.state.levels[g.id]?.best || 0;
-      const res = await runBlock(g, stage, { startLevel: startLevelFor(app.state, g.id), durationSec: C.GAME_BLOCK_SEC });
+      let ups = 0;
+      const res = await runBlock(g, stage, { startLevel: startLevelFor(app.state, g.id), durationSec: C.GAME_BLOCK_SEC, onLevel: (l, d) => { if (d === 'up') ups++; } });
       recordLevel(app.state, g.id, res);
+      const rv = await maybeReview(stage, g, ups, ctx);
+      if (rv) { rows.blocks.push(rv.row); if (rv.stars) { p.stars += rv.stars; addStars(rv.stars); } }
       p.games.push(g.id);
       rows.blocks.push({ blockId: uid('k'), sessionId: ctx.sessionId, date: ctx.date, mode: 'train', ...res });
       if (res.maxLevel > prevBest && prevBest) p.events.push({ type: 'levelUp', game: g.name, lv: res.maxLevel });
@@ -218,6 +221,31 @@ async function intro(stage, title, text, skill) {
   stage.append(h('div.card.intro', h('h2.title', title), h('p.lead', text), h('p.small', 'Practises: ' + skill), go));
   say(text);
   await new Promise((r) => go.addEventListener('click', r, { once: true }));
+}
+
+/**
+ * Quick review (Fast ForWord review, 27 Dec 2026): after every two level-ups in a game,
+ * a 45-second round at a level already mastered. Stars only; the level never moves.
+ * The level-ups are counted across plays in levels[id].ups.
+ */
+export const REVIEW_SEC = 45;
+export async function maybeReview(stage, g, ups, ctx) {
+  const lv = app.state.levels[g.id];
+  if (!lv) return null;
+  lv.ups = (lv.ups || 0) + ups;
+  if (!g.review || lv.ups < 2) return null;
+  lv.ups = 0;
+  const level = Math.max(1, (lv.level || 1) - 1);
+  clear(stage);
+  const go = h('button.btn.btn-primary.btn-lg', { type: 'button' }, 'Go!');
+  const text = `Quick review! ${REVIEW_SEC} seconds of a level you have already beaten. Go as fast as you can without mistakes. Each right answer gives a star, up to 5. Your level stays the same.`;
+  stage.append(h('div.card.intro.reviewcard', h('h2.title', '⚡ Quick review: ' + g.name), h('p.lead', text), go));
+  say(text);
+  await new Promise((r) => go.addEventListener('click', r, { once: true }));
+  const res = await runBlock(g, stage, { fixedLevel: level, durationSec: REVIEW_SEC });
+  const stars = Math.min(5, res.correct);
+  count('quickReviews');
+  return { stars, row: { blockId: uid('k'), sessionId: ctx.sessionId, date: ctx.date, mode: 'review', ...res, stars } };
 }
 
 async function note(stage, title, text) {
@@ -331,9 +359,13 @@ export async function freePlay(root, gameId, onExit) {
   const g = GAME[gameId];
   const ctx = { sessionId: uid('f'), date: todayIST() };
   await intro(root, g.icon + ' ' + g.name, g.intro, g.skill);
-  const res = await runBlock(g, root, { startLevel: startLevelFor(app.state, g.id), durationSec: 180 });
+  let ups = 0;
+  const res = await runBlock(g, root, { startLevel: startLevelFor(app.state, g.id), durationSec: 180, onLevel: (l, d) => { if (d === 'up') ups++; } });
   const had = { ...(noteProgress(app.state) || {}) };
   recordLevel(app.state, g.id, res);
+  const rv = await maybeReview(root, g, ups, { ...ctx, free: true });
+  if (rv && rv.stars) addStars(rv.stars);
+  if (rv) enqueue({ blocks: [rv.row] }, touch());
   const now = noteProgress(app.state) || {};
   const newMark = Object.keys(now).some((k) => now[k] && !had[k]);
   if (res.stars) addStars(res.stars);

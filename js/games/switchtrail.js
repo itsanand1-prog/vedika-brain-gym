@@ -137,6 +137,7 @@ let trialNo = 0;
 export default {
   id: 'switchtrail', name: 'Switch Trail', icon: '🔀', skill: 'Switching between rules (flexibility)',
   maxLevel: LEVELS.length - 1,
+  review: true, // short trials: can take a Quick review round
   intro: 'Join the dots in order: 1, A, 2, B, 3, C. Later, the card colour tells you which rule to use. Sometimes you must find a secret rule.',
   describe: (lv) => { const L = LEVELS[lv]; return L.type === 'trail' ? `${L.items} dots` : 'Colour rules'; },
   trial(level, area) {

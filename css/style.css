@@ -455,3 +455,36 @@ h2, h3, p { margin: 0 0 8px; }
 .tile:disabled { opacity: .3; }
 .sayword { font-size: 2.6rem; font-weight: 800; text-align: center; margin: .8rem 0; }
 .wordlist { font-size: 1.25rem; font-weight: 700; line-height: 1.8; }
+
+/* ---- 27 Dec 2026: Ear Spy, Garden Orders, Link Detective, hints, re-read, Parent flags ---- */
+.es-target { font-size: 2rem; color: var(--teal); }
+.es-word { font-size: 2.4rem; font-weight: 800; min-height: 1.3em; }
+.es-dots { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.es-dots i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--ink); background: #fff; }
+.es-dots i.on { background: var(--sun); }
+.es-ear { min-width: 220px; font-size: 1.5rem; }
+.es-ear.pressed { transform: scale(.94); background: var(--green); }
+.es-list { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-width: 520px; }
+.es-list span { padding: 2px 8px; border-radius: 8px; border: 2px solid #c8c3b5; background: #fff; }
+.es-list span.t { font-weight: 800; border-color: var(--ink); }
+.es-list span.hit { background: #ddf3d4; border-color: var(--green); }
+.es-list span.miss { background: #fff3c4; border-color: var(--sun); }
+.es-list span.fa { background: #ffe1d6; border-color: var(--orange); }
+.go-text { font-size: 1.15rem; font-weight: 700; text-align: center; min-height: 1.3em; max-width: 520px; }
+.go-grid { display: grid; gap: 8px; width: min(440px, 92vw); background: #e8f5dc; border: 3px solid var(--ink); border-radius: 16px; padding: 8px; }
+.go-grid.wait { opacity: .55; pointer-events: none; }
+.go-cell { position: relative; aspect-ratio: 1; border: 2px solid #b9d6a3; background: #f6fbef; border-radius: 12px; padding: 6px; }
+.go-cell.empty { border-style: dashed; background: transparent; }
+.go-cell.tapped { outline: 4px solid var(--teal); background: #dff2ef; }
+.go-cell.right { outline: 4px solid var(--green); }
+.go-cell.wrong { outline: 4px solid var(--orange); background: #ffe1d6; }
+.go-num { position: absolute; top: 2px; right: 4px; background: var(--green); color: #fff; border-radius: 999px; min-width: 22px; font-weight: 800; font-size: .9rem; }
+.ld-prompt { font-size: 1.35rem; font-weight: 700; text-align: center; max-width: 560px; }
+.ld-opts { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.ld-opts .opt { min-width: 120px; }
+.hintrow { display: flex; justify-content: center; margin-top: 8px; }
+.opt.gone { opacity: .35; text-decoration: line-through; }
+.retrybox .lookbox { margin-top: 6px; }
+.helpflags { border-color: var(--orange); }
+.chartcard.flagged { border-color: var(--orange); }
+.flagtxt { color: var(--orange); font-weight: 700; }

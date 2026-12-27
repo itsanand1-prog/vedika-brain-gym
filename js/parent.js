@@ -188,12 +188,38 @@ function lineChart(series, { w = 300, hgt = 120, max = null, label = '' } = {}) 
   return h('div.chart', { html: `<svg viewBox="0 0 ${w} ${hgt}" width="100%" role="img" aria-label="${label}">${grid}${xl}<path d="${path}" fill="none" stroke="#0c8f8f" stroke-width="2.5"/>${dots}</svg>` });
 }
 
+/**
+ * "May need help" (Fast ForWord review, 27 Dec 2026): from the last end levels of a game, oldest first.
+ * Stuck: the same level for the last 5 plays, below the top level. Zigzag: in the last 6 plays the
+ * level changed direction (up then down, or down then up) 3 times or more.
+ */
+export function needsHelp(levels, maxLevel) {
+  const a = (levels || []).map(Number).filter((x) => isFinite(x));
+  if (a.length >= 5) {
+    const last = a.slice(-5);
+    if (last.every((x) => x === last[0]) && last[0] < maxLevel) return { kind: 'stuck', level: last[0], text: `Level ${last[0]} for the last 5 plays.` };
+  }
+  const six = a.slice(-6);
+  const dirs = [];
+  for (let i = 1; i < six.length; i++) if (six[i] !== six[i - 1]) dirs.push(Math.sign(six[i] - six[i - 1]));
+  let turns = 0;
+  for (let i = 1; i < dirs.length; i++) if (dirs[i] !== dirs[i - 1]) turns++;
+  if (turns >= 3) return { kind: 'zigzag', text: `Up and down in the last ${six.length} plays (${six.join(', ')}).` };
+  return null;
+}
+
 function games(v, d) {
+  const flags = d.recent ? GAMES.map((g) => [g, needsHelp(d.recent[g.id], g.maxLevel)]).filter(([, f]) => f) : [];
+  if (!d.recent) v.append(h('p.small.muted', 'The "may need help" marks appear once the data script is updated to version 1.4.3 (steps in UPDATE-DATA-SCRIPT-v1.4.3.md).'));
+  else if (flags.length) v.append(h('div.card.helpflags', h('b', '🚩 May need help'), h('ul', flags.map(([g, f]) => h('li', h('b', `${g.icon} ${g.name}: `), f.text))),
+    h('p.small', 'A level that stays put, or keeps going up and down, means the current step is hard for now. Options: play it together once, or leave it for a few days.')));
+  else v.append(h('p.small', '✅ No game looks stuck in its last plays.'));
   v.append(h('h3', 'Highest level reached each week (last 12 weeks)'));
   const grid = h('div.chartgrid');
   for (const g of GAMES) {
     const s = d.games[g.id] || {};
-    grid.appendChild(h('div.chartcard', h('b', `${g.icon} ${g.name}`), h('span.small', g.skill), Object.keys(s).length ? lineChart(s, { max: g.maxLevel, label: g.name }) : h('p.small.muted', 'Not played yet')));
+    const f = d.recent ? needsHelp(d.recent[g.id], g.maxLevel) : null;
+    grid.appendChild(h('div.chartcard' + (f ? '.flagged' : ''), h('b', `${g.icon} ${g.name}`), h('span.small', g.skill), f ? h('span.small.flagtxt', '🚩 ' + f.text) : null, Object.keys(s).length ? lineChart(s, { max: g.maxLevel, label: g.name }) : h('p.small.muted', 'Not played yet')));
   }
   v.appendChild(grid);
   v.append(h('h3', '4-weekly fixed check (same test each time)'),

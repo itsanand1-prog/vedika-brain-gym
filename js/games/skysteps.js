@@ -54,6 +54,7 @@ let trialNo = 0;
 export default {
   id: 'skysteps', name: 'Sky Steps', icon: '☁️', skill: 'Picture memory (visuospatial working memory)',
   maxLevel: SPAN_MAX,
+  review: true, // short trials: can take a Quick review round
   intro: 'Clouds light up one by one. Watch, then tap the same clouds in the same order. Later you tap them backwards. Sometimes you must spot which picture went missing.',
   describe: spanText,
   async trial(level, area) {

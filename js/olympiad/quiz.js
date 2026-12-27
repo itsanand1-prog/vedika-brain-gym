@@ -3,7 +3,7 @@
 import { h, clear, sleep, uid } from '../util.js';
 import { say, stop, voiceOn } from '../speech.js';
 import { noteAnswer, message, chapterFor, suggestChapter } from '../careful.js';
-import { app } from '../state.js';
+import { app, touch } from '../state.js';
 import { topicName } from './topics.js';
 const shortTopic = (k) => topicName(k).replace(/ \(.*\)$/, '');
 import { recordAnswer } from './engine.js';
@@ -80,6 +80,29 @@ function twoMissHelp(item, misses) {
 }
 
 /**
+ * Hint with a cost (Fast ForWord review, 27 Dec 2026): before answering, she may take
+ * away one wrong answer for 1 star. The answer still counts as usual for her rating.
+ */
+export function hintButton(item, opts) {
+  const r = app.state.rewards;
+  const b = h('button.btn.btn-sm.hintbtn', { type: 'button', disabled: (r.stars || 0) < 1 || item.opts.length < 3 }, '💡 Hint: take away a wrong answer (1 ⭐)');
+  b.addEventListener('click', () => {
+    if ((r.stars || 0) < 1) return;
+    const wrong = [...opts.querySelectorAll('button')].filter((x, i) => i !== item.ans && !x.disabled);
+    if (!wrong.length) return;
+    const g = wrong[Math.floor(Math.random() * wrong.length)];
+    g.disabled = true; g.classList.add('gone');
+    r.stars -= 1;
+    r.counters = r.counters || {};
+    r.counters.hints = (r.counters.hints || 0) + 1;
+    touch();
+    b.disabled = true; b.textContent = '💡 One wrong answer taken away (−1 ⭐)';
+    say('One wrong answer is gone.', { force: true });
+  }, { once: true });
+  return b;
+}
+
+/**
  * Practice flow. getNext() returns the next item or null. Stops when time or items run out.
  * Returns { rows, right, total, events }.
  */
@@ -104,10 +127,13 @@ export async function practice(root, { title, getNext, seconds, maxItems = 99, m
       n++;
       clear(body);
       const { el, opts } = questionView(item, n);
+      const hint = hintButton(item, opts);
+      el.appendChild(h('div.hintrow', hint));
       body.appendChild(el);
       const qs = performance.now();
       const pick = await new Promise((res) => opts.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => res(Number(b.dataset.i)), { once: true })));
       stop();
+      hint.disabled = true;
       const ms = performance.now() - qs;
       const ok = pick === item.ans;
       if (ok) right++;
