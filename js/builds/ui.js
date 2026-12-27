@@ -7,10 +7,13 @@
 import { h, clear, toast, todayIST, weekday } from '../util.js';
 import { app, touch } from '../state.js';
 import { enqueue, sync } from '../api.js';
-import { say, stop, voiceOn } from '../speech.js';
+import { say as sayRaw, stop, voiceOn } from '../speech.js';
 import { addStars, checkBadges } from '../rewards.js';
 import { BUILDS, RELEASED } from './data.js';
 import { SPECS, GROUPS, sagAt, recordComplete } from './specs.js';
+
+/** Read aloud: "coins/pebbles" is said as "coins or pebbles". */
+const say = (t, o) => sayRaw(String(t || '').replace(/(\w)\/(\w)/g, '$1 or $2'), o);
 
 export const STARS_BUILT = 10;
 export const STARS_RECORD = 5;
@@ -101,10 +104,12 @@ export function buildChart(id, own, state = app.state, pred) {
   const sp = SPECS[id];
   const all = builds(state).p;
   if (sp.bars) {
-    const vals = sp.bars.map(([k, lab]) => [lab, Number(k === 'pred' ? pred : own && own[k]) || 0]);
-    const max = nice(Math.max(10, ...vals.map((v) => v[1])));
-    return h('div.bchart', vals.map(([lab, v], i) => h('div.bbar', h('span.small', lab), h('span.bbarfill', { style: { width: `${(100 * v) / max}%`, background: COLS[i] } }), h('b.small', v ? `${v} cm` : '–'))));
+    const vals = sp.bars(own || {}, pred).map(([lab, v]) => [lab, v === null || v === undefined || isNaN(v) ? null : Number(v)]);
+    const max = nice(Math.max(1, ...vals.map((v) => v[1] || 0)));
+    const unit = sp.unit ? ' ' + sp.unit : '';
+    return h('div.bchart', vals.map(([lab, v], i) => h('div.bbar', h('span.small', lab), h('span.bbarfill', { style: { width: `${(100 * (v || 0)) / max}%`, background: COLS[i % COLS.length] } }), h('b.small', v !== null ? `${v}${unit}` : '–'))));
   }
+  if (!sp.chart) return null;
   const lines = sp.chart.map(([pid, key, lab], i) => ({ lab, col: COLS[i % COLS.length], arr: pid === id ? own && own[key] : all[pid] && all[pid].res && all[pid].res[key] }))
     .filter((l) => l.arr && l.arr.some((v) => sagAt([v], 1) !== null));
   const W = 320, H = 190, L = 34, B = 30, T = 10, Rm = 10;
@@ -186,13 +191,20 @@ export function runBuild(root, id, back) {
   function record(w) {
     p.res = p.res || {};
     const chartBox = h('div');
-    const redraw = () => { clear(chartBox).appendChild(buildChart(id, p.res, app.state, p.pred)); findBtn.disabled = !recordComplete(id, p.res); };
+    const redraw = () => { clear(chartBox); const c = buildChart(id, p.res, app.state, p.pred); if (c) chartBox.appendChild(c); findBtn.disabled = !recordComplete(id, p.res); };
     const fields = sp.record.map((f) => {
       if (f.type === 'series') {
         const arr = (p.res[f.key] = p.res[f.key] || Array(GROUPS).fill(''));
         return h('div.card', h('b', f.label), h('p.small', 'Sag in mm after each group. If the bridge slips or breaks, leave the rest empty.'),
           h('div.sagrow', arr.map((v, i) => h('label.sagcell', h('span.small', `Group ${i + 1}`),
             h('input.inp', { type: 'number', inputmode: 'numeric', min: '0', max: '200', value: v, 'aria-label': `${f.label}, group ${i + 1}`, oninput: (e) => { arr[i] = e.target.value; redraw(); }, onchange: save })))));
+      }
+      if (f.type === 'trials' || f.type === 'triple') {
+        const n = f.type === 'trials' ? f.n : 3;
+        const arr = (p.res[f.key] = p.res[f.key] || Array(n).fill(''));
+        const lab = (i) => (f.type === 'trials' ? `Throw ${i + 1}` : f.parts[i]);
+        return h('div.card', h('b', f.label), h('div.sagrow', arr.map((v, i) => h('label.sagcell', h('span.small', lab(i) + (f.unit ? ` (${f.unit})` : '')),
+          h('input.inp', { type: 'number', inputmode: 'numeric', min: '0', max: '999', value: v, 'aria-label': `${f.label}, ${lab(i)}`, oninput: (e) => { arr[i] = e.target.value; redraw(); }, onchange: save })))));
       }
       if (f.type === 'number') {
         return h('div.card', h('b', f.label), h('div.row-btns', h('input.inp', { type: 'number', inputmode: 'numeric', min: '0', max: '999', value: p.res[f.key] ?? '', 'aria-label': f.label, oninput: (e) => { p.res[f.key] = e.target.value; redraw(); }, onchange: save }), f.unit ? h('span', f.unit) : null));
@@ -201,9 +213,9 @@ export function runBuild(root, id, back) {
       return h('div.card', h('b', f.label), h('div.row-btns', btns));
     });
     const findBtn = h('button.btn.btn-primary.btn-lg', { type: 'button', onclick: () => { save(); go('find'); } }, 'See what we found ▶');
-    w.append(top('Test and record'), ...fields, h('div.card', h('b', 'Your chart'), chartBox),
+    w.append(top('Test and record'), ...fields, sp.chart || sp.bars ? h('div.card', h('b', 'Your chart'), chartBox) : null,
       h('div.row-btns', h('button.btn', { type: 'button', onclick: () => go('steps', bd.steps.length - 1) }, '◀ Steps'), findBtn),
-      h('p.small.muted', 'Fill at least 3 groups in each row to see what we found.'));
+      h('p.small.muted', sp.record.some((f) => f.type === 'series') ? 'Fill at least 3 groups in each row to see what we found.' : 'Fill in every box to see what we found.'));
     redraw();
   }
 
@@ -220,6 +232,7 @@ export function runBuild(root, id, back) {
     w.append(top('What we found'),
       h('div.card', h('p.lead', r.text), guess ? h('p', h('b', guess)) : null, buildChart(id, p.res, app.state, p.pred)),
       h('div.card', h('b', 'Why?'), h('p', sp.why)),
+      bd.answers ? h('details.card', h('summary', 'Show the puzzle answers'), h('p.small', 'Red dashes: take these sticks away. Orange sticks: put them here.'), bd.answers.map((a, i) => h('div', h('div.svgwrap.stepsvg', { html: a.svg }), h('p', h('span.stepno', String(i + 1)), ' ', a.text)))) : null,
       starNote,
       ticked ? h('p.note', '✅ A grown-up ticked "Built it". Well done!') : h('p.note', `Ask a grown-up to tick "Built it" on the Parent page: that gives ${STARS_BUILT} stars.`),
       h('div.row-btns', h('button.btn', { type: 'button', onclick: () => go('record') }, 'Change my readings'), h('button.btn.btn-primary', { type: 'button', onclick: () => { save(); back(); } }, 'Done')));
