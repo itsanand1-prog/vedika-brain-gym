@@ -322,7 +322,7 @@ function orderQ(card, q, lookBox, foot) {
 
 /* ------------------------------------------------- maths: answer + check --- */
 export function normNum(v, fmt) {
-  const s = String(v ?? '').trim().toLowerCase().replace(/[,\s]/g, '').replace(/(rs|cm|m|kg|g|ml|l|days|minutes|mins|min)$/, '');
+  const s = String(v ?? '').trim().toLowerCase().replace(/[,\s]/g, '').replace(/(rs|km|cm|mm|m|kg|g|ml|l|days|minutes|mins|min)$/, '');
   if (fmt === 'time') { const m = s.match(/^(\d{1,2})[:.](\d{2})$/); return m ? `${Number(m[1])}:${m[2]}` : s; }
   if (fmt === 'frac') { const m = s.match(/^(\d+)\/(\d+)$/); return m ? `${Number(m[1])}/${Number(m[2])}` : s; }
   return s === '' ? '' : String(Number(s));
@@ -334,7 +334,7 @@ export function sameAns(given, ans, fmt, equiv = false) {
   return false;
 }
 function numInput(label, fmt, unit) {
-  const inp = h('input.inp.numin', { type: 'text', inputmode: fmt === 'int' ? 'numeric' : 'text', autocomplete: 'off', 'aria-label': label || 'Answer', placeholder: fmt === 'frac' ? 'e.g. 3/8' : fmt === 'time' ? 'e.g. 4:35' : '' });
+  const inp = h('input.inp.numin', { type: 'text', inputmode: fmt === 'int' ? 'numeric' : fmt === 'dec' ? 'decimal' : 'text', autocomplete: 'off', 'aria-label': label || 'Answer', placeholder: fmt === 'dec' ? 'e.g. 0.25' : fmt === 'frac' ? 'e.g. 3/8' : fmt === 'time' ? 'e.g. 4:35' : '' });
   return { inp, el: h('label.numrow', label ? h('span', label) : null, inp, unit ? h('span.unit', unit) : null) };
 }
 

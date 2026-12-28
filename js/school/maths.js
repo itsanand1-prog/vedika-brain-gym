@@ -222,6 +222,152 @@ export const GENS = {
     const d = R.pick([2, 3, 4, 5]), n = R.int(1, d - 1), k = R.int(2, 4);
     return { key: `eq:${n}/${d}:${k}`, type: 'num', fmt: 'int', prompt: `${fr(n, d)} = ?/${d * k}. What is the top number?`, ans: n * k, check: reread, anim: { kind: 'fracCmp', a: [n, d], b: [n * k, d * k] }, explain: `The bottom was multiplied by ${k} (${d} × ${k} = ${d * k}), so multiply the top by ${k} too: ${n} × ${k} = ${n * k}.` };
   },
+  equivMissing(R) {
+    const d = R.pick([2, 3, 4, 5, 6, 8]), n = R.int(1, d - 1), k = R.int(2, 5), kind = R.int(0, 2);
+    if (kind === 0) return { key: `eqd:${n}/${d}:${k}`, type: 'num', fmt: 'int', prompt: `${fr(n, d)} = ${n * k}/?. What is the bottom number?`, ans: d * k, check: reread,
+      anim: { kind: 'fracCmp', a: [n, d], b: [n * k, d * k] }, explain: `The top was multiplied by ${k} (${n} × ${k} = ${n * k}), so multiply the bottom by ${k} too: ${d} × ${k} = ${d * k}.` };
+    if (kind === 1) return { key: `eqdn:${n}/${d}:${k}`, type: 'num', fmt: 'int', prompt: `${fr(n * k, d * k)} = ?/${d}. What is the top number?`, ans: n, check: reread,
+      anim: { kind: 'fracCmp', a: [n * k, d * k], b: [n, d] }, explain: `The bottom was divided by ${k} (${d * k} ÷ ${k} = ${d}), so divide the top by ${k} too: ${n * k} ÷ ${k} = ${n}.` };
+    const k2 = k + 1;
+    return { key: `eqs:${n}/${d}:${k}`, type: 'steps', fmt: 'int', prompt: `Fill in the missing numbers: ${fr(n, d)} = ${fr(n * k, '?')} = ${fr('?', d * k2)}`,
+      steps: [{ label: `first bottom number =`, ans: d * k }, { label: `second top number =`, ans: n * k2 }], ans: d * k, check: reread,
+      explain: `Multiply the top and the bottom by the same number. ${fr(n, d)} = ${fr(n * k, d * k)} (both × ${k}) = ${fr(n * k2, d * k2)} (both × ${k2}).` };
+  },
+  equivCheck(R) {
+    const d = R.pick([3, 4, 5, 6, 8]), n = R.int(1, d - 1), k = R.int(2, 4), yes = R() < 0.5;
+    let p = n * k, q = d * k;
+    if (!yes) { if (R() < 0.5) p = p + R.pick([1, -1]) || p + 1; else q = q + R.pick([1, 2]); }
+    const eq = n * q === d * p;
+    return { key: `eqc:${n}/${d}:${p}/${q}`, ...mcq(R, eq ? 'Yes' : 'No', ['Yes', 'No']), prompt: `Are ${fr(n, d)} and ${fr(p, q)} equivalent fractions?`, check: reread,
+      explain: `Cross-multiply: ${n} × ${q} = ${n * q} and ${d} × ${p} = ${d * p}. ${eq ? 'They are the same, so the fractions are equivalent.' : 'They are not the same, so the fractions are not equivalent.'}` };
+  },
+  equivPick(R) {
+    const d = R.pick([3, 4, 5, 6, 7]), n = R.int(1, d - 1), k = R.int(2, 4);
+    const ans = fr(n * k, d * k), wrong = [fr(n * k, d), fr(n, d * k), fr(n + k, d + k), fr(d * k, n * k), fr(n * k + 1, d * k)];
+    return { key: `eqp:${n}/${d}:${k}`, ...mcq(R, ans, wrong), prompt: `Which fraction is equivalent to ${fr(n, d)}?`, check: reread,
+      anim: { kind: 'fracCmp', a: [n, d], b: [n * k, d * k] }, explain: `Multiply the top and the bottom of ${fr(n, d)} by ${k}: ${fr(n * k, d * k)}. Adding the same number to both does not work.` };
+  },
+  equivSimplest(R) {
+    let n, d, g;
+    do { d = R.int(4, 12); n = R.int(1, d - 1); g = R.int(2, 5); } while (gcd(n, d) !== 1);
+    return { key: `eqm:${n * g}/${d * g}`, type: 'num', fmt: 'frac', equiv: false, prompt: `Write ${fr(n * g, d * g)} in its simplest form.`, ans: fr(n, d), check: reread,
+      explain: `${g} divides both ${n * g} and ${d * g}, and nothing bigger does. ${n * g} ÷ ${g} = ${n} and ${d * g} ÷ ${g} = ${d}, so the simplest form is ${fr(n, d)}.` };
+  },
+  /* ------------------------------------------------------------ decimals --- */
+  decShade(R, lvl) {
+    if (R() < 0.5 && lvl < 3) { const n = R.int(1, 9);
+      return { key: `ds10:${n}`, type: 'num', fmt: 'dec', prompt: 'The whole is cut into 10 equal parts. Write the shaded part as a decimal.', fig: F.fracBar(n, 10), ans: n / 10, check: reread,
+        anim: { kind: 'frac', n, d: 10, circle: false }, explain: `${n} of 10 equal parts are shaded: ${n} tenths = ${fr(n, 10)} = ${n / 10}.` }; }
+    const n = R.int(2, 98);
+    return { key: `ds100:${n}`, type: 'num', fmt: 'dec', prompt: 'The square is cut into 100 equal parts. Write the shaded part as a decimal.', fig: F.hundredGrid(n), ans: n / 100, check: reread,
+      explain: `Count full rows of 10 (${Math.floor(n / 10)}) and the extra squares (${n % 10}): ${n} squares of 100 = ${fr(n, 100)} = ${n / 100}.` };
+  },
+  decFromFrac(R, lvl) {
+    const k = R.int(0, lvl >= 2 ? 3 : 2);
+    if (k === 0) { const n = R.int(1, 9); return { key: `df10:${n}`, type: 'num', fmt: 'dec', prompt: `Write ${fr(n, 10)} as a decimal.`, ans: n / 10, check: reread, explain: `${fr(n, 10)} is ${n} tenths. Write ${n} in the tenths place: ${n / 10}.` }; }
+    if (k === 1) { const n = R.pick([R.int(1, 9), R.int(11, 99)]); return { key: `df100:${n}`, type: 'num', fmt: 'dec', prompt: `Write ${fr(n, 100)} as a decimal.`, ans: n / 100, check: reread,
+      explain: `${fr(n, 100)} is ${n} hundredths, so there are two places after the point: ${(n / 100).toFixed(2)}.${n < 10 ? ' The 0 in the tenths place must stay.' : ''}` }; }
+    const w = R.int(1, 9), den = R.pick([10, 100]), n = den === 10 ? R.int(1, 9) : R.int(1, 99), val = (w * den + n) / den;
+    if (k === 2) return { key: `dfm:${w}:${n}/${den}`, type: 'num', fmt: 'dec', prompt: `Write ${w} ${fr(n, den)} as a decimal.`, ans: val, check: reread, explain: `${w} wholes and ${fr(n, den)}: ${w} goes before the point, ${fr(n, den)} = ${(n / den).toFixed(den === 10 ? 1 : 2)} after it. Answer ${val.toFixed(den === 10 ? 1 : 2)}.` };
+    return { key: `dfw:${n}/${den}`, ...mcq(R, String(n / den), [String(n), String(n / (den === 10 ? 100 : 10)), String((w * den + n) / den)]), prompt: `Which decimal is equal to ${fr(n, den)}?`, check: reread, explain: `${fr(n, den)} = ${(n / den).toFixed(den === 10 ? 1 : 2)}.` };
+  },
+  decToFrac(R) {
+    if (R() < 0.4) { const n = R.int(1, 9); return { key: `dt10:${n}`, type: 'num', fmt: 'int', prompt: `${(n / 10).toFixed(1)} = ?/10. What is the top number?`, ans: n, check: reread, explain: `${(n / 10).toFixed(1)} is ${n} tenths = ${fr(n, 10)}.` }; }
+    const n = R() < 0.4 ? R.int(1, 9) : R.int(11, 99);
+    return { key: `dt100:${n}`, type: 'num', fmt: 'int', prompt: `${(n / 100).toFixed(2)} = ?/100. What is the top number?`, ans: n, check: reread, explain: `Two digits after the point means hundredths: ${(n / 100).toFixed(2)} = ${fr(n, 100)}.` };
+  },
+  decPlace(R) {
+    const ds = R.sample([1, 2, 3, 4, 5, 6, 7, 8, 9], 4), num = `${ds[0]}${ds[1]}.${ds[2]}${ds[3]}`;
+    const names = ['tens', 'ones', 'tenths', 'hundredths'], i = R.int(0, 3);
+    return { key: `dp:${num}:${i}`, ...mcq(R, names[i], names), prompt: `In ${num}, which place is the digit ${ds[i]} in?`, check: reread,
+      explain: `Left of the point: tens, then ones. Right of the point: tenths, then hundredths. In ${num}, ${ds[i]} is in the ${names[i]} place.` };
+  },
+  decValue(R) {
+    const ds = R.sample([1, 2, 3, 4, 5, 6, 7, 8, 9], 4), num = `${ds[0]}${ds[1]}.${ds[2]}${ds[3]}`, i = R.int(0, 3), v = ds[i];
+    const vals = [String(v * 10), String(v), String(v / 10), String(v / 100)];
+    return { key: `dv:${num}:${i}`, ...mcq(R, vals[i], vals), prompt: `What is the place value of ${v} in ${num}?`, check: reread,
+      explain: `${v} is in the ${['tens', 'ones', 'tenths', 'hundredths'][i]} place, so its value is ${vals[i]}${i >= 2 ? ` (${fr(v, i === 2 ? 10 : 100)})` : ''}.` };
+  },
+  decExpand(R) {
+    const ds = R.sample([1, 2, 3, 4, 5, 6, 7, 8, 9], 4), num = `${ds[0]}${ds[1]}.${ds[2]}${ds[3]}`;
+    return { key: `de:${num}`, type: 'steps', fmt: 'dec', prompt: `Write ${num} in expanded form: ${ds[0] * 10} + ${ds[1]} + ? + ?`,
+      steps: [{ label: 'tenths part =', ans: ds[2] / 10 }, { label: 'hundredths part =', ans: ds[3] / 100 }], ans: ds[2] / 10, check: reread,
+      explain: `${num} = ${ds[0] * 10} + ${ds[1]} + ${ds[2] / 10} + ${ds[3] / 100}. The tenths digit ${ds[2]} is worth ${ds[2] / 10}; the hundredths digit ${ds[3]} is worth ${ds[3] / 100}.` };
+  },
+  decWords(R) {
+    const W = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+    const w = R.int(1, 9), t = R.int(1, 9), hund = R() < 0.5;
+    if (!hund) return { key: `dw:${w}.${t}`, ...mcq(R, `${w}.${t}`, [`${w}.0${t}`, `${w}${t}`, `${t}.${w}`, `0.${w}${t}`]), prompt: `Which decimal is "${W[w]} and ${W[t]} ${t === 1 ? 'tenth' : 'tenths'}"?`, check: reread, explain: `${w === 1 ? 'One whole' : W[w] + ' wholes'}, then ${t} in the tenths place: ${w}.${t}.` };
+    return { key: `dwh:${w}.0${t}`, ...mcq(R, `${w}.0${t}`, [`${w}.${t}`, `${w}${t}`, `${w}.${t}0`, `0.${w}${t}`]), prompt: `Which decimal is "${W[w]} and ${W[t]} ${t === 1 ? 'hundredth' : 'hundredths'}"?`, check: reread,
+      explain: `${t} ${t === 1 ? 'hundredth' : 'hundredths'} = ${fr(t, 100)} = 0.0${t}. With ${w} ${w === 1 ? 'whole' : 'wholes'}: ${w}.0${t}. The 0 keeps the tenths place.` };
+  },
+  /* --------------------------------------------- measurement conversions --- */
+  measLen(R) {
+    const k = R.int(0, 7), a = R.int(2, 9), b = R.int(105, 975);
+    if (k === 0) return { key: `km2m:${a}`, type: 'num', fmt: 'int', unit: 'm', prompt: `${a} km = ? m`, ans: a * 1000, check: reread, explain: `1 km = 1000 m. Bigger unit to smaller unit: multiply. ${a} × 1000 = ${a * 1000} m.` };
+    if (k === 1) return { key: `kmm2m:${a}:${b}`, type: 'num', fmt: 'int', unit: 'm', prompt: `${a} km ${b} m = ? m`, ans: a * 1000 + b, check: reread, explain: `${a} km = ${a * 1000} m. Add ${b} m: ${a * 1000 + b} m.` };
+    if (k === 2) return { key: `m2km:${a}`, type: 'num', fmt: 'int', unit: 'km', prompt: `${a * 1000} m = ? km`, ans: a, check: reread, explain: `Smaller unit to bigger unit: divide. ${a * 1000} ÷ 1000 = ${a} km.` };
+    if (k === 3) return { key: `m2kmm:${a}:${b}`, type: 'steps', fmt: 'int', prompt: `Write ${a * 1000 + b} m in km and m.`, steps: [{ label: 'km =', ans: a }, { label: 'm =', ans: b }], ans: a, check: reread, explain: `Every 1000 m make 1 km. ${a * 1000 + b} m = ${a} km ${b} m.` };
+    if (k === 4) { const m = R.int(2, 15); return { key: `m2cm:${m}`, type: 'num', fmt: 'int', unit: 'cm', prompt: `${m} m = ? cm`, ans: m * 100, check: reread, explain: `1 m = 100 cm, so ${m} m = ${m} × 100 = ${m * 100} cm.` }; }
+    if (k === 5) { const m = R.int(2, 15); return { key: `cm2m:${m}`, type: 'num', fmt: 'int', unit: 'm', prompt: `${m * 100} cm = ? m`, ans: m, check: reread, explain: `Divide by 100: ${m * 100} ÷ 100 = ${m} m.` }; }
+    if (k === 6) { const c = R.int(2, 30); return { key: `cm2mm:${c}`, type: 'num', fmt: 'int', unit: 'mm', prompt: `${c} cm = ? mm`, ans: c * 10, check: reread, explain: `1 cm = 10 mm, so ${c} cm = ${c} × 10 = ${c * 10} mm.` }; }
+    const c = R.int(2, 30), mm = R.int(1, 9);
+    return { key: `mm2cm:${c}:${mm}`, type: 'steps', fmt: 'int', prompt: `Write ${c * 10 + mm} mm in cm and mm.`, steps: [{ label: 'cm =', ans: c }, { label: 'mm =', ans: mm }], ans: c, check: reread, explain: `Every 10 mm make 1 cm. ${c * 10 + mm} mm = ${c} cm ${mm} mm.` };
+  },
+  measMass(R) {
+    const k = R.int(0, 3), a = R.int(2, 9), b = R.int(105, 975);
+    if (k === 0) return { key: `kg2g:${a}`, type: 'num', fmt: 'int', unit: 'g', prompt: `${a} kg = ? g`, ans: a * 1000, check: reread, explain: `1 kg = 1000 g. ${a} × 1000 = ${a * 1000} g.` };
+    if (k === 1) return { key: `kgg2g:${a}:${b}`, type: 'num', fmt: 'int', unit: 'g', prompt: `${a} kg ${b} g = ? g`, ans: a * 1000 + b, check: reread, explain: `${a} kg = ${a * 1000} g. Add ${b} g: ${a * 1000 + b} g.` };
+    if (k === 2) return { key: `g2kg:${a}`, type: 'num', fmt: 'int', unit: 'kg', prompt: `${a * 1000} g = ? kg`, ans: a, check: reread, explain: `Divide by 1000: ${a * 1000} ÷ 1000 = ${a} kg.` };
+    return { key: `g2kgg:${a}:${b}`, type: 'steps', fmt: 'int', prompt: `Write ${a * 1000 + b} g in kg and g.`, steps: [{ label: 'kg =', ans: a }, { label: 'g =', ans: b }], ans: a, check: reread, explain: `Every 1000 g make 1 kg. ${a * 1000 + b} g = ${a} kg ${b} g.` };
+  },
+  measCap(R) {
+    const k = R.int(0, 3), a = R.int(2, 9), b = R.int(105, 975);
+    if (k === 0) return { key: `l2ml:${a}`, type: 'num', fmt: 'int', unit: 'ml', prompt: `${a} l = ? ml`, ans: a * 1000, check: reread, explain: `1 l = 1000 ml. ${a} × 1000 = ${a * 1000} ml.` };
+    if (k === 1) return { key: `lml2ml:${a}:${b}`, type: 'num', fmt: 'int', unit: 'ml', prompt: `${a} l ${b} ml = ? ml`, ans: a * 1000 + b, check: reread, explain: `${a} l = ${a * 1000} ml. Add ${b} ml: ${a * 1000 + b} ml.` };
+    if (k === 2) return { key: `ml2l:${a}`, type: 'num', fmt: 'int', unit: 'l', prompt: `${a * 1000} ml = ? l`, ans: a, check: reread, explain: `Divide by 1000: ${a * 1000} ÷ 1000 = ${a} l.` };
+    return { key: `ml2lml:${a}:${b}`, type: 'steps', fmt: 'int', prompt: `Write ${a * 1000 + b} ml in l and ml.`, steps: [{ label: 'l =', ans: a }, { label: 'ml =', ans: b }], ans: a, check: reread, explain: `Every 1000 ml make 1 l. ${a * 1000 + b} ml = ${a} l ${b} ml.` };
+  },
+  measUnit(R) {
+    const items = [['the length of a pencil', 'cm'], ['the distance from Delhi to Agra', 'km'], ['the height of a door', 'm'], ['the thickness of a coin', 'mm'], ['the length of a cricket pitch', 'm'],
+      ['the weight of a watermelon', 'kg'], ['the weight of a bag of rice', 'kg'], ['the weight of an eraser', 'g'], ['the weight of a letter', 'g'],
+      ['the water in a bucket', 'l'], ['the milk in a big can', 'l'], ['a spoon of cough syrup', 'ml'], ['the juice in a small glass', 'ml']];
+    const [what, u] = R.pick(items), group = ['km', 'm', 'cm', 'mm'].includes(u) ? ['km', 'm', 'cm', 'mm'] : ['kg', 'g', 'l', 'ml'];
+    return { key: `mu:${what}`, ...mcq(R, u, group), prompt: `Which unit is best to measure ${what}?`, check: reread,
+      explain: `Use big units (km, m, kg, l) for big amounts and small units (cm, mm, g, ml) for small ones. For ${what}, use ${u}.` };
+  },
+  measCompare(R) {
+    const sets = [['kg', 'g', 1000], ['l', 'ml', 1000], ['km', 'm', 1000], ['m', 'cm', 100]];
+    const [B, S, f] = R.pick(sets), a = R.int(1, 5), b = f === 1000 ? R.int(1, 9) * 100 + R.pick([0, 50]) : R.int(5, 95);
+    const left = a * f + b, right = R.pick([left, left + R.pick([-1, 1]) * (f === 1000 ? R.int(1, 9) * 10 : R.int(1, 9)), a * f + Math.floor(b / 10)]);
+    const L = `${a} ${B} ${b} ${S}`, Rr = `${right} ${S}`, ans = left > right ? L : right > left ? Rr : 'Both are equal';
+    return { key: `mc:${left}:${right}:${S}`, ...mcq(R, ans, [L, Rr, 'Both are equal']), prompt: `Which is more: ${L} or ${Rr}?`, check: reread,
+      explain: `Change both to ${S}: ${L} = ${left} ${S}, and the other is ${right} ${S}. ${left === right ? 'They are equal.' : `${Math.max(left, right)} ${S} is more.`}` };
+  },
+  measWord(R) {
+    const n = R.pick(NAMES), k = R.int(0, 3);
+    if (k === 0) { const m = R.int(3, 9), c = R.int(1, m - 1) * 100 + R.int(5, 95);
+      return { key: `mw0:${m}:${c}`, type: 'steps', fmt: 'int', unit: 'cm', prompt: `${n} has a ribbon ${m} m long. ${n} cuts off ${Math.floor(c / 100)} m ${c % 100} cm. How much ribbon is left, in cm?`,
+        steps: [{ label: `${m} m in cm =`, ans: m * 100 }, { label: `cm cut off =`, ans: c }, { label: `left = step 1 − step 2 =`, ans: m * 100 - c }], ans: m * 100 - c,
+        check: { kind: 'inverse', ask: (x) => `Check: ${x} + ${c} = ?`, target: m * 100, explain: 'What is left plus what was cut must make the whole ribbon.' },
+        explain: `Change everything to cm: ${m} m = ${m * 100} cm and ${Math.floor(c / 100)} m ${c % 100} cm = ${c} cm. ${m * 100} − ${c} = ${m * 100 - c} cm.` }; }
+    if (k === 1) { const a = R.int(1, 4) * 1000 + R.int(1, 9) * 100 + R.pick([0, 50]), b = R.int(1, 3) * 1000 + R.int(1, 9) * 100 + R.pick([0, 50]);
+      const f = (x) => `${Math.floor(x / 1000)} kg ${x % 1000} g`;
+      return { key: `mw1:${a}:${b}`, type: 'steps', fmt: 'int', unit: 'g', prompt: `Mother bought ${f(a)} of potatoes and ${f(b)} of onions. What is the total weight in grams?`,
+        steps: [{ label: 'potatoes in g =', ans: a }, { label: 'onions in g =', ans: b }, { label: 'total in g =', ans: a + b }], ans: a + b,
+        check: { kind: 'inverse', ask: (x) => `Check: ${x} − ${b} = ?`, target: a, explain: 'Taking the onions away must leave the potatoes.' },
+        explain: `${f(a)} = ${a} g and ${f(b)} = ${b} g. ${a} + ${b} = ${a + b} g, which is ${f(a + b)}.` }; }
+    if (k === 2) { const l = R.int(1, 3), gl = R.pick([100, 200, 250, 500]), tot = l * 1000;
+      return { key: `mw2:${l}:${gl}`, type: 'steps', fmt: 'int', prompt: `A jug holds ${l} l of juice. How many glasses of ${gl} ml can be filled from it?`,
+        steps: [{ label: `${l} l in ml =`, ans: tot }, { label: `glasses = ${tot} ÷ ${gl} =`, ans: tot / gl }], ans: tot / gl,
+        check: { kind: 'inverse', ask: (x) => `Check: ${x} × ${gl} = ?`, target: tot, explain: 'All the glasses together must hold the whole jug.' },
+        explain: `${l} l = ${tot} ml. ${tot} ÷ ${gl} = ${tot / gl} glasses.` }; }
+    const a = R.int(1, 3), b = R.int(2, 8) * 100, run = a * 1000 + b, days = R.int(2, 5);
+    return { key: `mw3:${run}:${days}`, type: 'steps', fmt: 'int', unit: 'm', prompt: `${n} walks ${a} km ${b} m every day. How many metres does ${n} walk in ${days} days?`,
+      steps: [{ label: 'one day in m =', ans: run }, { label: `${days} days = step 1 × ${days} =`, ans: run * days }], ans: run * days,
+      check: { kind: 'inverse', ask: (x) => `Check: ${x} ÷ ${days} = ?`, target: run, explain: 'Sharing the total by the days must give one day.' },
+      explain: `${a} km ${b} m = ${run} m. ${run} × ${days} = ${run * days} m.` };
+  },
   /* -------------------------------------------------------------- shapes --- */
   countTri(R, lvl) {
     const k = lvl >= 2 ? R.int(3, 5) : R.int(2, 3), ans = (k * (k + 1)) / 2;

@@ -211,3 +211,11 @@ export function cellGrid(cells, cols, rows, { outline = [], labels = {} } = {}) 
   });
   return wrap(220, 20 + rows * hh, s, 'Shaded shape');
 }
+
+/** A 10 x 10 square, first n small squares shaded (hundredths). */
+export function hundredGrid(n) {
+  const c = 20; let s = '';
+  for (let i = 0; i < 100; i++) { const x = 10 + (i % 10) * c, y = 10 + Math.floor(i / 10) * c;
+    s += `<rect x="${x}" y="${y}" width="${c}" height="${c}" fill="${i < n ? SUN : '#fff'}" stroke="${INK}" stroke-width="1.5"/>`; }
+  return wrap(220, 220, s, 'Square cut into 100 equal parts');
+}
