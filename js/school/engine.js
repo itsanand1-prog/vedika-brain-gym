@@ -85,6 +85,31 @@ export function markRead(school, chId, pi) { const cs = chState(school, chId); c
 export const partsRead = (ch, cs) => ch.parts.map((_, i) => partRead(cs, i));
 export const nextUnread = (ch, cs) => { const i = ch.parts.findIndex((_, k) => !partRead(cs, k)); return i < 0 ? null : i; };
 
+/**
+ * A chapter whose content was revised carries rv (revision number) and redo (part numbers changed).
+ * Once on her device: those parts count as unread again, their old mistakes go (their question
+ * ids now point at new lines), and the asked/forms marks from the first changed fact on are cleared.
+ * Level, answer counts, stars and every other chapter stay as they are. Returns true if anything changed.
+ */
+export function reviseSchool(ix, school) {
+  if (!ix) return false;
+  let changed = false;
+  for (const ch of ix.chapters.values()) {
+    const cs = school.c[ch.id];
+    if (!ch.rv || !cs || (cs.rv || 0) >= ch.rv) continue;
+    const redo = Array.isArray(ch.redo) ? ch.redo : ch.parts.map((_, i) => i);
+    for (const pi of redo) {
+      cs.rd &= ~(1 << pi);
+      for (const k of Object.keys(school.m)) if (k.startsWith(`${ch.id}.${pi}.`)) delete school.m[k];
+    }
+    const first = ch.facts.findIndex((f) => redo.includes(f.part));
+    if (first >= 0) { cs.fu = (cs.fu || '').slice(0, first); cs.dn = (cs.dn || '').slice(0, first); }
+    cs.rv = ch.rv;
+    changed = true;
+  }
+  return changed;
+}
+
 /** Share of the chapter's facts she has been asked at least once (any round). */
 export function coverage(ch, cs) {
   const n = ch.facts.length;

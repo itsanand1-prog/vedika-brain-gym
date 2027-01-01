@@ -464,6 +464,7 @@ export async function runSchool(root, back, { mode = 'school', chapters = null, 
   clear(root).appendChild(h('div.loading', 'Loading your school chapters…'));
   const ix = await loadSchool();
   const s = school();
+  if (E.reviseSchool(ix, s)) { touch(); enqueue(null, app.state); } // revised chapters: changed parts are read again
   const today = todayIST();
   if (!ix) { clear(root).append(h('div.card', h('h2.title', 'School revision'), h('p', 'The school chapters are not loaded yet. A parent can load them on the Parent page.'), h('button.btn.btn-primary', { type: 'button', onclick: back }, 'Back'))); return; }
   const chosen = chapters || E.chooseChapters(ix, s, focusList(), today);
@@ -543,6 +544,7 @@ export async function schoolNotes(root, back) {
   const ix = await loadSchool();
   clear(root);
   const s = school();
+  if (E.reviseSchool(ix, s)) { touch(); enqueue(null, app.state); }
   const ids = focusList().filter((id) => ix && ix.chapters.has(id));
   const list = h('div.notelist');
   root.append(h('div.sess-head', h('h2.title', '📒 School notes')), h('p.small', 'Every summary for the chapters done in school. Questions only come from parts you have read.'), list,
