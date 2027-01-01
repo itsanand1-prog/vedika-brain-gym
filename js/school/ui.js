@@ -480,19 +480,26 @@ export async function runSchool(root, back, { mode = 'school', chapters = null, 
   const tick = setInterval(() => { const left = Math.max(0, Math.round((end - performance.now()) / 1000)); timer.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`; timer.classList.toggle('low', left < 60); }, 500);
   const rows = []; let right = 0, n = 0, stars = 0, readN = 0;
   try {
-    // read one new part first (school mode only), from the first chosen chapter that has one
+    // read one new part of EACH chosen chapter that has one (school mode only; 1 Jan 2027, so both subjects get questions)
     if (mode === 'school') for (const id of chosen) {
       const ch = ix.chapters.get(id); const pi = E.nextUnread(ch, E.chState(s, id));
-      if (pi !== null) { await readPart(body, ch, pi); sess.part = { ch: id, pi }; readN++; break; }
+      if (pi !== null) { await readPart(body, ch, pi, { first: !readN }); sess.parts.push({ ch: id, pi }); readN++; }
     }
     // a chapter with nothing read yet gets its first part
-    for (const id of chosen) { const ch = ix.chapters.get(id); const cs = E.chState(s, id); if (!cs.rd && E.nextUnread(ch, cs) !== null) { await readPart(body, ch, 0); readN++; } }
+    for (const id of chosen) { const ch = ix.chapters.get(id); const cs = E.chState(s, id); if (!cs.rd && E.nextUnread(ch, cs) !== null) { await readPart(body, ch, 0); sess.parts.push({ ch: id, pi: 0 }); readN++; } }
     while (n < maxQ && performance.now() < end) {
       let q = E.pickQuestion(ix, s, sess, mode === 'fix' ? '9999-12-31' : today);
+      if (q && mode === 'school' && sess.lastCh && q.ch === sess.lastCh && q.why !== 'again' && end - performance.now() > 120000) {
+        // the other chapter has run out of questions: it reads its next part, so the two keep taking turns
+        const other = chosen.find((id) => id !== q.ch && E.nextUnread(ix.chapters.get(id), E.chState(s, id)) !== null);
+        if (other) { const pi = E.nextUnread(ix.chapters.get(other), E.chState(s, other)); await readPart(body, ix.chapters.get(other), pi, { first: false }); sess.parts.push({ ch: other, pi }); readN++; q = E.pickQuestion(ix, s, sess, today); }
+      }
       if (!q && mode === 'school' && end - performance.now() > 120000) {
         // every read fact has been asked: read the next part of one of today's chapters
-        const nxt = chosen.map((id) => [id, E.nextUnread(ix.chapters.get(id), E.chState(s, id))]).find(([, pi]) => pi !== null);
-        if (nxt) { await readPart(body, ix.chapters.get(nxt[0]), nxt[1], { first: false }); sess.part = { ch: nxt[0], pi: nxt[1] }; readN++; q = E.pickQuestion(ix, s, sess, today); }
+        // the chapter with the fewest questions so far today reads on
+        const nxt = chosen.map((id) => [id, E.nextUnread(ix.chapters.get(id), E.chState(s, id))]).filter(([, pi]) => pi !== null)
+          .sort((a, b) => (sess.per[a[0]] ? sess.per[a[0]].t : 0) - (sess.per[b[0]] ? sess.per[b[0]].t : 0))[0];
+        if (nxt) { await readPart(body, ix.chapters.get(nxt[0]), nxt[1], { first: false }); sess.parts.push({ ch: nxt[0], pi: nxt[1] }); readN++; q = E.pickQuestion(ix, s, sess, today); }
       }
       if (!q && mode === 'school' && sess.used.size) { sess.used.clear(); q = E.pickQuestion(ix, s, sess, today); } // a second pass, in forms not used yet
       if (!q) break;

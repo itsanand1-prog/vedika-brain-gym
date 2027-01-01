@@ -66,7 +66,7 @@ export function indexContent(content) {
 /* -------------------------------------------------------------- state --- */
 // state.school = { c: { [ch]: { lvl, att, cor, tot, last, rd (bits of parts read), cy (round), dn (asked-this-round string), fu (forms-used string) } },
 //                  m: { [factId]: [box, dueYmd, misses] }, n: sessions done, st: stars earned here }
-export function freshSchool() { return { c: {}, m: {}, n: 0, st: 0, ix: {} }; }
+export function freshSchool() { return { c: {}, m: {}, n: 0, st: 0, ix: {}, sj: {} }; } // sj: subject -> last day she answered it here (1 Jan 2027: subjects rotate)
 /** Fills missing keys in place, so every caller keeps working on the same object. */
 export function normaliseSchool(s) {
   const o = s && typeof s === 'object' ? s : {};
@@ -260,6 +260,8 @@ export function buildQuestion(ix, chId, f, form, R, cs) {
  * Picks the next question for a school sub-session.
  * sess = { chapters: [chId], part: {ch, pi} | null (the part just read), asked: Set(keys), since: Map(fid -> n at miss), n }
  */
+/** A maths generator fact can come back up to this many times in one sub-session, each time with new numbers. */
+export const GEN_MAX = 4;
 export function pickQuestion(ix, school, sess, today, R = rng(Date.now() >>> 0)) {
   const readFacts = (chId) => {
     const ch = ix.chapters.get(chId); const cs = chState(school, chId);
@@ -276,28 +278,39 @@ export function pickQuestion(ix, school, sess, today, R = rng(Date.now() >>> 0))
     }
     return null;
   };
+  const capped = (f) => f && f.kind === 'gen' && (sess.gn ? sess.gn[f.id] || 0 : 0) >= GEN_MAX; // a maths generator asked enough times today
   // 1. a fact missed earlier in this sub-session, after 3 other questions
   for (const [fid, at] of sess.since) {
-    if (sess.n - at >= 3) { const q = tryFact(ix.facts.get(fid)); sess.since.delete(fid); if (q) return { ...q, why: 'again' }; }
+    if (sess.n - at >= 3) { const f = ix.facts.get(fid); sess.since.delete(fid); const q = capped(f) ? null : tryFact(f); if (q) return { ...q, why: 'again' }; }
   }
-  // 2. the part just read: each of its facts once
-  if (sess.part) {
-    const ch = ix.chapters.get(sess.part.ch);
-    const fresh = ch.facts.filter((f) => f.part === sess.part.pi && !sess.used.has(f.id));
-    if (fresh.length) { const q = tryFact(R.pick(fresh)); if (q) return { ...q, why: 'new' }; }
-  }
-  // 3. school mistakes due today (separate from the Olympiad box)
-  const due = Object.entries(school.m).filter(([fid, m]) => m[1] <= today && ix.facts.has(fid) && sess.chapters.includes(ix.facts.get(fid).ch) && !sess.used.has(fid));
-  if (due.length && R() < 0.6) { const q = tryFact(ix.facts.get(R.pick(due)[0])); if (q) return { ...q, why: 'fix' }; }
-  // 4. revision: facts not yet asked in this round, in the chosen chapters
-  for (const chId of R.shuffle(sess.chapters)) {
-    const cs = chState(school, chId);
-    let pool = readFacts(chId).filter((f) => !getC(cs.dn, f.idx) && !sess.used.has(f.id));
-    if (!pool.length && readFacts(chId).length) {
-      if (readFacts(chId).every((f) => getC(cs.dn, f.idx))) { cs.cy++; cs.dn = ''; } // round complete: start the next round
-      pool = readFacts(chId).filter((f) => !getC(cs.dn, f.idx) && !sess.used.has(f.id));
+  // 2-4 go chapter by chapter, starting with the chapter she was NOT asked last, so the two
+  // chapters of a session take turns (1 Jan 2027: one big EVS part used to fill the whole session).
+  // In each chapter: a part just read (each of its facts once), then school mistakes due today
+  // (separate from the Olympiad box), then revision of facts not yet asked in this round.
+  const parts = [...(sess.parts || []), ...(sess.part && !(sess.parts || []).some((x) => x.ch === sess.part.ch && x.pi === sess.part.pi) ? [sess.part] : [])];
+  const order = R.shuffle(sess.chapters.slice());
+  order.sort((x, y) => (x === sess.lastCh) - (y === sess.lastCh) || (sess.per[x] ? sess.per[x].t : 0) - (sess.per[y] ? sess.per[y].t : 0));
+  const genOk = (f) => f.kind === 'gen' && !capped(f); // maths: the same kind again, with new numbers
+  const fresh = (f) => !sess.used.has(f.id) || genOk(f);
+  for (const chId of order) {
+    const ch = ix.chapters.get(chId); if (!ch) continue;
+    for (const pt of parts.filter((x) => x.ch === chId)) {
+      const pool = ch.facts.filter((f) => f.part === pt.pi && !sess.used.has(f.id) && !capped(f));
+      if (pool.length) { const q = tryFact(R.pick(pool)); if (q) return { ...q, why: 'new' }; }
     }
-    if (pool.length) { const q = tryFact(R.pick(pool)); if (q) return { ...q, why: 'revise' }; }
+    const due = Object.entries(school.m).filter(([fid, m]) => m[1] <= today && ix.facts.has(fid) && ix.facts.get(fid).ch === chId && !sess.used.has(fid) && !capped(ix.facts.get(fid)));
+    if (due.length && R() < 0.6) { const q = tryFact(ix.facts.get(R.pick(due)[0])); if (q) return { ...q, why: 'fix' }; }
+    const cs = chState(school, chId);
+    const firstOf = (pool) => { for (const f of R.shuffle(pool)) { const q = tryFact(f); if (q) return q; } return null; };
+    let pool = readFacts(chId).filter((f) => !getC(cs.dn, f.idx) && fresh(f));
+    let q = pool.length ? firstOf(pool) : null;
+    if (!q && readFacts(chId).length) {
+      // round complete, or what is left of it gives no new question today: start the next round
+      if (readFacts(chId).every((f) => getC(cs.dn, f.idx)) || pool.length) { cs.cy++; cs.dn = ''; }
+      pool = readFacts(chId).filter((f) => !getC(cs.dn, f.idx) && fresh(f));
+      q = pool.length ? firstOf(pool) : null;
+    }
+    if (q) return { ...q, why: 'revise' };
   }
   return null;
 }
@@ -308,14 +321,17 @@ export function recordSchool(ix, school, q, correct, today, sess, { self = false
   const cs = chState(school, q.ch);
   if (!self) { cs.tot++; if (correct) cs.cor++; }
   cs.last = today;
+  if (!school.sj) school.sj = {};
+  if (q.subject) school.sj[q.subject] = today;
   for (const fid of q.fids) {
     const f = ix.facts.get(fid);
     if (!f) continue;
     const fc = chState(school, f.ch);
     fc.dn = setC(fc.dn, f.idx, 1);
     fc.fu = setC(fc.fu, f.idx, getC(fc.fu, f.idx) | (FORM_BITS[q.form] || 1));
-    if (sess) sess.used.add(fid);
+    if (sess) { sess.used.add(fid); if (f.kind === 'gen') { sess.gn = sess.gn || {}; sess.gn[fid] = (sess.gn[fid] || 0) + 1; } }
   }
+  if (sess) sess.lastCh = q.ch;
   const main = q.fids[0];
   const m = school.m[main];
   if (self) { if (sess) { sess.asked.add(q.key); sess.n++; } return; } // "I said it": counted as asked, never moves levels or mistakes
@@ -348,9 +364,9 @@ export function closeSession(school, sess) {
   return ups;
 }
 
-export function newSess(chapters) { return { chapters, part: null, asked: new Set(), used: new Set(), since: new Map(), n: 0, per: {} }; }
+export function newSess(chapters) { return { chapters, part: null, parts: [], lastCh: null, gn: {}, asked: new Set(), used: new Set(), since: new Map(), n: 0, per: {} }; }
 
-/** Chapters for today's sub-session: ticked chapters, weakest or longest-unseen first, two subjects where possible. */
+/** Chapters for today's sub-session: two subjects, the ones least recently answered first; in each, the weakest or longest-unseen ticked chapter. */
 export function chooseChapters(ix, school, focus, today, R = rng(Date.now() >>> 0), n = 2) {
   const ids = focus.filter((id) => ix.chapters.has(id));
   const scored = ids.map((id) => {
@@ -363,8 +379,13 @@ export function chooseChapters(ix, school, focus, today, R = rng(Date.now() >>> 
     const misses = Object.keys(school.m).filter((k) => k.startsWith(id + '.')).length + rnOpen;
     return { id, subject: ch.subject, v: (1 - acc) * 2 + stale + unread + Math.min(misses, 4) * 0.2 + R() * 0.5 };
   }).sort((a, b) => b.v - a.v);
-  const out = [];
-  for (const s of scored) { if (out.length >= n) break; if (out.some((o) => o.subject === s.subject) && scored.some((t) => !out.some((o) => o.subject === t.subject) && t !== s)) continue; out.push(s); }
+  // Subjects take turns across days (1 Jan 2027): the subject she answered longest ago here comes
+  // first (never answered here = first of all), ties by its best chapter; then the best chapter of each.
+  const sj = school.sj || {};
+  const best = new Map();
+  for (const s of scored) if (!best.has(s.subject)) best.set(s.subject, s);
+  const subjects = [...best.keys()].sort((a, b) => ((sj[a] || '') < (sj[b] || '') ? -1 : (sj[a] || '') > (sj[b] || '') ? 1 : best.get(b).v - best.get(a).v));
+  const out = subjects.slice(0, n).map((x) => best.get(x));
   for (const s of scored) { if (out.length >= n) break; if (!out.includes(s)) out.push(s); }
   return out.map((s) => s.id);
 }
