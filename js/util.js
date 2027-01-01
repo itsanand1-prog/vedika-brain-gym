@@ -2,6 +2,21 @@
 
 export const TZ = 'Asia/Kolkata';
 
+// The browser's own append()/prepend() write an empty child (null, undefined, false) as the text
+// "null"/"undefined"/"false". Many screens pass "cond ? h(...) : null" straight to append(), so
+// empty children are skipped everywhere, the same way h() skips them (fix of 1 Jan 2027).
+const ElProto = typeof Element !== 'undefined' ? Element.prototype : typeof HTMLElement !== 'undefined' ? Object.getPrototypeOf(HTMLElement.prototype) : null;
+if (ElProto && !ElProto.__vbgAppend) {
+  const keep = (k) => k.filter((x) => x !== null && x !== undefined && x !== false);
+  const Frag = typeof document !== 'undefined' ? Object.getPrototypeOf(document.createDocumentFragment()) : null;
+  for (const P of [ElProto, Frag].filter(Boolean)) {
+    const a = P.append, p = P.prepend;
+    P.append = function (...k) { return a.apply(this, keep(k)); };
+    P.prepend = function (...k) { return p.apply(this, keep(k)); };
+  }
+  ElProto.__vbgAppend = true;
+}
+
 /** h('div.card#id', {onclick}, children...) */
 export function h(sel, attrs, ...kids) {
   const m = /^([a-z0-9-]+)?((?:[.#][\w-]+)*)$/i.exec(sel) || [];
